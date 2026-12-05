@@ -102,9 +102,8 @@
     const restart = () => { showParams(); clearTimeout(deb); deb = setTimeout(run, 280); };
     kIn.addEventListener('input', restart);
     aIn.addEventListener('input', restart);
-    $('[data-spec-run]', root).addEventListener('click', () => { showParams(); run(); });
+    $('[data-spec-run]', root).addEventListener('click', () => { clearTimeout(deb); showParams(); run(); });
     showParams();
-    new IntersectionObserver(([en], obs) => { if (en.isIntersecting) { obs.disconnect(); run(); } }, { threshold: 0.35 }).observe(root);
   })();
 
 })();

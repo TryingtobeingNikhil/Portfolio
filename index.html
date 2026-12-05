@@ -11,12 +11,12 @@
 
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://tryingtobenikhil.space/">
-  <meta property="og:title" content="Nikhil Mourya: Reverse-engineering LLM inference and serving. Driving LLMs at 780 tok/s.">
+  <meta property="og:title" content="Nikhil Mourya · ML Engineer · LLM Inference and Serving">
   <meta property="og:description" content="ML engineer working on LLM inference and multi-agent systems. PageServe, a vLLM-style inference engine · RLForge, RL from scratch in C++.">
   <meta property="og:image" content="https://tryingtobenikhil.space/assets/images/og.png?v=4">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Nikhil Mourya. Reverse-engineering LLM inference and serving. Driving LLMs at 780 tok/s. A painted village at dusk below Mount Fuji, with a pagoda, a torii and festival lanterns.">
+  <meta property="og:image:alt" content="Nikhil Mourya. Reverse-engineering LLM inference and serving. A painted village at dusk below Mount Fuji, with a pagoda, a torii and festival lanterns.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://tryingtobenikhil.space/assets/images/og.png?v=4">
   <meta name="twitter:site" content="@GonnabeNikhil">
@@ -29,7 +29,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&family=Geist+Mono:wght@400;500&family=Shippori+Mincho:wght@400;500;600;700&family=Yuji+Syuku&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./assets/css/main.css?v=66">
+  <link rel="stylesheet" href="./assets/css/main.css?v=69">
 
   <script>
     document.documentElement.classList.replace('no-js', 'js');
@@ -94,10 +94,10 @@
 
       <nav class="nav__links" aria-label="Primary">
         <a href="#about"><i lang="ja" aria-hidden="true">序</i>About</a>
-        <a href="#experience"><i lang="ja" aria-hidden="true">道</i>Experience</a>
         <a href="#projects"><i lang="ja" aria-hidden="true">匠</i>Work</a>
-        <a href="#lab"><i lang="ja" aria-hidden="true">遊</i>Lab</a>
+        <a href="#experience"><i lang="ja" aria-hidden="true">道</i>Experience</a>
         <a href="#writing"><i lang="ja" aria-hidden="true">書</i>Writing</a>
+        <a href="#lab"><i lang="ja" aria-hidden="true">遊</i>Lab</a>
         <a href="#contact"><i lang="ja" aria-hidden="true">縁</i>Contact</a>
       </nav>
 
@@ -109,12 +109,12 @@
     </div>
 
     <div class="mobile-menu" id="mobile-menu" hidden>
-      <a href="#about"><span lang="ja">序</span>About</a>
-      <a href="#experience"><span lang="ja">道</span>Experience</a>
-      <a href="#projects"><span lang="ja">匠</span>Work</a>
-      <a href="#lab"><span lang="ja">遊</span>Lab</a>
-      <a href="#writing"><span lang="ja">書</span>Writing</a>
-      <a href="#contact"><span lang="ja">縁</span>Contact</a>
+      <a href="#about"><span lang="ja" aria-hidden="true">序</span>About</a>
+      <a href="#projects"><span lang="ja" aria-hidden="true">匠</span>Work</a>
+      <a href="#experience"><span lang="ja" aria-hidden="true">道</span>Experience</a>
+      <a href="#writing"><span lang="ja" aria-hidden="true">書</span>Writing</a>
+      <a href="#lab"><span lang="ja" aria-hidden="true">遊</span>Lab</a>
+      <a href="#contact"><span lang="ja" aria-hidden="true">縁</span>Contact</a>
       <button type="button" data-cmdk><span>⌘K</span>Search the site</button>
       <button type="button" data-sound aria-pressed="false"><span>音</span>Sound and score</button>
     </div>
@@ -133,11 +133,12 @@
           <h1 class="hero__title">
             <span class="line" style="--i:0">Nikhil Mourya.</span>
             <span class="line hero__sub" style="--i:1">Reverse-engineering LLM inference and serving.</span>
-            <span class="line hero__sub" style="--i:2">Driving LLMs at <span class="hero__key">780&nbsp;tok/s.</span></span>
           </h1>
 
+          <p class="hero__lede">PageServe reached <a class="hero__key" href="https://github.com/TryingtobeingNikhil/vLLM_Inference_Engine#readme" target="_blank" rel="noopener">780&nbsp;tok/s</a> in offline batching with Qwen2.5-1.5B-Instruct (FP16) on an NVIDIA T4.</p>
+
           <div class="hero__actions">
-            <a class="btn btn--primary" href="#projects">See the work <span aria-hidden="true">↓</span></a>
+            <a class="btn btn--primary" href="#projects">View selected work <span aria-hidden="true">↓</span></a>
             <a class="btn btn--ghost" href="#contact">Say hi <span aria-hidden="true">→</span></a>
           </div>
         </div>
@@ -172,39 +173,8 @@
             <p data-temp-p>Retrieval scores over self-reported certainty. Pruned weights over bloated checkpoints. Shipped code over benchmark screenshots.</p>
             <p data-temp-p>So I go one layer down: I write the scheduler instead of calling <code>generate()</code>, and the autograd instead of importing it.</p>
             <p data-temp-p>BIT Mesra. Still in a staring contest with one code block. We have beef.</p>
-
-            <div class="stack" aria-label="Skills, hung like name plaques on a dojo board. Each plaque says where I used it.">
-              <div class="stack__row"><span class="stack__k">languages</span><ul class="pills"><li tabindex="0" data-used="HireBuddy · HiveMind · PEGASUS + LoRA">Python</li><li tabindex="0" data-used="RLForge">C++20</li><li tabindex="0" data-used="CodeLens">TypeScript</li><li>SQL</li></ul></div>
-              <div class="stack__row"><span class="stack__k">modeling</span><ul class="pills"><li tabindex="0" data-used="PEGASUS + LoRA · AttentionIsALLICode">PyTorch</li><li tabindex="0" data-used="PEGASUS + LoRA · HireBuddy">HuggingFace</li><li tabindex="0" data-used="PEGASUS + LoRA">PEFT / LoRA</li><li>scikit-learn</li></ul></div>
-              <div class="stack__row"><span class="stack__k">inference</span><ul class="pills"><li tabindex="0" data-used="PageServe">Continuous batching</li><li tabindex="0" data-used="PageServe">Paged KV cache</li><li tabindex="0" data-used="Pruned U-Net, with IIT Kharagpur">Pruning</li><li tabindex="0" data-used="DermaVision">ONNX</li><li tabindex="0" data-used="CodeLens">Ollama</li></ul></div>
-              <div class="stack__row"><span class="stack__k">agents · rag</span><ul class="pills"><li>LangGraph</li><li tabindex="0" data-used="HiveMind">ChromaDB</li><li>FAISS</li><li tabindex="0" data-used="HireBuddy">RAGAS</li><li tabindex="0" data-used="HireBuddy">LangSmith</li></ul></div>
-              <div class="stack__row"><span class="stack__k">infra</span><ul class="pills"><li tabindex="0" data-used="HireBuddy · HiveMind">FastAPI</li><li tabindex="0" data-used="HireBuddy · HiveMind">Docker</li><li tabindex="0" data-used="HireBuddy">AWS</li><li tabindex="0" data-used="HiveMind">Redis</li><li tabindex="0" data-used="HiveMind">OpenTelemetry</li></ul></div>
-            </div>
           </div>
 
-          <div class="about__side">
-          <figure class="portrait scroll" aria-label="Portrait of Nikhil">
-            <span class="scroll__rod" aria-hidden="true"></span>
-            <div class="scroll__paper">
-            <div class="portrait__bar">
-              <span><i class="led" aria-hidden="true"></i>肖像 · nikhil.exe</span>
-              <span class="dim" data-print-status>online</span>
-            </div>
-            <div class="portrait__img" title="Pressed live as an indigo woodblock print. The ink is still wet: touch it. Click to press it again.">
-              <canvas id="print" aria-hidden="true"></canvas>
-            </div>
-            <figcaption class="portrait__foot">
-              <span>Jaipur, IN</span>
-              <span class="loss"><span>train/loss</span><svg viewBox="0 0 80 20" preserveAspectRatio="none" aria-hidden="true"><path id="loss-path" d=""/></svg><b id="loss-val">0.000</b></span>
-            </figcaption>
-            <div class="quant">
-              <label class="quant__k" for="quant">precision <b data-quant-label>FP32</b></label>
-              <input id="quant" type="range" min="0" max="5" step="1" value="0" aria-valuetext="FP32, full precision" data-quant-range>
-              <p class="quant__note" data-quant-note>full precision</p>
-            </div>
-            </div>
-            <span class="scroll__end" aria-hidden="true" title="Grab the rod and give it a swing"><i class="scroll__roll"></i><span class="scroll__rod scroll__rod--end"></span></span>
-          </figure>
           <div class="info" data-reveal style="--d:.08s">
             <div class="info__bar"><span lang="ja">名刺 <span class="dim" lang="en">nikhil --info</span></span><span class="dim">v2026</span></div>
               <div class="meishi__side" aria-hidden="true"><span class="meishi__name">ニキル・マウリヤ</span><span class="seal seal--name">ニ<br>キ<br>ル</span></div>
@@ -218,8 +188,46 @@
               <div><dt>reading</dt><dd>The Humans, Matt Haig</dd></div>
             </dl>
           </div>
-          </div>
         </div>
+
+        <section class="stack" aria-labelledby="stack-title" data-reveal>
+          <h3 id="stack-title">Skills &amp; tools</h3>
+          <div class="stack__grid">
+            <div class="stack__row"><h4 class="stack__k">Languages</h4><ul class="pills">
+              <li tabindex="0" data-used="HireBuddy · HiveMind · PEGASUS + LoRA"><svg aria-hidden="true"><use href="./assets/images/skills.svg#python"/></svg>Python</li>
+              <li tabindex="0" data-used="RLForge"><svg aria-hidden="true"><use href="./assets/images/skills.svg#cplusplus"/></svg>C++20</li>
+              <li tabindex="0" data-used="CodeLens"><svg aria-hidden="true"><use href="./assets/images/skills.svg#typescript"/></svg>TypeScript</li>
+              <li><svg aria-hidden="true"><use href="./assets/images/skills.svg#database"/></svg>SQL</li>
+            </ul></div>
+            <div class="stack__row"><h4 class="stack__k">Modeling</h4><ul class="pills">
+              <li tabindex="0" data-used="PEGASUS + LoRA · AttentionIsALLICode"><svg aria-hidden="true"><use href="./assets/images/skills.svg#pytorch"/></svg>PyTorch</li>
+              <li tabindex="0" data-used="PEGASUS + LoRA · HireBuddy"><svg aria-hidden="true"><use href="./assets/images/skills.svg#huggingface"/></svg>Hugging Face</li>
+              <li tabindex="0" data-used="PEGASUS + LoRA"><svg aria-hidden="true"><use href="./assets/images/skills.svg#layers"/></svg>PEFT / LoRA</li>
+              <li><svg aria-hidden="true"><use href="./assets/images/skills.svg#scikitlearn"/></svg>scikit-learn</li>
+            </ul></div>
+            <div class="stack__row"><h4 class="stack__k">Inference</h4><ul class="pills">
+              <li tabindex="0" data-used="PageServe"><svg aria-hidden="true"><use href="./assets/images/skills.svg#batch"/></svg>Continuous batching</li>
+              <li tabindex="0" data-used="PageServe"><svg aria-hidden="true"><use href="./assets/images/skills.svg#cache"/></svg>Paged KV cache</li>
+              <li tabindex="0" data-used="Pruned U-Net, with IIT Kharagpur"><svg aria-hidden="true"><use href="./assets/images/skills.svg#scissors"/></svg>Pruning</li>
+              <li tabindex="0" data-used="DermaVision"><svg aria-hidden="true"><use href="./assets/images/skills.svg#onnx"/></svg>ONNX</li>
+              <li tabindex="0" data-used="CodeLens"><svg aria-hidden="true"><use href="./assets/images/skills.svg#ollama"/></svg>Ollama</li>
+            </ul></div>
+            <div class="stack__row"><h4 class="stack__k">Agents · RAG</h4><ul class="pills">
+              <li><svg aria-hidden="true"><use href="./assets/images/skills.svg#langgraph"/></svg>LangGraph</li>
+              <li tabindex="0" data-used="HiveMind"><svg aria-hidden="true"><use href="./assets/images/skills.svg#chroma"/></svg>ChromaDB</li>
+              <li><svg aria-hidden="true"><use href="./assets/images/skills.svg#vectors"/></svg>FAISS</li>
+              <li tabindex="0" data-used="HireBuddy"><svg aria-hidden="true"><use href="./assets/images/skills.svg#check"/></svg>RAGAS</li>
+              <li tabindex="0" data-used="HireBuddy"><svg aria-hidden="true"><use href="./assets/images/skills.svg#trace"/></svg>LangSmith</li>
+            </ul></div>
+            <div class="stack__row"><h4 class="stack__k">Infrastructure</h4><ul class="pills">
+              <li tabindex="0" data-used="HireBuddy · HiveMind"><svg aria-hidden="true"><use href="./assets/images/skills.svg#fastapi"/></svg>FastAPI</li>
+              <li tabindex="0" data-used="HireBuddy · HiveMind"><svg aria-hidden="true"><use href="./assets/images/skills.svg#docker"/></svg>Docker</li>
+              <li tabindex="0" data-used="HireBuddy"><svg aria-hidden="true"><use href="./assets/images/skills.svg#aws"/></svg>AWS</li>
+              <li tabindex="0" data-used="HiveMind"><svg aria-hidden="true"><use href="./assets/images/skills.svg#redis"/></svg>Redis</li>
+              <li tabindex="0" data-used="HiveMind"><svg aria-hidden="true"><use href="./assets/images/skills.svg#opentelemetry"/></svg><span>Open<wbr>Telemetry</span></li>
+            </ul></div>
+          </div>
+        </section>
 
         <div class="ask" id="ask" data-reveal>
           <div class="index__caption">
@@ -292,79 +300,33 @@
               </span>
             </a>
           </div>
-          <div class="contrib" id="contrib" hidden>
-            <p class="contrib__total"><b data-contrib-total>…</b> contributions in the last year · <a class="textlink" href="https://github.com/TryingtobeingNikhil" target="_blank" rel="noopener">@TryingtobeingNikhil ↗</a></p>
-            <div class="contrib__scroll"><svg class="contrib__svg" id="contrib-svg" role="img" aria-label="GitHub contribution calendar for the last year"></svg></div>
-            <div class="contrib__legend" aria-hidden="true">less <i data-l="0"></i><i data-l="1"></i><i data-l="2"></i><i data-l="3"></i><i data-l="4"></i> more</div>
-          </div>
+          <section class="contrib" id="contrib" aria-labelledby="contrib-title">
+            <header class="contrib__head">
+              <div>
+                <h4 id="contrib-title">GitHub activity</h4>
+                <p class="contrib__period" data-contrib-period>Daily contributions and streaks</p>
+              </div>
+              <a class="textlink contrib__link" href="https://github.com/TryingtobeingNikhil" target="_blank" rel="noopener">View on GitHub <span aria-hidden="true">↗</span></a>
+            </header>
+            <p class="contrib__note" data-contrib-status role="status" hidden></p>
+            <div data-contrib-body hidden>
+              <dl class="contrib__stats">
+                <div><dt>Current streak</dt><dd data-contrib-current></dd></div>
+                <div><dt>Longest streak</dt><dd data-contrib-longest></dd></div>
+                <div><dt>Contributions</dt><dd data-contrib-total></dd></div>
+              </dl>
+              <div class="contrib__scroll">
+                <svg class="contrib__svg" id="contrib-svg" role="group" aria-label="Daily contribution calendar" aria-describedby="contrib-help"></svg>
+              </div>
+              <p id="contrib-help">Use the arrow keys to explore days, or Home and End to jump to the first or latest day.</p>
+              <div class="contrib__foot">
+                <p class="contrib__day" data-contrib-day></p>
+                <div class="contrib__legend" aria-hidden="true">Less <i data-l="0"></i><i data-l="1"></i><i data-l="2"></i><i data-l="3"></i><i data-l="4"></i> More</div>
+              </div>
+              <p class="contrib__hint" aria-hidden="true">Swipe for earlier days</p>
+            </div>
+          </section>
         </div>
-      </div>
-    </section>
-
-    <!-- ============================== EXPERIENCE ============================== -->
-    <section class="section" id="experience" data-kanji="道">
-      <div class="axon" aria-hidden="true"><i></i></div>
-      <div class="wrap">
-        <header class="shead" data-reveal>
-          <p class="tag"><span class="seal">二</span>Experience<em class="tag__jp" lang="ja">経歴</em></p>
-          <h2 class="shead__title">Where it runs <span class="dim">in production.</span></h2>
-          <p class="shead__desc">Where my code met real users.</p>
-        </header>
-
-        <ol class="timeline">
-          <li class="role is-live" data-reveal>
-            <div class="role__gate"><svg class="gate" viewBox="0 0 100 92" aria-hidden="true"><path class="k" d="M1 13 Q50 22 99 13 L100 5 Q50 14 0 5Z"/><rect class="v" x="9" y="18" width="82" height="6"/><rect class="v" x="44.5" y="24" width="11" height="11"/><rect class="v" x="5" y="33" width="90" height="6"/><rect class="v" x="18" y="18" width="9" height="66"/><rect class="v" x="73" y="18" width="9" height="66"/><rect class="k" x="16" y="82" width="13" height="10"/><rect class="k" x="71" y="82" width="13" height="10"/></svg><svg class="toro" viewBox="0 0 24 44" aria-hidden="true"><circle cx="12" cy="3" r="2"/><path d="M1 12 L12 4.5 L23 12Z"/><rect x="5.5" y="12" width="13" height="10"/><rect class="fire" x="8.5" y="14.5" width="7" height="5"/><rect x="3.5" y="22" width="17" height="3"/><rect x="9" y="25" width="6" height="13"/><rect x="5" y="38" width="14" height="5"/></svg><span class="role__when">Now</span></div>
-            <div class="role__main">
-              <div class="role__head">
-                <h3><a href="https://rasen.ai" target="_blank" rel="noopener">Rasen AI <span aria-hidden="true">↗</span></a></h3>
-                <p class="role__title">Machine Learning Engineer – AI Infrastructure &middot; Remote</p>
-              </div>
-              <ul class="role__points">
-                <li>Building real-time <strong>STT → LLM → TTS</strong> voice agents for an Accel-backed lab on Pipecat, FastAPI and GCP/Kubernetes; <strong>13 PRs merged in two weeks.</strong></li>
-                <li>Cut call handshake latency <strong>6 s → 2.5 s (58%+)</strong>; shipped tool-calling runtime, versioned knowledge store, and data-ingestion pipeline from scratch.</li>
-              </ul>
-            </div>
-          </li>
-          <li class="role" data-reveal>
-            <div class="role__gate"><svg class="gate" viewBox="0 0 100 92" aria-hidden="true"><path class="k" d="M1 13 Q50 22 99 13 L100 5 Q50 14 0 5Z"/><rect class="v" x="9" y="18" width="82" height="6"/><rect class="v" x="44.5" y="24" width="11" height="11"/><rect class="v" x="5" y="33" width="90" height="6"/><rect class="v" x="18" y="18" width="9" height="66"/><rect class="v" x="73" y="18" width="9" height="66"/><rect class="k" x="16" y="82" width="13" height="10"/><rect class="k" x="71" y="82" width="13" height="10"/></svg><svg class="toro" viewBox="0 0 24 44" aria-hidden="true"><circle cx="12" cy="3" r="2"/><path d="M1 12 L12 4.5 L23 12Z"/><rect x="5.5" y="12" width="13" height="10"/><rect class="fire" x="8.5" y="14.5" width="7" height="5"/><rect x="3.5" y="22" width="17" height="3"/><rect x="9" y="25" width="6" height="13"/><rect x="5" y="38" width="14" height="5"/></svg><span class="role__when">2025</span></div>
-            <div class="role__main">
-              <div class="role__head">
-                <h3><a href="https://www.hirebuddy.net" target="_blank" rel="noopener">HireBuddy <span aria-hidden="true">↗</span></a></h3>
-                <p class="role__title">Software Engineer, ML</p>
-              </div>
-              <ul class="role__points">
-                <li>Replaced regex resume parsing with a <strong>RAG + Transformers</strong> matcher.</li>
-                <li><strong>10K+ resumes a day</strong> through FastAPI, Docker and AWS, measured with RAGAS and LangSmith.</li>
-              </ul>
-              <div class="role__nums">
-                <div><b>+35%</b><span>shortlist accuracy</span></div>
-                <div><b>−28%</b><span>chain latency</span></div>
-                <div><b>+40%</b><span>user engagement</span></div>
-              </div>
-            </div>
-          </li>
-          <li class="role is-live" data-reveal>
-            <div class="role__gate"><svg class="gate" viewBox="0 0 100 92" aria-hidden="true"><path class="k" d="M1 13 Q50 22 99 13 L100 5 Q50 14 0 5Z"/><rect class="v" x="9" y="18" width="82" height="6"/><rect class="v" x="44.5" y="24" width="11" height="11"/><rect class="v" x="5" y="33" width="90" height="6"/><rect class="v" x="18" y="18" width="9" height="66"/><rect class="v" x="73" y="18" width="9" height="66"/><rect class="k" x="16" y="82" width="13" height="10"/><rect class="k" x="71" y="82" width="13" height="10"/></svg><svg class="toro" viewBox="0 0 24 44" aria-hidden="true"><circle cx="12" cy="3" r="2"/><path d="M1 12 L12 4.5 L23 12Z"/><rect x="5.5" y="12" width="13" height="10"/><rect class="fire" x="8.5" y="14.5" width="7" height="5"/><rect x="3.5" y="22" width="17" height="3"/><rect x="9" y="25" width="6" height="13"/><rect x="5" y="38" width="14" height="5"/></svg><span class="role__when">Founder</span></div>
-            <div class="role__main">
-              <div class="role__head">
-                <h3><a href="https://dev-path.site" target="_blank" rel="noopener">DevPath <span aria-hidden="true">↗</span></a></h3>
-                <p class="role__title">Live product · dev-path.site</p>
-              </div>
-              <p class="role__text">Roadmaps and one focused task a day, for developers stuck in tutorial hell. Built and shipped solo.</p>
-            </div>
-          </li>
-          <li class="role" data-reveal>
-            <div class="role__gate"><svg class="gate" viewBox="0 0 100 92" aria-hidden="true"><path class="k" d="M1 13 Q50 22 99 13 L100 5 Q50 14 0 5Z"/><rect class="v" x="9" y="18" width="82" height="6"/><rect class="v" x="44.5" y="24" width="11" height="11"/><rect class="v" x="5" y="33" width="90" height="6"/><rect class="v" x="18" y="18" width="9" height="66"/><rect class="v" x="73" y="18" width="9" height="66"/><rect class="k" x="16" y="82" width="13" height="10"/><rect class="k" x="71" y="82" width="13" height="10"/></svg><svg class="toro" viewBox="0 0 24 44" aria-hidden="true"><circle cx="12" cy="3" r="2"/><path d="M1 12 L12 4.5 L23 12Z"/><rect x="5.5" y="12" width="13" height="10"/><rect class="fire" x="8.5" y="14.5" width="7" height="5"/><rect x="3.5" y="22" width="17" height="3"/><rect x="9" y="25" width="6" height="13"/><rect x="5" y="38" width="14" height="5"/></svg><span class="role__when">Research</span></div>
-            <div class="role__main">
-              <div class="role__head">
-                <h3>IIT Kharagpur</h3>
-                <p class="role__title">Model compression collaboration</p>
-              </div>
-              <p class="role__text">Pruned a U-Net for biomedical segmentation: <strong>97.3% fewer parameters</strong>, IoU still above 0.95. Most of it was along for the ride.</p>
-            </div>
-          </li>
-        </ol>
-
       </div>
     </section>
 
@@ -373,13 +335,13 @@
       <div class="axon" aria-hidden="true"><i></i></div>
       <div class="wrap">
         <header class="shead" data-reveal>
-          <p class="tag"><span class="seal">三</span>Work<em class="tag__jp" lang="ja">作品</em><em class="tag__n">10 projects</em></p>
-          <h2 class="shead__title">Rebuilt from first principles. <span class="dim">No black boxes I didn't open.</span></h2>
-          <p class="shead__desc">Two systems, end to end. One serves LLMs, one trains agents.</p>
+          <p class="tag"><span class="seal">二</span>Work<em class="tag__jp" lang="ja">作品</em></p>
+          <h2 class="shead__title">Selected work</h2>
+          <p class="shead__desc">Two systems built from scratch: one serves LLMs, one trains agents.</p>
         </header>
 
         <!-- PageServe -->
-        <article class="feature" data-reveal>
+        <article class="feature" id="pageserve" data-reveal>
           <div class="feature__info">
             <div class="feature__top">
               <p class="feature__kicker">LLM inference &amp; serving</p>
@@ -389,51 +351,48 @@
               </span>
             </div>
             <h3 class="feature__name">PageServe</h3>
-            <p class="feature__tagline">A vLLM-style inference engine, grown from a naive <code>generate()</code> loop in 11 phases.</p>
-            <p class="feature__text">Continuous batching, a paged KV cache and CPU swap. Under load it slows down instead of falling over.</p>
+            <p class="feature__tagline">A vLLM-style inference engine I built in 11 phases, with continuous batching, a paged KV cache, and CPU swap.</p>
 
             <dl class="metrics">
-              <div class="is-hot"><dd>−98.5%</dd><dt>mean TTFT at 4-way load<br>1,418 → 20.9 ms</dt></div>
-              <div><dd>−26.5%</dd><dt>wall-clock latency<br>vs sequential</dt></div>
-              <div><dd>11</dd><dt>build phases,<br>each runnable</dt></div>
+              <div class="is-hot"><dt>Time to first token · 4 concurrent requests</dt><dd>1,418 → 20.9 ms</dd></div>
             </dl>
 
             <div class="feature__links">
-              <a class="btn btn--primary btn--sm" href="https://github.com/TryingtobeingNikhil/vLLM_Inference_Engine" target="_blank" rel="noopener">GitHub ↗</a>
-              <a class="btn btn--ghost btn--sm" href="https://pageserve-phi.vercel.app" target="_blank" rel="noopener">Live demo ↗</a>
-              <a class="textlink" href="https://x.com/i/article/2076614881672069120" target="_blank" rel="noopener">Read the series <span class="textlink__meta">· <span data-series-views="Inference engine">15.8K</span> views</span> →</a>
+              <a class="btn btn--primary btn--sm" href="https://pageserve-phi.vercel.app" target="_blank" rel="noopener">Live demo ↗</a>
+              <a class="btn btn--ghost btn--sm" href="https://github.com/TryingtobeingNikhil/vLLM_Inference_Engine" target="_blank" rel="noopener" data-feature-repo>GitHub ↗</a>
+              <a class="textlink" href="#writing/inference-engine">Read the build →</a>
             </div>
           </div>
 
-          <div class="feature__viz feature__viz--split" id="kv-viz">
-            <div class="viz__head">
-              <span class="viz__label">kv pool · 64 blocks × 16 tokens</span>
-              <span class="viz__live"><i class="led" aria-hidden="true"></i>live</span>
-            </div>
-            <div class="kv-mini">
-              <div class="kv-grid" id="kv-grid" role="img" aria-label="Animated simulation of a paged KV cache: sequences are admitted, grow by allocating non-contiguous 16-token blocks, get swapped to CPU under memory pressure, and free their blocks when finished."></div>
-              <div class="kv-status kv-status--stack" aria-hidden="true">
-                <span>running <b data-k="run">0</b></span>
-                <span>blocks <b data-k="used">0</b>/64</span>
-                <span class="swap">swapped <b data-k="swap">0</b></span>
-                <p class="kv-note">Blocks land anywhere in the pool; under pressure a sequence swaps to CPU instead of OOMing.</p>
-              </div>
-            </div>
+          <div class="feature__viz" id="kv-viz">
             <figure class="demo">
-              <div class="demo__bar">
-                <span class="demo__dots" aria-hidden="true"><i></i><i></i><i></i></span>
-                <span class="demo__url">pageserve-phi.vercel.app</span>
-                <a href="https://pageserve-phi.vercel.app" target="_blank" rel="noopener">open ↗</a>
-              </div>
-              <video class="demo__video" muted loop playsinline preload="none" width="900" height="510" poster="./assets/video/pageserve-poster.jpg?v=2" aria-label="Screen recording scrolling through the PageServe site: scheduler, batching, KV cache, preemption, prefix caching, build log, tested hardware and benchmark results" data-autoplay>
+              <video class="demo__video" id="pageserve-video" controls muted playsinline preload="none" width="900" height="510" poster="./assets/video/pageserve-poster.jpg?v=2" aria-label="PageServe walkthrough: scheduler, KV cache, and benchmark results">
                 <source src="./assets/video/pageserve.mp4?v=2" type="video/mp4">
               </video>
+              <button class="btn btn--primary demo__play" type="button" data-demo-play aria-controls="pageserve-video" aria-label="Play PageServe demo" hidden><span aria-hidden="true">▶</span> Play demo</button>
             </figure>
+            <details class="feature__extra">
+              <summary>Explore the KV cache</summary>
+              <p class="viz__label">64 blocks × 16 tokens</p>
+              <div class="kv-mini">
+                <div class="kv-grid" id="kv-grid" role="img" aria-label="Paged KV cache simulation. Sequences grow by allocating non-contiguous 16-token blocks and free them when finished."></div>
+                <div class="kv-status kv-status--stack">
+                  <span>running <b data-k="run">0</b></span>
+                  <span>blocks <b data-k="used">0</b>/64</span>
+                  <span class="swap">swapped <b data-k="swap">0</b></span>
+                  <p class="kv-note">Blocks land anywhere in the pool; under pressure a sequence swaps to CPU instead of OOMing.</p>
+                </div>
+              </div>
+              <div class="kv-actions">
+                <button class="btn btn--ghost btn--sm" type="button" data-kv-step>Step</button>
+                <button class="btn btn--ghost btn--sm" type="button" data-kv-play hidden>Play simulation</button>
+              </div>
+            </details>
           </div>
         </article>
 
         <!-- RLForge -->
-        <article class="feature feature--flip" data-reveal>
+        <article class="feature" id="rlforge" data-reveal>
           <div class="feature__info">
             <div class="feature__top">
               <p class="feature__kicker">Reinforcement learning · C++20</p>
@@ -442,29 +401,31 @@
               </span>
             </div>
             <h3 class="feature__name">RLForge</h3>
-            <p class="feature__tagline">A reinforcement-learning library with no <code>import torch</code>, down to its own autograd.</p>
-            <p class="feature__text">Tensors, autograd, DQN and PPO in C++20, zero dependencies, and the diamond-graph gradient that most from-scratch engines get wrong.</p>
+            <p class="feature__tagline">A dependency-free C++20 reinforcement-learning library with its own tensors and autograd, plus DQN and PPO.</p>
             <p class="feature__credit">PPO, threading and CUDA backends co-built with <a href="https://github.com/aprv10" target="_blank" rel="noopener">aprv10</a>.</p>
 
             <dl class="metrics">
-              <div class="is-hot"><dd>148/148</dd><dt>tests passing<br>warnings as errors</dt></div>
-              <div><dd>0</dd><dt>runtime<br>dependencies</dt></div>
-              <div><dd>−100→3</dd><dt>GridWorld eval return<br>3 = proven optimal</dt></div>
+              <div class="is-hot"><dt>Tests passing · warnings treated as errors</dt><dd>148 / 148</dd></div>
             </dl>
 
             <div class="feature__links">
-              <a class="btn btn--primary btn--sm" href="https://github.com/TryingtobeingNikhil/RLForge" target="_blank" rel="noopener">GitHub ↗</a>
-              <a class="btn btn--ghost btn--sm" href="https://rl-forge.vercel.app" target="_blank" rel="noopener">Live demo ↗</a>
-              <a class="textlink" href="https://x.com/i/article/2088559226566377472" target="_blank" rel="noopener">Read the series <span class="textlink__meta">· <span data-series-views="RLForge">8.9K</span> views</span> →</a>
+              <a class="btn btn--primary btn--sm" href="https://rl-forge.vercel.app" target="_blank" rel="noopener">Live demo ↗</a>
+              <a class="btn btn--ghost btn--sm" href="https://github.com/TryingtobeingNikhil/RLForge" target="_blank" rel="noopener" data-feature-repo>GitHub ↗</a>
+              <a class="textlink" href="#writing/rlforge">Read the build →</a>
             </div>
           </div>
 
-          <div class="feature__viz feature__viz--split">
-            <div class="viz__head">
-              <span class="viz__label">backward pass · diamond dependency</span>
-              <span class="viz__live">tensor.cpp</span>
-            </div>
-
+          <div class="feature__viz">
+            <figure class="demo">
+              <video class="demo__video" id="rlforge-video" controls muted playsinline preload="none" width="900" height="510" poster="./assets/video/rlforge-poster.jpg?v=1" aria-label="RLForge walkthrough: GridWorld agent, the diamond-dependency bug, and build results">
+                <source src="./assets/video/rlforge.mp4?v=1" type="video/mp4">
+              </video>
+              <button class="btn btn--primary demo__play" type="button" data-demo-play aria-controls="rlforge-video" aria-label="Play RLForge demo" hidden><span aria-hidden="true">▶</span> Play demo</button>
+            </figure>
+            <details class="feature__extra" data-demo-graph>
+              <summary>Explore the backward pass</summary>
+              <p class="viz__label">Diamond dependency</p>
+              <p class="feature__text">Two branches contribute a gradient to the same input. RLForge adds both contributions instead of letting one overwrite the other.</p>
             <svg class="graph" viewBox="0 0 360 300" role="img" aria-label="Computation graph: x feeds a = 2x and b = 3x, which reconverge at c = a + b, then loss = mean(c). Gradient pulses flow backward and accumulate at x instead of overwriting.">
               <path id="e-lc" class="edge" d="M180 246 V204"/>
               <path id="e-ca" class="edge" d="M180 166 C180 146 100 146 100 126"/>
@@ -499,16 +460,7 @@
 <span class="term__line"><span class="p">$</span> <span class="c">./train --env gridworld --steps 20000</span></span>
 <span class="term__line">eval return <span class="m">-100.0</span> → <span class="ok">3.0</span> <span class="m"># optimal</span></span></pre>
             </div>
-            <figure class="demo">
-              <div class="demo__bar">
-                <span class="demo__dots" aria-hidden="true"><i></i><i></i><i></i></span>
-                <span class="demo__url">rl-forge.vercel.app</span>
-                <a href="https://rl-forge.vercel.app" target="_blank" rel="noopener">open ↗</a>
-              </div>
-              <video class="demo__video" muted loop playsinline preload="none" width="900" height="510" poster="./assets/video/rlforge-poster.jpg?v=1" aria-label="Screen recording scrolling through the RLForge site: a live GridWorld agent learning from -100 to the optimal return, the diamond-dependency bug, the build log, the test suite and the docs" data-autoplay>
-                <source src="./assets/video/rlforge.mp4?v=1" type="video/mp4">
-              </video>
-            </figure>
+            </details>
           </div>
         </article>
 
@@ -661,89 +613,70 @@
       </div>
     </section>
 
-    <!-- ============================== LAB ============================== -->
-    <section class="section" id="lab" data-kanji="遊">
+    <!-- ============================== EXPERIENCE ============================== -->
+    <section class="section" id="experience" data-kanji="道">
       <div class="axon" aria-hidden="true"><i></i></div>
       <div class="wrap">
         <header class="shead" data-reveal>
-          <p class="tag"><span class="seal">四</span>Lab<em class="tag__jp" lang="ja">実験室</em><em class="tag__n">5 toys</em></p>
-          <h2 class="shead__title">Ideas I keep explaining, <span class="dim">so now you can poke them.</span></h2>
+          <p class="tag"><span class="seal">三</span>Experience<em class="tag__jp" lang="ja">経歴</em></p>
+          <h2 class="shead__title">Where it runs <span class="dim">in production.</span></h2>
+          <p class="shead__desc">Where my code met real users.</p>
         </header>
-        <div class="lab" data-reveal>
-          <div class="chips lab__tabs" role="tablist" aria-label="Lab toys" data-lab-tabs>
-            <button type="button" role="tab" aria-pressed="true" aria-selected="true" aria-controls="spec">Speculative decoding</button>
-            <button type="button" role="tab" aria-pressed="false" aria-selected="false" aria-controls="lab-small">Temperature, learning rate, attention</button>
-            <button type="button" role="tab" aria-pressed="false" aria-selected="false" aria-controls="toy-tok">Tokenizer</button>
-          </div>
-          <div class="spec" id="spec" role="tabpanel">
-            <div class="spec__head">
-              <div>
-                <h4>Speculative decoding <span class="spec__tag">how fast inference cheats, honestly</span></h4>
-                <p>A small model drafts <b data-k-label>4</b> tokens; the big one checks them in one pass and keeps what matches.</p>
-              </div>
-              <button class="btn btn--ghost btn--sm" type="button" data-spec-run>Replay <span aria-hidden="true">↻</span></button>
-            </div>
-            <div class="spec__out" data-spec-out aria-hidden="true"></div>
-            <div class="spec__bottom">
-              <div class="spec__ctrl">
-                <label>draft length k <b data-kv>4</b><input type="range" min="1" max="8" step="1" value="4" data-spec-k aria-label="Draft length k"></label>
-                <label>draft acceptance α <b data-av>0.75</b><input type="range" min="0.3" max="0.95" step="0.05" value="0.75" data-spec-a aria-label="Draft acceptance rate alpha"></label>
-              </div>
-              <dl class="spec__stats">
-                <div><dt>target passes</dt><dd data-s-steps>…</dd></div>
-                <div><dt>tokens / pass</dt><dd data-s-tpp>…</dd></div>
-                <div><dt>expected (1−α<sup>k+1</sup>)/(1−α)</dt><dd data-s-exp>…</dd></div>
-                <div><dt>vs one token per pass</dt><dd data-s-speed>…</dd></div>
-              </dl>
-            </div>
-            <p class="spec__legend" aria-hidden="true"><span class="k-draft">drafted</span><span class="k-ok">accepted for free</span><span class="k-bad">rejected</span><span class="k-fix">from the target model</span></p>
-          </div>
 
-          <div class="lab__grid" id="lab-small" role="tabpanel" hidden>
-            <div class="toy" id="toy-temp">
-              <div class="toy__stage">
-                <p class="toy__prompt">The KV cache stores the <span class="toy__blank" data-pick>____</span></p>
-                <div class="toy__bars" data-bars></div>
+        <ol class="timeline">
+          <li class="role" data-employment="previous" data-reveal>
+            <div class="role__gate"><svg class="gate" viewBox="0 0 100 92" aria-hidden="true"><path class="k" d="M1 13 Q50 22 99 13 L100 5 Q50 14 0 5Z"/><rect class="v" x="9" y="18" width="82" height="6"/><rect class="v" x="44.5" y="24" width="11" height="11"/><rect class="v" x="5" y="33" width="90" height="6"/><rect class="v" x="18" y="18" width="9" height="66"/><rect class="v" x="73" y="18" width="9" height="66"/><rect class="k" x="16" y="82" width="13" height="10"/><rect class="k" x="71" y="82" width="13" height="10"/></svg><svg class="toro" viewBox="0 0 24 44" aria-hidden="true"><circle cx="12" cy="3" r="2"/><path d="M1 12 L12 4.5 L23 12Z"/><rect x="5.5" y="12" width="13" height="10"/><rect class="fire" x="8.5" y="14.5" width="7" height="5"/><rect x="3.5" y="22" width="17" height="3"/><rect x="9" y="25" width="6" height="13"/><rect x="5" y="38" width="14" height="5"/></svg><span class="role__when"><time datetime="2026-09">Sep</time>–<time datetime="2026-10">Oct 2026</time></span></div>
+            <div class="role__main">
+              <div class="role__head">
+                <h3><a href="https://rasen.ai" target="_blank" rel="noopener">Rasen AI <span aria-hidden="true">↗</span></a></h3>
+                <p class="role__title">Machine Learning Engineer – AI Infrastructure &middot; Remote</p>
               </div>
-              <div class="toy__ctrl">
-                <label>temperature <b data-tv>1.0</b><input type="range" min="0.1" max="2" step="0.05" value="1" data-t aria-label="Sampling temperature"></label>
-                <button class="btn btn--ghost btn--sm" type="button" data-sample>Sample</button>
-              </div>
-              <h4>Temperature</h4>
-              <p>Low sharpens, high flattens. Drag, then sample.</p>
+              <ul class="role__points">
+                 <li>Built real-time <strong>STT → LLM → TTS</strong> voice agents for an Accel-backed lab on Pipecat, FastAPI and GCP/Kubernetes; <strong>13 PRs merged in two weeks.</strong></li>
+                <li>Cut call handshake latency <strong>6 s → 2.5 s (58%+)</strong>; shipped tool-calling runtime, versioned knowledge store, and data-ingestion pipeline from scratch.</li>
+              </ul>
             </div>
+          </li>
+            <li class="role" data-employment="previous" data-reveal>
+            <div class="role__gate"><svg class="gate" viewBox="0 0 100 92" aria-hidden="true"><path class="k" d="M1 13 Q50 22 99 13 L100 5 Q50 14 0 5Z"/><rect class="v" x="9" y="18" width="82" height="6"/><rect class="v" x="44.5" y="24" width="11" height="11"/><rect class="v" x="5" y="33" width="90" height="6"/><rect class="v" x="18" y="18" width="9" height="66"/><rect class="v" x="73" y="18" width="9" height="66"/><rect class="k" x="16" y="82" width="13" height="10"/><rect class="k" x="71" y="82" width="13" height="10"/></svg><svg class="toro" viewBox="0 0 24 44" aria-hidden="true"><circle cx="12" cy="3" r="2"/><path d="M1 12 L12 4.5 L23 12Z"/><rect x="5.5" y="12" width="13" height="10"/><rect class="fire" x="8.5" y="14.5" width="7" height="5"/><rect x="3.5" y="22" width="17" height="3"/><rect x="9" y="25" width="6" height="13"/><rect x="5" y="38" width="14" height="5"/></svg><span class="role__when">2025</span></div>
+            <div class="role__main">
+              <div class="role__head">
+                <h3><a href="https://www.hirebuddy.net" target="_blank" rel="noopener">HireBuddy <span aria-hidden="true">↗</span></a></h3>
+                <p class="role__title">Software Engineer, ML</p>
+              </div>
+              <ul class="role__points">
+                <li>Replaced regex resume parsing with a <strong>RAG + Transformers</strong> matcher.</li>
+                <li><strong>10K+ resumes a day</strong> through FastAPI, Docker and AWS, measured with RAGAS and LangSmith.</li>
+              </ul>
+              <div class="role__nums">
+                <div><b>+35%</b><span>shortlist accuracy</span></div>
+                <div><b>−28%</b><span>chain latency</span></div>
+                <div><b>+40%</b><span>user engagement</span></div>
+              </div>
+            </div>
+          </li>
+          <li class="role is-live" data-reveal>
+            <div class="role__gate"><svg class="gate" viewBox="0 0 100 92" aria-hidden="true"><path class="k" d="M1 13 Q50 22 99 13 L100 5 Q50 14 0 5Z"/><rect class="v" x="9" y="18" width="82" height="6"/><rect class="v" x="44.5" y="24" width="11" height="11"/><rect class="v" x="5" y="33" width="90" height="6"/><rect class="v" x="18" y="18" width="9" height="66"/><rect class="v" x="73" y="18" width="9" height="66"/><rect class="k" x="16" y="82" width="13" height="10"/><rect class="k" x="71" y="82" width="13" height="10"/></svg><svg class="toro" viewBox="0 0 24 44" aria-hidden="true"><circle cx="12" cy="3" r="2"/><path d="M1 12 L12 4.5 L23 12Z"/><rect x="5.5" y="12" width="13" height="10"/><rect class="fire" x="8.5" y="14.5" width="7" height="5"/><rect x="3.5" y="22" width="17" height="3"/><rect x="9" y="25" width="6" height="13"/><rect x="5" y="38" width="14" height="5"/></svg><span class="role__when">Founder</span></div>
+            <div class="role__main">
+              <div class="role__head">
+                <h3><a href="https://dev-path.site" target="_blank" rel="noopener">DevPath <span aria-hidden="true">↗</span></a></h3>
+                <p class="role__title">Live product · dev-path.site</p>
+              </div>
+              <p class="role__text">Roadmaps and one focused task a day, for developers stuck in tutorial hell. Built and shipped solo.</p>
+            </div>
+          </li>
+          <li class="role" data-reveal>
+            <div class="role__gate"><svg class="gate" viewBox="0 0 100 92" aria-hidden="true"><path class="k" d="M1 13 Q50 22 99 13 L100 5 Q50 14 0 5Z"/><rect class="v" x="9" y="18" width="82" height="6"/><rect class="v" x="44.5" y="24" width="11" height="11"/><rect class="v" x="5" y="33" width="90" height="6"/><rect class="v" x="18" y="18" width="9" height="66"/><rect class="v" x="73" y="18" width="9" height="66"/><rect class="k" x="16" y="82" width="13" height="10"/><rect class="k" x="71" y="82" width="13" height="10"/></svg><svg class="toro" viewBox="0 0 24 44" aria-hidden="true"><circle cx="12" cy="3" r="2"/><path d="M1 12 L12 4.5 L23 12Z"/><rect x="5.5" y="12" width="13" height="10"/><rect class="fire" x="8.5" y="14.5" width="7" height="5"/><rect x="3.5" y="22" width="17" height="3"/><rect x="9" y="25" width="6" height="13"/><rect x="5" y="38" width="14" height="5"/></svg><span class="role__when">Research</span></div>
+            <div class="role__main">
+              <div class="role__head">
+                <h3>IIT Kharagpur</h3>
+                <p class="role__title">Model compression collaboration</p>
+              </div>
+              <p class="role__text">Pruned a U-Net for biomedical segmentation: <strong>97.3% fewer parameters</strong>, IoU still above 0.95. Most of it was along for the ride.</p>
+            </div>
+          </li>
+        </ol>
 
-            <div class="toy" id="toy-lr">
-              <div class="toy__stage toy__stage--canvas"><canvas data-canvas aria-label="Gradient descent on an elongated quadratic loss" role="img"></canvas><span class="toy__readout" data-readout>loss …</span></div>
-              <div class="toy__ctrl">
-                <label>learning rate <b data-lrv>0.10</b><input type="range" min="0.01" max="0.19" step="0.005" value="0.1" data-lr aria-label="Learning rate"></label>
-                <button class="btn btn--ghost btn--sm" type="button" data-run>Run</button>
-              </div>
-              <h4>Learning rate</h4>
-              <p>Too small crawls. Past 0.167 it diverges.</p>
-            </div>
-
-            <div class="toy" id="toy-attn">
-              <div class="toy__stage">
-                <p class="toy__sent" data-sent></p>
-                <p class="toy__hint" data-hint>hover a token</p>
-              </div>
-              <div class="toy__ctrl toy__ctrl--static"><span>causal mask · illustrative weights</span></div>
-              <h4>Causal attention</h4>
-              <p>Each word only looks back. Hover one.</p>
-            </div>
-          </div>
-
-          <div class="tokz" id="toy-tok" role="tabpanel" hidden>
-            <div class="tokz__head">
-              <h4>Tokenizer, the step before BPE <span class="spec__tag">type anything</span></h4>
-              <p>The split GPT-2 makes before BPE, live. Your name costs more tokens than "the".</p>
-            </div>
-            <label class="tokz__in"><span aria-hidden="true">›</span><input type="text" value="Driving LLMs at 780 tok/s." aria-label="Text to tokenize" spellcheck="false" autocomplete="off" data-tok-in></label>
-            <p class="tokz__out" data-tok-out aria-hidden="true"></p>
-            <p class="tokz__stats" aria-live="polite"><span><b data-tok-n>0</b> pre-tokens</span><span><b data-tok-c>0</b> characters</span><span><b data-tok-r>0</b> characters per token</span></p>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -752,7 +685,7 @@
       <div class="axon" aria-hidden="true"><i></i></div>
       <div class="wrap">
         <header class="shead" data-reveal>
-          <p class="tag"><span class="seal">五</span>Writing<em class="tag__jp" lang="ja">文章</em><em class="tag__n"><b data-article-count>20</b> articles</em></p>
+          <p class="tag"><span class="seal">四</span>Writing<em class="tag__jp" lang="ja">文章</em><em class="tag__n"><b data-article-count>20</b> articles</em></p>
           <h2 class="shead__title">I build it, then I write it down. <span class="dim">Usually in that order.</span></h2>
         </header>
         <div class="writing" data-reveal>
@@ -779,6 +712,92 @@
             <button class="quote__next" type="button" data-quote-next aria-label="Show another quote"><span aria-hidden="true">↻</span> another</button>
           </figcaption>
         </figure>
+      </div>
+    </section>
+
+    <!-- ============================== LAB ============================== -->
+    <section class="section" id="lab" data-kanji="遊">
+      <div class="axon" aria-hidden="true"><i></i></div>
+      <div class="wrap">
+        <header class="shead" data-reveal>
+          <p class="tag"><span class="seal">五</span>Lab<em class="tag__jp" lang="ja">実験室</em><em class="tag__n">5 toys</em></p>
+          <h2 class="shead__title">Ideas I keep explaining, <span class="dim">so now you can poke them.</span></h2>
+        </header>
+        <div class="lab" data-reveal>
+          <div class="chips lab__tabs" role="tablist" aria-label="Lab toys" data-lab-tabs>
+            <button type="button" role="tab" id="lab-tab-spec" aria-selected="true" aria-controls="spec">Speculative decoding</button>
+            <button type="button" role="tab" id="lab-tab-small" aria-selected="false" aria-controls="lab-small" tabindex="-1">Temperature, learning rate, attention</button>
+            <button type="button" role="tab" id="lab-tab-tokens" aria-selected="false" aria-controls="toy-tok" tabindex="-1">Tokenizer</button>
+          </div>
+          <div class="spec" id="spec" role="tabpanel" aria-labelledby="lab-tab-spec">
+            <div class="spec__head">
+              <div>
+                <h4>Speculative decoding <span class="spec__tag">how fast inference cheats, honestly</span></h4>
+                <p>A small model drafts <b data-k-label>4</b> tokens; the big one checks them in one pass and keeps what matches.</p>
+              </div>
+              <button class="btn btn--ghost btn--sm" type="button" data-spec-run>Run simulation</button>
+            </div>
+            <div class="spec__out" data-spec-out aria-hidden="true">Run the simulation to see the draft tokens.</div>
+            <div class="spec__bottom">
+              <div class="spec__ctrl">
+                <label>draft length k <b data-kv>4</b><input type="range" min="1" max="8" step="1" value="4" data-spec-k aria-label="Draft length k"></label>
+                <label>draft acceptance α <b data-av>0.75</b><input type="range" min="0.3" max="0.95" step="0.05" value="0.75" data-spec-a aria-label="Draft acceptance rate alpha"></label>
+              </div>
+              <dl class="spec__stats">
+                <div><dt>target passes</dt><dd data-s-steps>…</dd></div>
+                <div><dt>tokens / pass</dt><dd data-s-tpp>…</dd></div>
+                <div><dt>expected (1−α<sup>k+1</sup>)/(1−α)</dt><dd data-s-exp>…</dd></div>
+                <div><dt>vs one token per pass</dt><dd data-s-speed>…</dd></div>
+              </dl>
+            </div>
+            <p class="spec__legend" aria-hidden="true"><span class="k-draft">drafted</span><span class="k-ok">accepted for free</span><span class="k-bad">rejected</span><span class="k-fix">from the target model</span></p>
+          </div>
+
+          <div class="lab__grid" id="lab-small" role="tabpanel" aria-labelledby="lab-tab-small" hidden>
+            <div class="toy" id="toy-temp">
+              <div class="toy__stage">
+                <p class="toy__prompt">The KV cache stores the <span class="toy__blank" data-pick>____</span></p>
+                <div class="toy__bars" data-bars></div>
+              </div>
+              <div class="toy__ctrl">
+                <label>temperature <b data-tv>1.0</b><input type="range" min="0.1" max="2" step="0.05" value="1" data-t aria-label="Sampling temperature"></label>
+                <button class="btn btn--ghost btn--sm" type="button" data-sample>Sample</button>
+              </div>
+              <h4>Temperature</h4>
+              <p>Low sharpens, high flattens. Drag, then sample.</p>
+            </div>
+
+            <div class="toy" id="toy-lr">
+              <div class="toy__stage toy__stage--canvas"><canvas data-canvas aria-label="Gradient descent on an elongated quadratic loss" role="img"></canvas><span class="toy__readout" data-readout>loss …</span></div>
+              <div class="toy__ctrl">
+                <label>learning rate <b data-lrv>0.10</b><input type="range" min="0.01" max="0.19" step="0.005" value="0.1" data-lr aria-label="Learning rate"></label>
+                <button class="btn btn--ghost btn--sm" type="button" data-run>Run</button>
+              </div>
+              <h4>Learning rate</h4>
+              <p>Too small crawls. Past 0.167 it diverges.</p>
+            </div>
+
+            <div class="toy" id="toy-attn">
+              <div class="toy__stage">
+                <p class="toy__sent" data-sent></p>
+                <p class="toy__hint" data-hint>Select a token</p>
+              </div>
+              <div class="toy__ctrl toy__ctrl--static"><span>causal mask · illustrative weights</span></div>
+              <h4>Causal attention</h4>
+              <p>Each word can attend only to itself and earlier words. Select one to see how.</p>
+            </div>
+          </div>
+
+          <div class="tokz" id="toy-tok" role="tabpanel" aria-labelledby="lab-tab-tokens" hidden>
+            <div class="tokz__head">
+              <h4>Tokenizer, the step before BPE <span class="spec__tag">type anything</span></h4>
+              <p>The split GPT-2 makes before BPE, live. Your name costs more tokens than "the".</p>
+            </div>
+            <label class="tokz__in"><span aria-hidden="true">›</span><input type="text" value="Driving LLMs at 780 tok/s." aria-label="Text to tokenize" spellcheck="false" autocomplete="off" data-tok-in></label>
+            <p class="tokz__out" data-tok-out aria-hidden="true"></p>
+            <p class="tokz__stats" aria-live="polite"><span><b data-tok-n>0</b> pre-tokens</span><span><b data-tok-c>0</b> characters</span><span><b data-tok-r>0</b> characters per token</span></p>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -835,14 +854,15 @@
   </footer>
 
   <!-- Command palette -->
-  <div class="cmdk" id="cmdk" role="dialog" aria-modal="true" aria-label="Command palette" hidden>
-    <div class="cmdk__backdrop" data-cmdk-close></div>
+  <dialog class="cmdk" id="cmdk" aria-label="Search the site">
+    <div class="cmdk__backdrop" data-cmdk-close aria-hidden="true"></div>
     <div class="cmdk__panel">
-      <div class="cmdk__input"><span aria-hidden="true">›</span><input type="text" placeholder="Jump to a section, project or article…" aria-label="Search the site" autocomplete="off" spellcheck="false" data-cmdk-input><kbd>esc</kbd></div>
-      <ul class="cmdk__list" role="listbox" data-cmdk-list></ul>
+      <div class="cmdk__input"><span aria-hidden="true">›</span><input type="text" placeholder="Search projects and articles…" aria-label="Search the site" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="cmdk-results" autofocus data-cmdk-input><button class="cmdk__close" type="button" data-cmdk-close aria-label="Close search">×</button></div>
+      <ul class="cmdk__list" id="cmdk-results" role="listbox" aria-label="Search results" data-cmdk-list></ul>
+      <p class="cmdk__empty" role="status" data-cmdk-empty hidden></p>
       <div class="cmdk__foot"><span><kbd>↑</kbd><kbd>↓</kbd> navigate</span><span><kbd>↵</kbd> open</span></div>
     </div>
-  </div>
+  </dialog>
 
   <!-- Private publishing panel: only opens for the site owner (see assets/js/publish.js) -->
   <dialog class="publish" id="publish" aria-labelledby="publish-title">
@@ -890,20 +910,20 @@
   <script src="./assets/js/season.js?v=3" defer></script>
   <script src="./assets/js/scene.js?v=13" defer></script>
   <script src="./assets/js/inkwash.js?v=2" defer></script>
-  <script src="./assets/js/print.js?v=2" defer></script>
-  <script src="./assets/js/japan.js?v=3" defer></script>
+  <script src="./assets/js/japan.js?v=4" defer></script>
   <script src="./assets/js/sando.js?v=9" defer></script>
   <script src="./assets/js/koi.js?v=5" defer></script>
   <script src="./assets/js/ambience.js?v=2" defer></script>
   <script src="./assets/js/trail.js?v=4" defer></script>
-  <script src="./assets/js/main.js?v=19" defer></script>
+  <script src="./assets/js/main.js?v=21" defer></script>
   <script src="./assets/data/articles.js?v=10" defer></script>
   <script src="./assets/data/quotes.js?v=1" defer></script>
-  <script src="./assets/js/extras.js?v=23" defer></script>
-  <script src="./assets/js/chapters.js?v=4" defer></script>
-  <script src="./assets/js/showcase.js?v=6" defer></script>
-  <script src="./assets/js/ask.js?v=5" defer></script>
+  <script src="./assets/js/extras.js?v=26" defer></script>
+  <script type="module" src="./assets/js/activity.js?v=1"></script>
+  <script src="./assets/js/chapters.js?v=6" defer></script>
+  <script src="./assets/js/showcase.js?v=7" defer></script>
+  <script src="./assets/js/ask.js?v=7" defer></script>
   <script src="./assets/js/publish.js?v=1" defer></script>
-  <script src="./assets/js/fun.js?v=8" defer></script>
+  <script src="./assets/js/fun.js?v=10" defer></script>
 </body>
 </html>

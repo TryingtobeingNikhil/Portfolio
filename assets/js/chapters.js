@@ -1,6 +1,6 @@
 /* Chapter furniture: the Work index (filter + open in place), the git-log
    highlights, and the "Right now" strip (local status + latest public commit).
-   Spotify and the contribution calendar fill the rest of the strip from extras.js. */
+   Spotify and GitHub activity fill the rest of the strip from extras.js and activity.js. */
 (() => {
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -46,17 +46,31 @@
     const tabs = $('[data-lab-tabs]');
     if (!tabs) return;
     const btns = $$('[aria-controls]', tabs);
-    tabs.addEventListener('click', e => {
-      const b = e.target.closest('[aria-controls]');
-      if (!b) return;
+    const select = b => {
       btns.forEach(x => {
         const on = x === b;
-        x.setAttribute('aria-pressed', String(on)); x.setAttribute('aria-selected', String(on));
+        x.setAttribute('aria-selected', String(on));
+        x.tabIndex = on ? 0 : -1;
         const panel = document.getElementById(x.getAttribute('aria-controls'));
         if (panel) panel.hidden = !on;
       });
-      // canvases inside a panel that was hidden measure themselves again
-      requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+    };
+    tabs.addEventListener('click', e => {
+      const b = e.target.closest('[role="tab"]');
+      if (b) select(b);
+    });
+    tabs.addEventListener('keydown', e => {
+      const i = btns.indexOf(e.target);
+      if (i < 0) return;
+      let next;
+      if (e.key === 'ArrowRight') next = (i + 1) % btns.length;
+      else if (e.key === 'ArrowLeft') next = (i - 1 + btns.length) % btns.length;
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = btns.length - 1;
+      else return;
+      e.preventDefault();
+      select(btns[next]);
+      btns[next].focus();
     });
   })();
 

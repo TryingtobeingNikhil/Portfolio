@@ -2,7 +2,7 @@
 
 Personal site of Nikhil Mourya: an evening walk through an old Japanese village, dusk to night.
 Plain HTML, CSS and JS: no framework, no build step, and no image or audio assets for the art.
-Every scene, the woodblock portrait, the koi and the music are drawn or synthesised in code.
+The village scenes, koi, and music are drawn or synthesised in code.
 Netlify deploys every push to `main`.
 
 ## Add a new article (from the site)
@@ -55,7 +55,7 @@ It stays hidden until these three environment variables are set in Netlify
 
 ## Hidden bits
 
-- **Backtick (`)** opens a terminal: `help`, `ls`, `cd writing`, `open pageserve`, `articles rlforge`, `temp 1.4`, `quantize int2`.
+- **Backtick (`)** opens a terminal: `help`, `ls`, `cd writing`, `open pageserve`, `articles rlforge`, `temp 1.4`.
 - **↑↑↓↓←→←→BA** toggles debug mode: every chapter is outlined with its token count, DOM nodes and height.
 - **Writing filters are links**: `/#writing/rlforge` opens the library on one series.
 - **Seasons**: 春 夏 秋 冬 in the hero or the nav. The visitor's pick is remembered.
@@ -79,17 +79,18 @@ Then open http://localhost:5501.
 | `assets/js/season.js` | Seasons, and the petals, fireflies, leaves and snow they drop |
 | `assets/js/scene.js` | The hero village, the river ending, the hanging scroll's physics, the time of day |
 | `assets/js/inkwash.js` | The ink-wash landscape in the page margins |
-| `assets/js/print.js` | The portrait as an indigo woodblock print |
-| `assets/js/japan.js` | Shoji in the Lab, swinging ema, skill plaques and lanterns |
+| `assets/images/skills.svg` | Locally served skill logos and symbols |
+| `assets/js/japan.js` | Shoji in the Lab, swinging ema and lanterns |
 | `assets/js/koi.js` | The koi stream in Contact |
 | `assets/js/ambience.js` | The score and the village sounds (Web Audio, no files) |
 | `assets/js/trail.js` | Cursor trail of whatever the season drops (desktop only) |
 | `assets/js/main.js` | Nav, reveals, KV-cache demo, GitHub stars |
 | `assets/js/showcase.js` | Speculative decoding demo (Lab) |
 | `assets/js/ask.js` | "Ask this page": BM25 search over the page with a refusal threshold |
-| `assets/js/extras.js` | Writing list, contributions, lab toys, ⌘K palette |
+| `assets/js/extras.js` | Writing list, live widgets, lab toys, ⌘K palette |
+| `assets/js/activity.js` | GitHub contribution calendar and streaks |
 | `assets/js/chapters.js` | Work filters and plaques, Highlights, "Right now" strip |
-| `assets/js/fun.js` | Precision slider, temperature dial, reading lanterns, terminal, Konami debug, tokenizer |
+| `assets/js/fun.js` | Temperature dial, reading lanterns, terminal, Konami debug, tokenizer |
 | `assets/data/articles.js` | Article list |
 | `assets/data/quotes.js` | Quote bank |
 | `404.html` | The river at night, and the way back |

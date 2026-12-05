@@ -1,4 +1,4 @@
-/* Extras: time-zone line, token hover, contribution calendar,
+/* Extras: time-zone line, token hover,
    the three lab toys, and the ⌘K command palette. */
 (() => {
   const $ = (s, el = document) => el.querySelector(s);
@@ -46,15 +46,21 @@
     const SHOW = 5, FOLD_ABOVE = 5, FRESH_DAYS = 10;
     const st = { series: null, sort: 'order', q: '', open: new Set() };
     let data = [];
+    let requested = null;
+
+    const defaultSeries = () => {
+      const newest = data.flatMap(s => s.items.map(a => ({ a, s }))).reduce((b, x) => (!b || `${x.a.date}|${x.a.added || ''}` > `${b.a.date}|${b.a.added || ''}` ? x : b), null);
+      return newest ? slug(newest.s.series) : (data[0] ? slug(data[0].series) : 'all');
+    };
+    const resolveSeries = series => series === 'all' || data.some(s => slug(s.series) === series) ? series : defaultSeries();
 
     const fromHash = () => {
       const m = location.hash.match(/^#writing\/([a-z0-9-]+)$/);
       return m ? m[1] : null;
     };
     const setHash = () => {
-      const want = st.series === 'all' ? '' : `#writing/${st.series}`;
-      if (want && location.hash !== want) history.replaceState(null, '', want);
-      else if (!want && /^#writing\//.test(location.hash)) history.replaceState(null, '', '#writing');
+      const want = `#writing/${st.series}`;
+      if (location.hash !== want) history.replaceState(history.state, '', want);
     };
 
     function row(a, s, i, flat, maxV, newest) {
@@ -82,8 +88,24 @@
       const hit = x => !q || `${x.a.title} ${x.s.series} ${x.a.tag || ''} ${x.a.note || ''}`.toLowerCase().includes(q);
 
       if (chipsBox) {
-        chipsBox.innerHTML =
-          data.map(s => `<button type="button" data-ls="${slug(s.series)}" aria-pressed="${st.series === slug(s.series)}">${esc(s.series)} <i>${s.items.length}</i></button>`).join('');
+        const filters = [['all', 'All series', all.length], ...data.map(s => [slug(s.series), s.series, s.items.length])];
+        const existing = new Map([...chipsBox.children].map(b => [b.dataset.ls, b]));
+        filters.forEach(([key, name, count]) => {
+          let b = existing.get(key);
+          if (!b) {
+            b = document.createElement('button');
+            b.type = 'button'; b.dataset.ls = key;
+            b.append(document.createTextNode(`${name} `), document.createElement('i'));
+            chipsBox.append(b);
+          }
+          b.lastElementChild.textContent = count;
+          b.setAttribute('aria-pressed', String(st.series === key));
+          existing.delete(key);
+        });
+        existing.forEach(b => {
+          if (document.activeElement === b) chipsBox.firstElementChild?.focus({ preventScroll: true });
+          b.remove();
+        });
       }
 
       if (st.sort === 'order' && !q) {
@@ -91,7 +113,7 @@
           const key = slug(s.series), open = st.open.has(key) || s.items.length <= FOLD_ABOVE;
           const list = open ? s.items : s.items.slice(0, SHOW);
           const v = views(s.items);
-          return `<section class="shelf" aria-label="${esc(s.series)}">
+          return `<section class="shelf" data-shelf="${key}" aria-label="${esc(s.series)}">
             <h4 class="shelf__h" data-num="${'一二三四五六七八九十'[idx] || idx + 1}"><span class="series__title">${esc(s.series)}</span><span class="series__meta">${s.numbered ? `${s.items.length} part${s.items.length === 1 ? '' : 's'}` : `${s.items.length} pieces`}${v ? ` · ${compact(v)} views` : ''}</span></h4>
             ${list.map((a, i) => row(a, s, i, false, maxV, newest)).join('')}
             ${!open ? `<button class="shelf__more" type="button" data-lib-open="${key}">Show all ${s.items.length} <span aria-hidden="true">↓</span></button>` : ''}
@@ -110,20 +132,25 @@
     if (chipsBox) chipsBox.addEventListener('click', e => {
       const b = e.target.closest('[data-ls]');
       if (!b) return;
-      st.series = b.dataset.ls;
+      requested = st.series = b.dataset.ls;
       setHash(); draw();
     });
     host.addEventListener('click', e => {
       const more = e.target.closest('[data-lib-open]');
-      if (more) { st.open.add(more.dataset.libOpen); draw(); return; }
+      if (more) {
+        const key = more.dataset.libOpen;
+        st.open.add(key); draw();
+        $$(`[data-shelf="${key}"] .art`, host)[SHOW]?.focus();
+        return;
+      }
       if (e.target.closest('[data-lib-clear]')) { st.q = ''; if (qBox) qBox.value = ''; draw(); qBox && qBox.focus(); }
     });
     if (qBox) qBox.addEventListener('input', () => { st.q = qBox.value.trim(); draw(); });
     if (sortBox) sortBox.addEventListener('change', () => { st.sort = sortBox.value; draw(); });
     const applyHash = () => {
-      const h = fromHash();
-      if (!h) return;
-      st.series = h;
+      if (!/^#writing(?:\/|$)/.test(location.hash)) return;
+      requested = fromHash();
+      st.series = resolveSeries(requested);
       draw();
       const el = document.getElementById('writing');
       if (el) el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
@@ -136,10 +163,7 @@
       const total = data.reduce((n, s) => n + s.items.length, 0);
       const totalViews = data.reduce((n, s) => n + views(s.items), 0);
       // open on the series that holds the newest piece, unless the URL asks for one
-      if (!st.series || (st.series !== 'all' && !data.some(s => slug(s.series) === st.series))) {
-        const newest = data.flatMap(s => s.items.map(a => ({ a, s }))).reduce((b, x) => (!b || `${x.a.date}|${x.a.added || ''}` > `${b.a.date}|${b.a.added || ''}` ? x : b), null);
-        st.series = newest ? slug(newest.s.series) : (data[0] ? slug(data[0].series) : 'all');
-      }
+      st.series = resolveSeries(requested);
       draw();
 
       // the newest piece gets its own row, with the note written for it (if any)
@@ -180,11 +204,11 @@
       extra: () => extra,
       series: () => merged().map(s => ({ name: s.series, numbered: !!s.numbered })),
       // used by ⌘K: show one series and bring the library into view
-      show(series) { st.series = series ? slug(series) : 'all'; st.q = ''; if (qBox) qBox.value = ''; setHash(); draw(); },
+      show(series) { requested = series ? slug(series) : 'all'; st.series = resolveSeries(requested); st.q = ''; if (qBox) qBox.value = ''; setHash(); draw(); },
       slug,
     };
     const first = fromHash();
-    if (first) st.series = first;
+    requested = first;
     render();
     if (first) requestAnimationFrame(() => document.getElementById('writing')?.scrollIntoView());
     fetch('/api/articles', { cache: 'no-store' })
@@ -333,46 +357,6 @@
     el.addEventListener('blur', join);
   });
 
-  /* ---------------- contribution calendar ---------------- */
-  (function contrib() {
-    const box = $('#contrib'), svg = $('#contrib-svg');
-    if (!box || !svg) return;
-    const draw = data => {
-      const days = data.contributions;
-      if (!days || !days.length) return;
-      const C = 11, G = 3, top = 16, left = 26;
-      const first = new Date(days[0].date + 'T00:00:00');
-      const pad = first.getDay(); // Sunday-first columns, like GitHub
-      const weeks = Math.ceil((days.length + pad) / 7);
-      const W = left + weeks * (C + G), H = top + 7 * (C + G);
-      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-      let out = '', lastMonth = -1;
-      days.forEach((d, i) => {
-        const idx = i + pad, col = Math.floor(idx / 7), row = idx % 7;
-        const x = left + col * (C + G), y = top + row * (C + G);
-        const date = new Date(d.date + 'T00:00:00');
-        if (row === 0 || i === 0) {
-          const m = date.getMonth();
-          if (m !== lastMonth && date.getDate() <= 7) { out += `<text x="${x}" y="10">${date.toLocaleString('en-US', { month: 'short' })}</text>`; lastMonth = m; }
-        }
-        out += `<rect x="${x}" y="${y}" width="${C}" height="${C}" data-l="${d.level}"><title>${d.count} on ${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</title></rect>`;
-      });
-      ['Mon', 'Wed', 'Fri'].forEach((n, k) => { out += `<text x="0" y="${top + (1 + k * 2) * (C + G) + 9}">${n}</text>`; });
-      svg.innerHTML = out;
-      $('[data-contrib-total]').textContent = (data.total.lastYear ?? 0).toLocaleString('en-US');
-      box.hidden = false;
-    };
-    const KEY = 'gh:contrib';
-    try {
-      const hit = JSON.parse(sessionStorage.getItem(KEY) || 'null');
-      if (hit && Date.now() - hit.t < 6 * 3600 * 1000) { draw(hit.d); return; }
-    } catch (_) { /* storage unavailable */ }
-    fetch('https://github-contributions-api.jogruber.de/v4/TryingtobeingNikhil?y=last')
-      .then(r => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then(d => { draw(d); try { sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now(), d })); } catch (_) {} })
-      .catch(() => { /* leave the block hidden */ });
-  })();
-
   /* ---------------- lab: temperature ---------------- */
   (function temperature() {
     const root = $('#toy-temp');
@@ -458,15 +442,17 @@
         const diverged = !isFinite(loss) || Math.abs(ny) > 6;
         readout.textContent = diverged ? `step ${step} · diverged` : `step ${step} · loss ${loss.toFixed(3)}`;
         draw();
-        if (diverged || step >= 40 || loss < 1e-3) clearInterval(timer);
+        const done = diverged || step >= 40 || loss < 1e-3;
+        if (done) clearInterval(timer);
+        return done;
       };
-      if (reduce) { for (let i = 0; i < 40; i++) tick(); } else timer = setInterval(tick, 90);
+      if (reduce) { while (!tick()) { /* finish without animation */ } } else timer = setInterval(tick, 90);
     }
     slider.addEventListener('input', () => { lrv.textContent = parseFloat(slider.value).toFixed(3).replace(/0$/, ''); });
     $('[data-run]', root).addEventListener('click', run);
-    window.addEventListener('resize', () => { size(); draw(); });
-    new IntersectionObserver(([en], obs) => { if (en.isIntersecting) { size(); run(); obs.disconnect(); } }, { threshold: 0.4 }).observe(canvas);
-    size(); draw();
+    const redraw = () => { if (canvas.clientWidth) { size(); draw(); } };
+    new ResizeObserver(redraw).observe(canvas);
+    redraw();
   })();
 
   /* ---------------- lab: causal attention ---------------- */
@@ -483,54 +469,51 @@
       return ex.map(e => e / z);
     };
     const sent = $('[data-sent]', root), hint = $('[data-hint]', root);
-    sent.innerHTML = words.map((wd, i) => `<span tabindex="0" data-i="${i}">${esc(wd)}</span>`).join('');
-    const spans = $$('span', sent);
+    sent.innerHTML = words.map((wd, i) => `<button type="button" data-i="${i}">${esc(wd)}</button>`).join('');
+    const wordsEls = $$('button', sent);
     const show = q => {
       const w = weights(q);
-      const top = w.map((v, k) => [v, k]).filter(([, k]) => k !== q).sort((a, b) => b[0] - a[0])[0];
-      spans.forEach((sp, k) => {
+      const top = w.slice(0, q).map((v, k) => [v, k]).sort((a, b) => b[0] - a[0])[0];
+      wordsEls.forEach((sp, k) => {
         sp.classList.toggle('is-q', k === q);
         sp.classList.toggle('is-masked', k > q);
         sp.style.background = k <= q ? `rgba(${ACC}, ${(w[k] * 0.85).toFixed(3)})` : '';
         sp.style.color = k <= q && w[k] > 0.35 ? '#03140a' : '';
       });
-      hint.textContent = top ? `"${words[q]}" looks most at "${words[top[1]]}" (${Math.round(top[0] * 100)}%)` : `"${words[q]}" can only see itself`;
+      hint.textContent = top ? `Of earlier tokens, "${words[q]}" attends most to "${words[top[1]]}" (${Math.round(top[0] * 100)}%)` : `"${words[q]}" can only see itself`;
     };
-    const clear = () => { spans.forEach(sp => { sp.className = ''; sp.style.background = ''; sp.style.color = ''; }); hint.textContent = 'hover a token'; };
-    spans.forEach((sp, i) => {
+    wordsEls.forEach((sp, i) => {
       sp.addEventListener('pointerenter', () => show(i));
       sp.addEventListener('focus', () => show(i));
+      sp.addEventListener('click', () => show(i));
     });
-    sent.addEventListener('pointerleave', clear);
-    // demo once on reveal so it isn't a dead box
-    new IntersectionObserver(([en], obs) => {
-      if (!en.isIntersecting) return;
-      obs.disconnect();
-      if (reduce) { show(6); return; }
-      let i = 0;
-      const t = setInterval(() => { show(i++); if (i >= words.length) { clearInterval(t); setTimeout(() => show(6), 400); } }, 420);
-    }, { threshold: 0.5 }).observe(sent);
   })();
 
   /* ---------------- ⌘K command palette ---------------- */
   (function palette() {
     const dlg = $('#cmdk');
     if (!dlg) return;
-    const input = $('[data-cmdk-input]', dlg), list = $('[data-cmdk-list]', dlg);
+    const input = $('[data-cmdk-input]', dlg), list = $('[data-cmdk-list]', dlg), empty = $('[data-cmdk-empty]', dlg);
     const email = ($('#copy-email') || {}).dataset?.email || '';
     const txt = el => (el ? el.textContent.replace(/\s+/g, ' ').replace('↗', '').trim() : '');
 
     // Built from the page itself (on every open) so the palette never drifts from the content.
     let items = [];
     const add = (group, label, hint, run, keys = '') => items.push({ group, label, hint, run, hay: `${label} ${hint} ${keys}`.toLowerCase() });
-    const go = hash => () => { const el = document.querySelector(hash); if (el) el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); };
+    const go = hash => () => {
+      const el = document.querySelector(hash);
+      if (!el) return;
+      el.tabIndex = -1;
+      el.focus({ preventScroll: true });
+      el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+    };
     const open = href => () => window.open(href, '_blank', 'noopener');
 
     const collect = () => {
       items = [];
-      [['#about', 'About'], ['#experience', 'Experience'], ['#projects', 'Work'], ['#lab', 'Lab'], ['#writing', 'Writing'], ['#contact', 'Contact']]
+      [['#about', 'About'], ['#projects', 'Work'], ['#experience', 'Experience'], ['#writing', 'Writing'], ['#lab', 'Lab'], ['#contact', 'Contact']]
         .forEach(([h, l]) => add('Sections', l, 'jump', go(h), l === 'Work' ? 'section projects' : 'section'));
-      $$('.feature').forEach(f => { const a = $('.feature__links a', f); if (a) add('Projects', txt($('.feature__name', f)), 'GitHub', open(a.href), txt($('.feature__kicker', f))); });
+      $$('.feature').forEach(f => { const a = $('[data-feature-repo]', f); if (a) add('Projects', txt($('.feature__name', f)), 'GitHub', open(a.href), txt($('.feature__kicker', f))); });
       $$('.wx').forEach(li => add('Projects', txt($('.wx__name', li)), 'open', () => window.WORK && window.WORK.open(li), `${txt($('.wx__q', li))} ${li.dataset.cat}`));
       [['agents', 'Agents & RAG'], ['models', 'Models'], ['tools', 'Tools'], ['research', 'Research']]
         .forEach(([cat, label]) => add('Projects', `${label} projects`, 'filter', () => window.WORK && window.WORK.filter(cat, true), 'kind category filter'));
@@ -545,13 +528,17 @@
       if (window.PUBLISH && window.PUBLISH.isAdmin()) add('Actions', 'Add article', 'publish', () => window.PUBLISH.open(), 'new write post');
     };
 
-    let shown = [], sel = 0, lastFocus = null;
+    let shown = [], sel = 0, lastFocus = null, priorOverflow = '';
     const render = () => {
       const q = input.value.trim().toLowerCase();
       const terms = q.split(/\s+/).filter(Boolean);
       shown = items.filter(it => terms.every(t => it.hay.includes(t)));
       sel = Math.min(sel, Math.max(0, shown.length - 1));
-      if (!shown.length) { list.innerHTML = `<li class="cmdk__empty">No match for "${esc(input.value)}"</li>`; return; }
+      input.setAttribute('aria-expanded', String(!!shown.length));
+      list.hidden = !shown.length;
+      empty.hidden = !!shown.length;
+      empty.textContent = shown.length ? '' : `No match for “${input.value}”`;
+      if (!shown.length) { list.replaceChildren(); input.removeAttribute('aria-activedescendant'); return; }
       let html = '', g = '';
       shown.forEach((it, i) => {
         if (it.group !== g) { g = it.group; html += `<li class="cmdk__group" role="presentation">${g}</li>`; }
@@ -562,39 +549,39 @@
       const cur = $(`#cmdk-${sel}`, list);
       if (cur) cur.scrollIntoView({ block: 'nearest' });
     };
-    const show = () => {
-      lastFocus = document.activeElement;
+    const show = (trigger = document.activeElement) => {
+      const menu = $('#mobile-menu'), nav = $('#nav');
+      lastFocus = menu?.contains(trigger) ? $('.nav__toggle', nav) : trigger;
+      nav?.dispatchEvent(new Event('nav:close'));
       collect();
-      dlg.hidden = false; input.value = ''; sel = 0; render();
+      input.value = ''; sel = 0;
+      dlg.showModal();
+      priorOverflow = document.body.style.overflow;
       document.body.style.overflow = 'hidden';
-      input.focus(); // synchronous, so keys typed right after ⌘K aren't lost
+      input.focus({ preventScroll: true });
+      render();
     };
-    const hide = (restore = true) => {
-      dlg.hidden = true; document.body.style.overflow = '';
-      if (restore && lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+    const hide = () => {
+      dlg.close(); document.body.style.overflow = priorOverflow;
+      lastFocus?.focus({ preventScroll: true });
     };
-    const choose = i => { const it = shown[i]; if (!it) return; hide(false); it.run(); };
+    const choose = i => { const it = shown[i]; if (!it) return; hide(); it.run(); };
 
     input.addEventListener('input', () => { sel = 0; render(); });
     input.addEventListener('keydown', e => {
       if (e.key === 'ArrowDown') { e.preventDefault(); sel = (sel + 1) % Math.max(1, shown.length); render(); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); sel = (sel - 1 + shown.length) % Math.max(1, shown.length); render(); }
       else if (e.key === 'Enter') { e.preventDefault(); choose(sel); }
-      else if (e.key === 'Escape') { e.preventDefault(); hide(); }
-      else if (e.key === 'Tab') e.preventDefault(); // keep focus inside
     });
+    dlg.addEventListener('cancel', e => { e.preventDefault(); hide(); });
     list.addEventListener('pointermove', e => { const li = e.target.closest('.cmdk__item'); if (li && +li.dataset.i !== sel) { sel = +li.dataset.i; render(); } });
     list.addEventListener('click', e => { const li = e.target.closest('.cmdk__item'); if (li) choose(+li.dataset.i); });
-    $('[data-cmdk-close]', dlg).addEventListener('click', () => hide());
-    $$('[data-cmdk]').forEach(b => b.addEventListener('click', () => {
-      const menu = $('#mobile-menu'), nav = $('#nav');
-      if (menu && !menu.hidden) { menu.hidden = true; nav.classList.remove('is-open'); $('.nav__toggle').setAttribute('aria-expanded', 'false'); }
-      show();
-    }));
+    $$('[data-cmdk-close]', dlg).forEach(b => b.addEventListener('click', hide));
+    $$('[data-cmdk]').forEach(b => b.addEventListener('click', () => show(b)));
     document.addEventListener('keydown', e => {
       const typing = /input|textarea|select/i.test(document.activeElement?.tagName || '');
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (dlg.hidden) show(); else hide(); }
-      else if (e.key === '/' && dlg.hidden && !typing) { e.preventDefault(); show(); }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (dlg.open) hide(); else show(); }
+      else if (e.key === '/' && !dlg.open && !typing) { e.preventDefault(); show(); }
     });
     // Show Ctrl instead of ⌘ off Apple platforms
     if (!/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) {

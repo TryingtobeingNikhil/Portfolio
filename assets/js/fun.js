@@ -1,5 +1,4 @@
-/* The playful layer: the precision slider on the woodblock portrait,
-   the temperature dial on About, the reading meter in the nav (tokens decoded,
+/* The playful layer: the temperature dial on About, the reading meter in the nav (tokens decoded,
    chapters in your KV cache), a 429 for over-eager email copiers, a backtick
    terminal, Konami debug mode and the Lab
    tokenizer. Everything degrades to plain content without JS. */
@@ -21,34 +20,6 @@
     toastEl.classList.add('is-on');
     clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('is-on'), ms);
   };
-
-  /* ---------------- precision slider on the portrait ---------------- */
-  (function quantize() {
-    const range = $('[data-quant-range]');
-    if (!range) return;
-    const STEPS = [
-      [32, 'FP32', 'full precision'],
-      [16, 'FP16', 'half the bits, nobody can tell'],
-      [8, 'INT8', 'still me'],
-      [4, 'INT4', 'sixteen blocks to carve'],
-      [2, 'INT2', 'four blocks. Hokusai would allow it'],
-      [1, 'INT1', 'one block of sumi. still me. probably.'],
-    ];
-    const kb = bytes => (bytes >= 1024 * 1024 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.max(0.1, bytes / 1024).toFixed(bytes < 10240 ? 1 : 0)} KB`);
-    const label = $('[data-quant-label]'), note = $('[data-quant-note]');
-    const set = i => {
-      const [bits, name, line] = STEPS[i];
-      const px = window.PORTRAIT ? window.PORTRAIT.pixels() : 0;
-      label.textContent = name;
-      note.textContent = px ? `${line} · ${kb((px * bits) / 8)}` : line;
-      range.setAttribute('aria-valuetext', `${name}, ${line}`);
-      if (window.PORTRAIT) window.PORTRAIT.quantize(bits);
-    };
-    range.addEventListener('input', () => set(+range.value));
-    // show the memory figure once the portrait has been built
-    setTimeout(() => set(+range.value), 1200);
-    window.QUANT = name => { const i = STEPS.findIndex(s => s[1].toLowerCase() === String(name).toLowerCase()); if (i < 0) return false; range.value = i; set(i); return true; };
-  })();
 
   /* ---------------- temperature dial on About ---------------- */
   (function temperature() {
@@ -84,7 +55,7 @@
   /* ---------------- reading meter: tokens decoded, chapters cached ---------------- */
   (function meter() {
     const tokEl = $('[data-tok]'), kvm = $('[data-kvm]'), sum = $('[data-kv-sum]');
-    const IDS = ['about', 'experience', 'projects', 'lab', 'writing', 'contact'];
+    const IDS = ['about', 'projects', 'experience', 'writing', 'lab', 'contact'];
     const secs = IDS.map(id => document.getElementById(id)).filter(Boolean);
     if (!kvm || !secs.length) return;
 
@@ -164,10 +135,10 @@
     const works = () => [...$$('.feature').map(f => ({ name: $('.feature__name', f).textContent.trim(), run: () => window.open($('.feature__links a', f).href, '_blank', 'noopener') })),
       ...$$('.wx').map(li => ({ name: $('.wx__name', li).textContent.trim(), run: () => { close(); window.WORK && window.WORK.open(li); } }))];
     const CMDS = {
-      help: () => print(['<b>ls</b>  chapters', '<b>cd</b> &lt;chapter&gt;  go there', '<b>cat</b> about.txt', '<b>ls</b> work · <b>open</b> &lt;project&gt;', '<b>articles</b> [series]', '<b>temp</b> 0 | 0.7 | 1.4', '<b>quantize</b> fp32 | int8 | int4 | int2 | int1', '<b>whoami</b> · <b>clear</b> · <b>exit</b>'].join('<br>')),
+      help: () => print(['<b>ls</b>  chapters', '<b>cd</b> &lt;chapter&gt;  go there', '<b>cat</b> about.txt', '<b>ls</b> work · <b>open</b> &lt;project&gt;', '<b>articles</b> [series]', '<b>temp</b> 0 | 0.7 | 1.4', '<b>whoami</b> · <b>clear</b> · <b>exit</b>'].join('<br>')),
       ls: a => {
         if (/^(work|projects)/.test(a)) return print(works().map(w => esc(w.name)).join('  '));
-        print('about/  experience/  work/  lab/  writing/  contact/  about.txt');
+        print('about/  work/  experience/  writing/  lab/  contact/  about.txt');
       },
       cd: a => { const t = CHAPTERS[(a || '').replace(/\/$/, '').toLowerCase()]; if (t) go(t); else print(`cd: no such chapter: ${esc(a || '')}`, 'is-err'); },
       cat: a => {
@@ -189,7 +160,6 @@
         print(list.slice(0, 6).map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a> <span class="tx__dim">${esc(x.s)}</span>`).join('<br>'));
       },
       temp: a => { if (window.TEMP && window.TEMP(a)) print(`temperature set to ${esc(a)}. scroll up to About.`); else print('temp: use 0, 0.7 or 1.4', 'is-err'); },
-      quantize: a => { if (window.QUANT && window.QUANT(a)) print(`portrait quantized to ${esc(a.toUpperCase())}. look up.`); else print('quantize: fp32, fp16, int8, int4, int2 or int1', 'is-err'); },
       whoami: () => print('a visitor with good taste. also: this is the site of Nikhil Mourya, ML engineer.'),
       sudo: () => print('sudo: nice try.', 'is-err'),
       rm: a => print(/-rf\s+doubts/.test(a || '') ? "removed 'doubts'. it was mostly imposter syndrome." : 'rm: permission denied. this is a portfolio.', /doubts/.test(a || '') ? 'is-ok' : 'is-err'),
