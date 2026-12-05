@@ -15,15 +15,22 @@
 
   const toggle = $('.nav__toggle');
   const menu = $('#mobile-menu');
-  const setMenu = open => {
+  const setMenu = (open, restore = false) => {
     toggle.setAttribute('aria-expanded', String(open));
     toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
     menu.hidden = !open;
     nav.classList.toggle('is-open', open);
+    if (restore) toggle.focus({ preventScroll: true });
   };
   toggle.addEventListener('click', () => setMenu(menu.hidden));
-  $$('a', menu).forEach(a => a.addEventListener('click', () => setMenu(false)));
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) setMenu(false); });
+  $$('a', menu).forEach(a => a.addEventListener('click', () => {
+    setMenu(false);
+    const target = document.getElementById(a.hash.slice(1));
+    if (target) { target.tabIndex = -1; target.focus({ preventScroll: true }); }
+  }));
+  nav.addEventListener('nav:close', () => { if (!menu.hidden) setMenu(false, true); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) setMenu(false, true); });
+  window.matchMedia('(max-width: 880px)').addEventListener('change', () => { if (!menu.hidden) setMenu(false); });
 
   // Highlight the section in view
   const links = $$('.nav__links a');
@@ -45,41 +52,18 @@
       revealer.unobserve(en.target);
     });
   }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-  $$('[data-reveal], .feature__viz').forEach(el => revealer.observe(el));
+  $$('[data-reveal]').forEach(el => revealer.observe(el));
 
   const lit = new IntersectionObserver(entries => {
     entries.forEach(en => en.target.classList.toggle('is-lit', en.isIntersecting));
   }, { rootMargin: '0px 0px -30% 0px' });
   $$('.section').forEach(el => lit.observe(el));
 
-  /* the portrait is a woodblock print now: assets/js/print.js */
-
-  /* ---------------- train/loss sparkline ---------------- */
-  (function loss() {
-    const path = $('#loss-path'), val = $('#loss-val');
-    if (!path) return;
-    const N = 40, pts = [];
-    let step = 0;
-    const next = () => {
-      step++;
-      const base = 2.4 * Math.exp(-step / 60) + 0.12;
-      return base + (Math.random() - 0.5) * base * 0.35;
-    };
-    for (let i = 0; i < N; i++) pts.push(next());
-    const render = () => {
-      const max = Math.max(...pts), min = Math.min(...pts);
-      path.setAttribute('d', pts.map((v, i) => `${i ? 'L' : 'M'}${(i / (N - 1)) * 80} ${18 - ((v - min) / (max - min || 1)) * 16}`).join(''));
-      val.textContent = pts[N - 1].toFixed(3);
-    };
-    render();
-    if (reduce) return;
-    setInterval(() => {
-      if (document.hidden) return;
-      pts.shift(); pts.push(next());
-      if (step > 420) step = 0; // start a new "run"
-      render();
-    }, 600);
-  })();
+  /* ---------------- skill notes on hover, focus, or tap ---------------- */
+  $$('.stack [data-used]').forEach(skill => {
+    skill.setAttribute('aria-description', `Used in ${skill.dataset.used}`);
+    skill.addEventListener('click', () => skill.focus({ preventScroll: true }));
+  });
 
   /* ---------------- live GitHub numbers ---------------- */
   async function repoStats(repo) {
@@ -102,13 +86,33 @@
     }).catch(() => { /* keep the static numbers */ });
   });
 
-  /* ---------------- demo recordings: play only while on screen ---------------- */
-  $$('video[data-autoplay]').forEach(v => {
-    if (reduce) { v.controls = true; return; } // no motion unless asked for
-    new IntersectionObserver(([en]) => {
-      if (en.isIntersecting) { if (v.preload !== 'auto') v.preload = 'auto'; v.play().catch(() => { v.controls = true; }); }
-      else v.pause();
-    }, { threshold: 0.35 }).observe(v);
+  /* ---------------- recordings start only on request ---------------- */
+  $$('[data-demo-play]').forEach(button => {
+    const v = document.getElementById(button.getAttribute('aria-controls'));
+    if (!v) return;
+    v.controls = false;
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      v.controls = true;
+      button.hidden = true;
+      v.focus({ preventScroll: true });
+      v.play().catch(() => { /* native controls remain available */ });
+    });
+    new IntersectionObserver(([en]) => { if (!en.isIntersecting) v.pause(); }).observe(v);
+  });
+  $$('[data-demo-graph]').forEach(details => {
+    const graph = $('svg', details);
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let visible = false;
+    const sync = () => {
+      if (details.open && visible && !motion.matches && !document.hidden) graph.unpauseAnimations();
+      else graph.pauseAnimations();
+    };
+    new IntersectionObserver(([en]) => { visible = en.isIntersecting; sync(); }).observe(graph);
+    details.addEventListener('toggle', sync);
+    motion.addEventListener('change', sync);
+    document.addEventListener('visibilitychange', sync);
+    sync();
   });
 
   /* ---------------- KV cache simulator ---------------- */
@@ -188,14 +192,30 @@
       S.swap.textContent = swapped.length;
     }
 
-    let timer = 0;
-    const run = on => {
-      if (on && !timer) timer = setInterval(tick, reduce ? 1400 : 420);
-      if (!on && timer) { clearInterval(timer); timer = 0; }
-    };
+    let timer = 0, visible = false, playing = false;
     for (let i = 0; i < 18; i++) tick();
-    new IntersectionObserver(([en]) => run(en.isIntersecting && !document.hidden)).observe(grid);
-    document.addEventListener('visibilitychange', () => { if (document.hidden) run(false); });
+    const step = $('[data-kv-step]'), play = $('[data-kv-play]');
+    step?.addEventListener('click', tick);
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => {
+      const run = playing && visible && !document.hidden && !motion.matches;
+      if (run && !timer) timer = setInterval(tick, 420);
+      if (!run && timer) { clearInterval(timer); timer = 0; }
+      if (play) play.textContent = playing ? 'Pause simulation' : 'Play simulation';
+    };
+    play?.addEventListener('click', () => { playing = !playing; sync(); });
+    const onMotion = () => {
+      if (motion.matches) playing = false;
+      if (play) {
+        if (motion.matches && document.activeElement === play) step?.focus();
+        play.hidden = motion.matches;
+      }
+      sync();
+    };
+    motion.addEventListener('change', onMotion);
+    onMotion();
+    new IntersectionObserver(([en]) => { visible = en.isIntersecting; sync(); }).observe(grid);
+    document.addEventListener('visibilitychange', sync);
   })();
 
   /* ---------------- copy email ---------------- */

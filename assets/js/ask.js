@@ -19,7 +19,7 @@
 
   // light query expansion so plain questions reach the right words on the page
   const ALIASES = [
-    [['work', 'worked', 'job', 'jobs', 'company', 'companies', 'employer', 'intern', 'internship', 'career'], ['experience', 'hirebuddy']],
+    [['work', 'worked', 'job', 'jobs', 'company', 'companies', 'employer', 'intern', 'internship', 'career'], ['experience', 'engineer']],
     [['email', 'contact', 'mail', 'hire', 'hiring', 'dm', 'message'], ['email', 'contact', 'roles']],
     [['college', 'university', 'study', 'studies', 'degree', 'student', 'school', 'education'], ['bit', 'mesra', 'college']],
     [['live', 'lives', 'location', 'based', 'city', 'from'], ['jaipur', 'location', 'based']],
@@ -80,8 +80,8 @@
     });
     $$('.feature').forEach(f => {
       const name = t(f, '.feature__name');
-      const metrics = [...f.querySelectorAll('.metrics div')].map(d => `${t(d, 'dd')} ${t(d, 'dt')}`).join('; ');
-      add(f, `${name} (${t(f, '.feature__kicker')}): ${[t(f, '.feature__tagline'), t(f, '.feature__text'), t(f, '.feature__credit')].filter(Boolean).map(end).join(' ')} Demo: ${t(f, '.viz__label')}.`, name);
+      const metrics = [...f.querySelectorAll('.metrics div')].map(d => `${t(d, 'dt')}: ${t(d, 'dd')}`).join('; ');
+      add(f, `${name} (${t(f, '.feature__kicker')}): ${[t(f, '.feature__tagline'), t(f, '.feature__text'), t(f, '.feature__credit')].filter(Boolean).map(end).join(' ')}`, name);
       add(f.querySelector('.metrics'), `${name} results: ${metrics}.`, name, false);
     });
     $$('.wx').forEach(li => {
@@ -134,19 +134,7 @@
   const form = $('[data-ask-form]', root), input = $('[data-ask-input]', root), out = $('[data-ask-out]', root);
   const ans = $('[data-ask-answer]', root), src = $('[data-ask-src]', root), hitsEl = $('[data-ask-hits]', root);
   const meterFill = $('[data-ask-fill]', root), meterText = $('[data-ask-verdict]', root);
-  let typing = 0;
-
-  async function type(text) {
-    const id = ++typing;
-    ans.textContent = '';
-    if (reduce) { ans.textContent = text; return; }
-    const words = text.split(/(\s+)/);
-    for (let i = 0; i < words.length; i++) {
-      if (id !== typing) return;
-      ans.textContent += words[i];
-      if (words[i].trim()) await new Promise(r => setTimeout(r, 18));
-    }
-  }
+  const why = $('.ask__why', root);
 
   function jump(el) {
     // open whatever the citation is folded inside: a Work row, or the longer git log
@@ -161,6 +149,26 @@
   function ask(q) {
     q = q.trim();
     if (!q) return;
+    const experience = $('#experience');
+    const asksCurrent = /^(?:where (?:does|is) (?:he|nikhil) (?:currently )?work(?:ing)?(?: now)?|(?:what is )?(?:his|nikhil[’']s) current (?:role|job|employer))[?.!\s]*$/i.test(q);
+    const asksHistory = /^(?:where (?:has|did) (?:he|nikhil) work(?:ed)?|(?:what (?:is|are) )?(?:his|nikhil[’']s) (?:work experience|work history|employers))[?.!\s]*$/i.test(q);
+    if (experience && (asksCurrent || asksHistory)) {
+      const roles = $$(asksCurrent ? '[data-employment="current"]' : '[data-employment]', experience);
+      if (roles.length || asksCurrent) {
+        out.hidden = false;
+        why.hidden = true;
+        root.classList.remove('is-refusing');
+        ans.textContent = roles.length ? roles.map(r => {
+          const name = clean(txt($('h3', r))), title = clean(txt($('.role__title', r))).split(' · ')[0];
+          const dates = clean(txt($('.role__when', r)));
+          return `${r.dataset.employment === 'current' ? 'Currently' : 'Previously'}: ${title} at ${name}${dates && dates !== 'Now' ? ` (${dates})` : ''}.`;
+        }).join(' ') : 'No current employer is listed on this site.';
+        src.innerHTML = 'from <button type="button" class="ask__jump">Experience ↗</button>';
+        $('.ask__jump', src).addEventListener('click', () => jump(experience));
+        return;
+      }
+    }
+    why.hidden = false;
     const hits = search(q);
     const top = hits.slice(0, TOP);
     const best = top.length ? top[0].s : 0;
@@ -177,11 +185,11 @@
 
     if (confident) {
       const doc = top[0].d;
-      type(extract(doc.text, q));
+      ans.textContent = extract(doc.text, q);
       src.innerHTML = `from <button type="button" class="ask__jump">${esc(doc.where || 'this page')} ↗</button>`;
       $('.ask__jump', src).addEventListener('click', () => jump(doc.el));
     } else {
-      type("I don't know enough to answer that from this page, so I won't guess.");
+      ans.textContent = "I don't know enough to answer that from this page, so I won't guess.";
       src.innerHTML = 'The retrieval score is below the threshold. Try asking about projects, work, writing or how to reach him.';
     }
   }
