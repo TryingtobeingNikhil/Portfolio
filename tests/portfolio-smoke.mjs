@@ -116,7 +116,8 @@ for (const width of [320, 390, 768, 1000, 1440]) {
     const highlights = await page.locator('#highlights').boundingBox();
     const shortcuts = page.getByRole('navigation', { name: 'Desktop shortcuts' });
     const bio = await page.locator('.profile__bio').boundingBox();
-    assert.ok(banner.width <= 640);
+    const columnWidth = Math.min(width - 40, width >= 1000 ? 720 : 640);
+    assert.ok(Math.abs(banner.width - columnWidth) < 1);
     assert.ok(Math.abs(banner.x + banner.width / 2 - width / 2) < 1);
     assert.equal(highlights.x, overview.x);
     assert.ok(highlights.y >= overview.y + overview.height);
@@ -124,6 +125,10 @@ for (const width of [320, 390, 768, 1000, 1440]) {
       const edge = await shortcuts.boundingBox();
       assert.ok(edge && edge.x <= 40 && edge.x + edge.width < banner.x);
       assert.ok(Math.abs(edge.y + edge.height / 2 - 460) < 1);
+      assert.ok(Math.abs(banner.height - 214) < 1);
+      assert.ok(avatar.y - banner.y - banner.height >= 24);
+      const picks = await page.getByRole('navigation', { name: 'Featured links' }).boundingBox();
+      assert.ok(overview.y - picks.y - picks.height >= 42);
     } else {
       assert.equal(await shortcuts.isVisible(), false);
     }
@@ -190,18 +195,42 @@ for (const width of [320, 390, 768, 1000, 1440]) {
   }));
 }
 
-test('desktop shortcuts stay at the window edge and open sections by keyboard', () => withPage({
+test('desktop shortcuts highlight the current section and open it by keyboard', () => withPage({
   reducedMotion: 'reduce',
 }, async page => {
   await page.goto(base);
   const shortcuts = page.getByRole('navigation', { name: 'Desktop shortcuts' });
   await shortcuts.waitFor();
   const start = await shortcuts.boundingBox();
+  const current = shortcuts.locator('[aria-current="location"]');
+  await current.and(shortcuts.getByRole('link', { name: 'Home', exact: true })).waitFor();
+  await page.locator('#projects').evaluate(section => section.scrollIntoView());
+  await current.and(shortcuts.getByRole('link', { name: 'Projects', exact: true })).waitFor();
   await page.getByRole('button', { name: '30 seconds', exact: true }).click();
-  await shortcuts.getByRole('link', { name: 'Writing', exact: true }).press('Enter');
+  const writing = shortcuts.getByRole('link', { name: 'Writing', exact: true });
+  await writing.press('Enter');
   await page.waitForURL('**/#writing');
   await page.getByRole('button', { name: 'everything', pressed: true }).waitFor();
-  await page.waitForFunction(() => document.activeElement.id === 'writing');
+  await page.waitForFunction(() => document.activeElement.id === 'writing-title');
+  assert.equal(await page.locator('#writing').evaluate(section => getComputedStyle(section).outlineStyle), 'none');
+  assert.equal(await page.locator('#writing-title').evaluate(heading => getComputedStyle(heading).outlineStyle), 'none');
+  await current.and(writing).waitFor();
+  await page.locator('#lab').evaluate(section => section.scrollIntoView());
+  await current.and(shortcuts.getByRole('link', { name: 'Lab', exact: true })).waitFor();
+  assert.equal(await current.count(), 1);
+  assert.equal(new URL(page.url()).hash, '#writing');
+  await writing.click();
+  await current.and(writing).waitFor();
+  await page.locator('#open-source').evaluate(section => section.scrollIntoView());
+  await current.waitFor({ state: 'detached' });
+  const contact = shortcuts.getByRole('link', { name: 'Contact', exact: true });
+  await contact.click();
+  await page.waitForURL('**/#contact');
+  await current.and(contact).waitFor();
+  await shortcuts.getByRole('link', { name: 'Home', exact: true }).press('Enter');
+  await page.waitForURL('**/#top');
+  await page.waitForFunction(() => scrollY === 0);
+  await current.and(shortcuts.getByRole('link', { name: 'Home', exact: true })).waitFor();
   assert.deepEqual(await shortcuts.boundingBox(), start);
   await noPageOverflow(page);
 }));
@@ -527,7 +556,7 @@ test('writing merges published entries and the private flow handles invalid and 
   await featuredWriting.getByRole('link', { name: /Writing.*Fixture edited headline/ }).waitFor();
 }));
 
-test('the profile cover has a ridgeline and a brief meteor sequence without playback controls', () => withPage({
+test('the profile cover has a ridgeline and recurring meteors without playback controls', () => withPage({
   viewport: { width: 390, height: 850 },
 }, async page => {
   await page.goto(base);
@@ -539,10 +568,30 @@ test('the profile cover has a ridgeline and a brief meteor sequence without play
   assert.ok(terrain.height > 20 && terrain.height < banner.height / 2);
   assert.ok(Math.abs(terrain.y + terrain.height - banner.y - banner.height) < 1);
   assert.equal(await cover.locator('button').count(), 0);
-  await cover.locator('.night-cover__meteor--late').evaluate(async meteor => {
-    await Promise.all(meteor.getAnimations().map(animation => animation.finished));
+  const cycles = await cover.locator('.night-cover__meteor').evaluateAll(async meteors => {
+    return Promise.all(meteors.map(async meteor => {
+      const [animation] = meteor.getAnimations();
+      const { duration, delay, iterations } = animation.effect.getTiming();
+      if (iterations !== Infinity) return null;
+      animation.pause();
+      await animation.ready;
+      const opacityAt = fraction => {
+        animation.currentTime = delay + duration * fraction;
+        return Number(getComputedStyle(meteor).opacity);
+      };
+      const firstPass = opacityAt(.025);
+      const betweenPasses = opacityAt(.4);
+      const fourthPass = opacityAt(3.025);
+      animation.currentTime = 0;
+      animation.play();
+      return { firstPass, betweenPasses, fourthPass };
+    }));
   });
-  assert.equal(await cover.locator('.night-cover__meteor--late').evaluate(meteor => getComputedStyle(meteor).opacity), '0');
+  assert.ok(cycles.length >= 3);
+  for (const cycle of cycles) {
+    assert.ok(cycle && cycle.firstPass > .55 && cycle.fourthPass > .55);
+    assert.equal(cycle.betweenPasses, 0);
+  }
   await page.getByText('always maintaining the eye contact with that single block of code like we have beef', { exact: true }).waitFor();
   await page.locator('#contact').scrollIntoViewIfNeeded();
   await page.locator('[data-night-cover][data-moving="false"]').waitFor({ state: 'attached' });

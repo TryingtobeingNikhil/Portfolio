@@ -76,11 +76,17 @@
       if (node instanceof HTMLDetailsElement) node.open = true;
     }
     if (focus) {
-      const control = target.matches('details') ? target.querySelector('summary') : target;
+      const heading = target.matches('section[aria-labelledby]') && document.getElementById(target.getAttribute('aria-labelledby'));
+      const control = heading || (target.matches('details') ? target.querySelector('summary') : target);
       if (!control.matches('a, button, input, summary, [tabindex]')) control.tabIndex = -1;
-      control.focus({ preventScroll: true });
+      if (document.activeElement !== control) {
+        control.dataset.jumpFocus = '';
+        control.addEventListener('blur', () => delete control.dataset.jumpFocus, { once: true });
+        control.focus({ preventScroll: true });
+      }
     }
-    target.scrollIntoView();
+    if (target === document.body) window.scrollTo(0, 0);
+    else target.scrollIntoView({ block: 'start' });
   }
 
   function fragmentTarget(hash) {
@@ -129,6 +135,41 @@
       route(true);
     }
   });
+
+  const shortcuts = $('.desktop-shortcuts');
+  if (shortcuts) {
+    const links = new Map([...shortcuts.querySelectorAll('a')].map(link => [fragmentTarget(link.hash), link]));
+    const sections = $$('main > .portfolio-section, .site-footer .contact');
+    const contact = $('#contact');
+    let current;
+    let frame = 0;
+    function syncShortcuts() {
+      frame = 0;
+      if (!shortcuts.clientWidth) return;
+      const readingLine = Math.min(120, innerHeight * .22);
+      let destination = document.body;
+      for (const section of sections) {
+        if (!section.hidden && section.getBoundingClientRect().top <= readingLine) destination = section;
+      }
+      // Near the bottom, the browser can run out of space to align Contact at the top.
+      if (contact && window.scrollY + innerHeight >= root.scrollHeight - 2) destination = contact;
+      const next = links.get(destination);
+      if (current === next) return;
+      current?.removeAttribute('aria-current');
+      current = next;
+      if (next) {
+        next.setAttribute('aria-current', 'location');
+        shortcuts.style.setProperty('--shortcut-marker', `${next.offsetTop + next.offsetHeight / 2}px`);
+      }
+    }
+    const scheduleShortcuts = () => {
+      if (!frame) frame = requestAnimationFrame(syncShortcuts);
+    };
+    window.addEventListener('scroll', scheduleShortcuts, { passive: true });
+    window.addEventListener('resize', scheduleShortcuts);
+    if ('ResizeObserver' in window) new ResizeObserver(scheduleShortcuts).observe(document.body);
+    scheduleShortcuts();
+  }
 
   if ('IntersectionObserver' in window) {
     const sections = new IntersectionObserver(entries => {

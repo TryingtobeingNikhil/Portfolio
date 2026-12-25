@@ -60,12 +60,21 @@ button, input, select, textarea { font: inherit; color: inherit; }
 button, summary { cursor: pointer; }
 button { background: transparent; border: 0; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+:focus[data-jump-focus] { outline: none; }
+:is(h1, h2)[data-jump-focus]:focus-visible {
+  text-decoration: underline;
+  text-decoration-color: var(--interaction-edge);
+  text-underline-offset: .25em;
+}
 img, video, canvas { max-inline-size: 100%; }
 main :is([id], [tabindex="-1"]) { scroll-margin-top: 24px; }
 summary { list-style: none; }
 summary::-webkit-details-marker { display: none; }
 summary:focus-visible { outline-offset: -3px; }
 .column { width: min(var(--column), calc(100% - 2 * var(--gutter))); margin-inline: auto; }
+@media (min-width: 1000px) {
+  .portfolio-home { --column: 720px; }
+}
 .skip-link { position: absolute; inset: 8px auto auto 8px; z-index: 2; padding: 8px 12px; background: var(--surface); }
 .skip-link:not(:focus) { clip-path: inset(50%); }
 
@@ -136,13 +145,13 @@ kbd { font: .6875rem var(--mono); }
 }
 .night-cover::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px #b1ddff26, inset 0 1px #b1ddff17; pointer-events: none; }
 .night-cover__sky { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
-.night-cover canvas { display: block; width: 100%; height: 100%; }
+.night-cover canvas { display: block; width: 100%; height: 100%; object-fit: cover; }
 .night-cover__glow {
   position: absolute;
   inset: -24% -12%;
-  background: radial-gradient(ellipse at 25% 60%, #3dcfff52, transparent 37%), radial-gradient(ellipse at 64% 54%, #2861ef61, transparent 34%);
+  background: radial-gradient(ellipse at 25% 60%, #3dcfff46, transparent 37%), radial-gradient(ellipse at 64% 54%, #425ce657, transparent 34%);
   mix-blend-mode: screen;
-  animation: night-drift 4.6s ease-in-out both;
+  animation: night-drift 23s ease-in-out infinite alternate;
 }
 .night-cover__meteor {
   position: absolute;
@@ -150,13 +159,14 @@ kbd { font: .6875rem var(--mono); }
   height: 2px;
   left: 78%;
   top: 14%;
-  background: linear-gradient(90deg, #dcf5ff, #a3d8ff58 32%, transparent 97%);
+  background: linear-gradient(90deg, #f1fbff, #a3d8ff89 26%, transparent 97%);
   border-radius: 100%;
   filter: drop-shadow(0 0 4px #8ac9ff);
   opacity: 0;
-  animation: night-meteor 1.1s ease-out .55s both;
+  animation: night-meteor 13s linear .5s infinite;
 }
-.night-cover__meteor--late { top: 3%; left: 53%; width: 82px; animation-delay: 2.5s; animation-duration: .9s; }
+.night-cover__meteor--upper { top: 8%; left: 53%; width: 79px; animation-delay: 4.2s; animation-duration: 17s; }
+.night-cover__meteor--lower { top: 30%; left: 95%; width: 94px; animation-delay: 8.5s; animation-duration: 19s; }
 .night-cover__terrain { position: absolute; inset: auto 0 0; width: 100%; height: 39%; }
 .night-cover :is(.night-cover__glow, .night-cover__meteor) { animation-play-state: paused; }
 .night-cover[data-moving="true"] :is(.night-cover__glow, .night-cover__meteor) { animation-play-state: running; }
@@ -168,9 +178,9 @@ kbd { font: .6875rem var(--mono); }
   to { transform: translate(8%, -8%) rotate(6deg); opacity: .86; }
 }
 @keyframes night-meteor {
-  0% { transform: translate(24px, -16px) rotate(-22deg); opacity: 0; }
-  21% { opacity: .92; }
-  100% { transform: translate(-220px, 83px) rotate(-22deg); opacity: 0; }
+  0% { transform: translate(28px, -16px) rotate(-22deg); opacity: 0; }
+  2% { opacity: .94; }
+  8%, 100% { transform: translate(-202px, 77px) rotate(-22deg); opacity: 0; }
 }
 .profile {
   display: grid;
@@ -571,6 +581,16 @@ details[open] > summary .expand-label { display: none; }
   .community__recognition { padding-inline: 2px; }
 }
 
+@media (min-width: 1000px) {
+  .portfolio-home .night-cover { aspect-ratio: 720 / 214; }
+  .portfolio-home .profile { gap: 26px 28px; padding-block-start: 24px; }
+  .portfolio-home .profile__head { gap: 13px; }
+  .portfolio-home .profile__bio { padding-inline-start: 24px; }
+  .portfolio-home .profile-picks { margin-top: 28px; }
+  .portfolio-home .profile-picks + .now { margin-top: 42px; }
+  .portfolio-home :is(.highlights, .community) { margin-top: 45px; }
+}
+
 .stack-chips, .pr-list { margin: 0; padding: 0; list-style: none; }
 .stack-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .stack-chips a { display: inline-flex; min-height: 32px; gap: 6px; align-items: center; padding: 4px 10px; background: var(--surface); color: var(--muted); border: 1px solid var(--border); border-radius: 999px; font-size: .8125rem; text-decoration: none; }
@@ -718,7 +738,6 @@ details[open] > summary .expand-label { display: none; }
 .copy-status:empty { margin: 0; }
 .site-footer { margin-top: 80px; padding-block-end: 58px; font-size: .8125rem; color: var(--muted); }
 .contact { scroll-margin-top: 24px; }
-.contact:focus-visible { border-radius: 12px; outline: 1px solid #719ac2; outline-offset: 8px; }
 .contact h2 { margin-bottom: 12px; }
 .footer-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-top: 24px; padding-top: 12px; border-top: 1px solid var(--border); }
 .footer-identity { display: inline-flex; align-items: center; gap: 7px; }
@@ -766,47 +785,83 @@ details[open] > summary .expand-label { display: none; }
 .desktop-shortcuts { display: none; }
 @media (min-width: 1000px) and (min-height: 280px) {
   .desktop-shortcuts {
+    --shortcut-ink: #9ac9f5;
     position: fixed;
     z-index: 4;
     inset: 50% auto auto clamp(16px, 2.5vw, 32px);
     translate: 0 -50%;
     display: grid;
-    gap: 3px;
-    padding: 5px;
+    gap: 4px;
+    padding: 6px;
     border: 1px solid var(--border);
-    border-radius: 12px;
-    background: color-mix(in srgb, var(--surface) 92%, transparent);
-    box-shadow: inset 0 1px var(--edge-highlight);
+    border-radius: 15px;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--shortcut-ink) 8%, var(--surface)), color-mix(in srgb, var(--canvas) 42%, var(--surface)) 70%);
+    box-shadow: inset 0 1px var(--edge-highlight), var(--floating-shadow);
     backdrop-filter: blur(12px);
   }
+  [data-theme="light"] .desktop-shortcuts { --shortcut-ink: #275f93; }
+  .desktop-shortcuts::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto auto -1px;
+    width: 2px;
+    height: 16px;
+    translate: 0 calc(var(--shortcut-marker, 0px) - 50%);
+    border-radius: 2px;
+    background: var(--shortcut-ink);
+    box-shadow: 0 0 9px color-mix(in srgb, var(--shortcut-ink) 48%, transparent);
+    opacity: 0;
+    pointer-events: none;
+    transition: translate var(--motion-settle), opacity var(--motion-quick);
+  }
+  .desktop-shortcuts:has([aria-current="location"])::before { opacity: 1; }
   .desktop-shortcuts a {
     position: relative;
     display: grid;
     place-items: center;
-    width: 34px;
-    height: 34px;
-    border-radius: 7px;
+    width: 40px;
+    height: 40px;
+    border-radius: 9px;
     color: var(--muted);
     text-decoration: none;
     transition: color var(--motion-quick), background-color var(--motion-quick);
   }
+  .desktop-shortcuts .icon { width: 17px; height: 17px; }
+  .desktop-shortcuts a:first-of-type { margin-bottom: 6px; }
+  .desktop-shortcuts a:first-of-type::before {
+    content: '';
+    position: absolute;
+    inset: auto 9px -6px;
+    height: 1px;
+    background: var(--border);
+  }
+  .desktop-shortcuts a:focus-visible { outline-color: var(--shortcut-ink); outline-offset: 1px; }
   .desktop-shortcuts a:is(:hover, :focus-visible) { color: var(--text); background: var(--active); }
+  .desktop-shortcuts a[aria-current="location"] {
+    color: var(--shortcut-ink);
+    background: color-mix(in srgb, var(--shortcut-ink) 12%, var(--surface));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--shortcut-ink) 24%, transparent);
+  }
   .desktop-shortcuts a::after {
     content: attr(aria-label);
     position: absolute;
-    inset: 50% auto auto calc(100% + 13px);
-    translate: 0 -50%;
-    padding: 4px 8px;
+    inset: 50% auto auto calc(100% + 14px);
+    translate: -4px -50%;
+    padding: 5px 9px;
     border: 1px solid var(--border);
-    border-radius: 6px;
+    border-radius: 8px;
     background: var(--surface);
+    box-shadow: var(--floating-shadow);
     color: var(--text);
     font-size: .75rem;
+    font-weight: 500;
     white-space: nowrap;
     pointer-events: none;
+    opacity: 0;
     visibility: hidden;
+    transition: opacity var(--motion-quick), translate var(--motion-quick), visibility var(--motion-quick);
   }
-  .desktop-shortcuts a:is(:hover, :focus-visible)::after { visibility: visible; }
+  .desktop-shortcuts a:is(:hover, :focus-visible)::after { opacity: 1; translate: 0 -50%; visibility: visible; }
 }
 .top-control { position: fixed; z-index: 4; inset: auto 30px 30px auto; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: conic-gradient(var(--text) var(--scroll-percent, 0%), var(--border) 0); color: var(--text); text-decoration: none; }
 .top-control span { display: grid; place-items: center; background: var(--canvas); border-radius: inherit; width: 41px; height: 41px; }
