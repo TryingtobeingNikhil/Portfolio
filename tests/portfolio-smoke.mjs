@@ -84,7 +84,7 @@ async function noPageOverflow(page) {
   assert.ok(size[0] <= size[1], `document scrolls horizontally: ${size.join(' / ')}`);
 }
 
-for (const width of [320, 390, 768, 1440]) {
+for (const width of [320, 390, 768, 1000, 1440]) {
   test(`portfolio layout and media at ${width}px`, () => withPage({
     viewport: { width, height: 920 },
     hasTouch: width < 600,
@@ -93,35 +93,44 @@ for (const width of [320, 390, 768, 1440]) {
     await page.getByRole('button', { name: 'everything', pressed: true }).waitFor();
     await page.getByRole('heading', { name: 'Nikhil Mourya' }).waitFor();
     const portrait = page.getByRole('img', { name: 'Portrait of Nikhil Mourya' });
-    assert.equal(await portrait.getAttribute('src'), '/assets/images/profile.jpg?v=2');
+    assert.equal(await portrait.getAttribute('src'), '/assets/images/profile.jpg?v=3');
     await portrait.evaluate(img => img.decode());
+    assert.deepEqual(await portrait.evaluate(img => [img.naturalWidth, img.naturalHeight]), [1280, 827]);
     assert.ok(await portrait.evaluate(img => {
       const { width, height } = img.getBoundingClientRect();
-      return getComputedStyle(img).transform === 'none' && Math.abs(width / height - img.naturalWidth / img.naturalHeight) < .005;
+      const style = getComputedStyle(img);
+      return style.objectFit === 'cover' && parseFloat(style.scale) > 1 && Math.abs(width - height) < 1;
     }));
     const frame = await portrait.evaluate(img => {
-      const photo = img.getBoundingClientRect();
-      const border = img.parentElement.getBoundingClientRect();
-      const style = getComputedStyle(img.parentElement);
-      return {
-        offset: photo.x + photo.width / 2 - border.x - border.width / 2,
-        topRadius: style.borderTopLeftRadius,
-        bottomRadius: style.borderBottomLeftRadius,
-      };
+      const border = img.closest('.profile__avatar');
+      const { width, height } = border.getBoundingClientRect();
+      return { width, height, radius: parseFloat(getComputedStyle(border).borderTopLeftRadius) };
     });
-    assert.ok(frame.offset > 0 && frame.offset < 4);
-    assert.notEqual(frame.topRadius, frame.bottomRadius);
-    assert.equal(await portrait.evaluate(img => getComputedStyle(img.parentElement, '::before').content), 'none');
+    assert.ok(Math.abs(frame.width - frame.height) < 1 && frame.radius > 0 && frame.radius < frame.width / 2);
     assert.equal(requests.includes('/assets/images/portrait.jpg'), false);
     const banner = await page.locator('.night-cover').boundingBox();
     const avatar = await page.locator('.profile__avatar').boundingBox();
     const name = await page.locator('#profile-name').boundingBox();
     const role = await page.locator('.profile__role').boundingBox();
+    const overview = await page.locator('#now').boundingBox();
+    const highlights = await page.locator('#highlights').boundingBox();
+    const shortcuts = page.getByRole('navigation', { name: 'Desktop shortcuts' });
+    const bio = await page.locator('.profile__bio').boundingBox();
+    assert.ok(banner.width <= 640);
+    assert.ok(Math.abs(banner.x + banner.width / 2 - width / 2) < 1);
+    assert.equal(highlights.x, overview.x);
+    assert.ok(highlights.y >= overview.y + overview.height);
+    if (width >= 1000) {
+      const edge = await shortcuts.boundingBox();
+      assert.ok(edge && edge.x <= 40 && edge.x + edge.width < banner.x);
+      assert.ok(Math.abs(edge.y + edge.height / 2 - 460) < 1);
+    } else {
+      assert.equal(await shortcuts.isVisible(), false);
+    }
     assert.ok(Math.abs(avatar.x - banner.x) < 1);
     assert.ok(avatar.y - banner.y - banner.height >= 12);
     assert.ok(Math.abs(avatar.y + avatar.height / 2 - (name.y + role.y + role.height) / 2) < 1);
     const identity = await page.locator('.profile__head').boundingBox();
-    const bio = await page.locator('.profile__bio').boundingBox();
     if (width > 600) {
       assert.ok(bio.x >= identity.x + identity.width);
     } else {
@@ -138,9 +147,16 @@ for (const width of [320, 390, 768, 1440]) {
     assert.ok(await page.locator('[data-jaipur-time]').isVisible());
     assert.equal(await page.locator('#pageserve').evaluate(details => details.open), false);
     assert.equal(await page.locator('.project-grid > .project').count(), 6);
-    assert.equal(await page.locator('.project-grid').evaluate(grid => getComputedStyle(grid).gridTemplateColumns.split(' ').length), width > 600 ? 2 : 1);
-    assert.equal(await page.locator('.search-dock').evaluate(dock => getComputedStyle(dock).position), 'fixed');
+    const expectedProjectsPerRow = width > 600 ? 2 : 1;
+    assert.equal(await page.locator('.project-grid').evaluate(grid => getComputedStyle(grid).gridTemplateColumns.split(' ').length), expectedProjectsPerRow);
+    const dock = page.locator('.search-dock');
+    assert.equal(await dock.evaluate(element => getComputedStyle(element).position), 'fixed');
+    const dockBox = await dock.boundingBox();
+    assert.ok(Math.abs(dockBox.x + dockBox.width / 2 - banner.x - banner.width / 2) < 1);
     await page.locator('#pageserve summary').click();
+    const grid = await page.locator('.project-grid').boundingBox();
+    const project = await page.locator('#pageserve').boundingBox();
+    assert.ok(Math.abs(project.width - grid.width) < 1);
     const poster = page.locator('#pageserve-video');
     const box = await poster.boundingBox();
     assert.equal(await poster.getAttribute('poster'), '/assets/video/pageserve-poster.jpg?v=2');
@@ -174,6 +190,22 @@ for (const width of [320, 390, 768, 1440]) {
   }));
 }
 
+test('desktop shortcuts stay at the window edge and open sections by keyboard', () => withPage({
+  reducedMotion: 'reduce',
+}, async page => {
+  await page.goto(base);
+  const shortcuts = page.getByRole('navigation', { name: 'Desktop shortcuts' });
+  await shortcuts.waitFor();
+  const start = await shortcuts.boundingBox();
+  await page.getByRole('button', { name: '30 seconds', exact: true }).click();
+  await shortcuts.getByRole('link', { name: 'Writing', exact: true }).press('Enter');
+  await page.waitForURL('**/#writing');
+  await page.getByRole('button', { name: 'everything', pressed: true }).waitFor();
+  await page.waitForFunction(() => document.activeElement.id === 'writing');
+  assert.deepEqual(await shortcuts.boundingBox(), start);
+  await noPageOverflow(page);
+}));
+
 test('Lab has a consistent card grid and expands an experiment to the full column', async () => {
   for (const width of [1440, 390]) {
     await withPage({ viewport: { width, height: 900 } }, async (page, requests) => {
@@ -192,7 +224,7 @@ test('Lab has a consistent card grid and expands an experiment to the full colum
       assert.ok(bounds.every(card => Math.abs(card.height - bounds[0].height) < 1));
       if (width === 1440) {
         assert.equal(bounds[0].y, bounds[1].y);
-        assert.ok(bounds[1].x > bounds[0].x);
+        assert.ok(bounds[1].x > bounds[0].x && bounds[2].y > bounds[0].y);
       } else {
         assert.equal(bounds[0].x, bounds[1].x);
         assert.ok(bounds[1].y > bounds[0].y);
@@ -704,7 +736,7 @@ test('the share preview has descriptive metadata and a matching local image', ()
   const image = new URL(await page.locator('meta[property="og:image"]').getAttribute('content'));
   assert.equal(image.protocol, 'https:');
   assert.equal(image.pathname, '/assets/images/og.png');
-  assert.match(await page.locator('meta[property="og:image:alt"]').getAttribute('content'), /Nikhil Mourya/);
+  assert.match(await page.locator('meta[property="og:image:alt"]').getAttribute('content'), /Nikhil Mourya.*illuminated arches/);
   assert.equal(await page.locator('meta[name="twitter:card"]').getAttribute('content'), 'summary_large_image');
   await page.goto(new URL(image.pathname + image.search, base).href);
   assert.deepEqual(await page.locator('img').evaluate(img => [img.naturalWidth, img.naturalHeight]), [1200, 630]);
