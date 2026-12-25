@@ -26,7 +26,7 @@ Edit [assets/data/articles.js](assets/data/articles.js) with the title, URL, dat
 
 ## Spotify metadata
 
-The profile shows the current or last played track when `/api/now-playing` returns one. Configure `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, and `SPOTIFY_REFRESH_TOKEN` in Netlify.
+The Right now section shows the current or last played track when `/api/now-playing` returns one. Configure `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, and `SPOTIFY_REFRESH_TOKEN` in Netlify.
 
 1. Register a Spotify app and set its redirect URI to `http://127.0.0.1:8888/callback`.
 2. Run the local token helper with the client ID and secret in the environment.

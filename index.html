@@ -20,7 +20,7 @@
   <link rel="icon" href="/assets/images/logo.png?v=7" type="image/png">
   <link rel="apple-touch-icon" href="/assets/images/logo.png?v=7">
   <link rel="preload" href="/assets/fonts/geist-sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/css/main.css?v=80">
+  <link rel="stylesheet" href="/assets/css/main.css?v=81">
   <script>
     try {
       if (localStorage.getItem('portfolio:theme') === 'light') document.documentElement.dataset.theme = 'light';
@@ -94,12 +94,6 @@
       </div>
       <div class="profile__status">
         <div class="profile__location"><span class="status-dot" aria-hidden="true"></span> Jaipur, India <span class="profile__clock" data-profile-clock hidden><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use data-clock-icon href="/assets/images/marks/lucide.svg#sun"/></svg><time data-jaipur-time aria-label="Local time in Jaipur"></time></span></div>
-        <div class="profile__live">
-          <a class="profile__push" href="https://github.com/TryingtobeingNikhil" data-last-push hidden>last push <time></time></a>
-          <a class="spotify" id="spotify" href="https://open.spotify.com" hidden>
-            <span data-spin-heading></span> <strong data-spin-title></strong><span class="spotify__artist" data-spin-artist></span>
-          </a>
-        </div>
       </div>
       <div class="profile__bio">
         <p class="profile__aside">always maintaining the eye contact with that single block of code like we have beef</p>
@@ -109,6 +103,7 @@
       <nav class="profile__links" aria-label="Profile links">
         <a class="control profile__primary" href="#projects">Projects</a>
         <a class="control" href="#open-source"><span class="brand-mark brand-mark--github" aria-hidden="true"></span>Open source</a>
+        <a class="control" href="#now">Right now</a>
         <a class="control" href="mailto:tsmftxnikhil14@gmail.com"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="/assets/images/marks/lucide.svg#mail"/></svg>Say hi</a>
         <a class="control" href="#lab"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="/assets/images/marks/lucide.svg#flask-conical"/></svg>Lab</a>
         <a class="profile__social" href="https://github.com/TryingtobeingNikhil" aria-label="GitHub"><span class="brand-mark brand-mark--github" aria-hidden="true"></span></a>
@@ -146,6 +141,33 @@
           <li><strong>IIIT Delhi</strong><span>2023 finalist · 94% with ResNet-50</span></li>
           <li><strong>Codeforces</strong><span>Specialist · 1400+</span></li>
         </ul>
+      </div>
+    </section>
+
+    <section class="portfolio-section now" id="now" aria-labelledby="now-title">
+      <h2 id="now-title">Right now</h2>
+      <div class="now__grid">
+        <div class="now__card">
+          <span class="now__icon"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="m8 6 6 6-6 6m7 0h5"/></svg></span>
+          <div class="now__copy">
+            <p class="now__label">Current focus</p>
+            <h3>Building ML infrastructure</h3>
+            <p class="now__detail">Inference, reinforcement learning, and build notes.</p>
+            <a class="now__push" href="https://github.com/TryingtobeingNikhil" data-last-push hidden>Last push <time></time></a>
+          </div>
+        </div>
+        <a class="now__card now__spotify" id="spotify" href="https://open.spotify.com/">
+          <span class="now__icon now__icon--spotify">
+            <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M9 17V6l11-2v11M9 17c0 1.4-1.6 2.5-3.5 2.5S2 18.4 2 17s1.6-2.5 3.5-2.5S9 15.6 9 17Zm11-2c0 1.4-1.6 2.5-3.5 2.5S13 16.4 13 15s1.6-2.5 3.5-2.5S20 13.6 20 15Z"/></svg>
+            <img data-spin-art width="48" height="48" alt="" decoding="async" hidden>
+          </span>
+          <span class="now__copy">
+            <span class="now__label">Spotify<span data-spin-heading hidden></span></span>
+            <strong data-spin-title>Listening activity</strong>
+            <span class="now__detail" data-spin-artist>Track unavailable</span>
+          </span>
+          <svg viewBox="0 0 24 24" class="icon now__arrow" aria-hidden="true"><use href="/assets/images/marks/lucide.svg#arrow-up-right"/></svg>
+        </a>
       </div>
     </section>
 
@@ -866,7 +888,7 @@
   <script type="module" src="/assets/js/night-cover.js?v=2"></script>
   <script src="/assets/data/articles.js?v=11" defer></script>
   <script src="/assets/js/chapters.js?v=7" defer></script>
-  <script type="module" src="/assets/js/extras.js?v=34"></script>
+  <script type="module" src="/assets/js/extras.js?v=35"></script>
   <script src="/assets/js/koi.js?v=7" defer></script>
   <script src="/assets/js/ask.js?v=9" defer></script>
   <script type="module" src="/assets/js/publish.js?v=2"></script>

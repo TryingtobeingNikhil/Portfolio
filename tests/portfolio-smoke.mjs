@@ -23,6 +23,7 @@ async function withPage(options, run) {
     activity = true,
     repositories = true,
     mergedPull = null,
+    spotifyTrack = { title: 'Fixture track', artist: 'Fixture artist', url: 'https://open.spotify.com/track/fixture' },
     ...contextOptions
   } = options;
   const context = await browser.newContext({ viewport, ...contextOptions });
@@ -32,8 +33,12 @@ async function withPage(options, run) {
   const requests = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('request', request => requests.push(new URL(request.url()).pathname));
-  await context.route('**/api/now-playing', route => route.fulfill({
-    json: { title: 'Fixture track', artist: 'Fixture artist', url: 'https://open.spotify.com/track/fixture' },
+  await context.route('**/api/now-playing', route => spotifyTrack
+    ? route.fulfill({ json: spotifyTrack })
+    : route.fulfill({ status: 503, json: { error: 'Fixture API unavailable' } }));
+  await context.route('https://i.scdn.co/image/portfolio-fixture', route => route.fulfill({
+    contentType: 'image/png',
+    body: readFileSync(new URL('../assets/images/logo.png', import.meta.url)),
   }));
   await context.route('**/api/visits', route => route.fulfill({ json: { visits: 42 } }));
   await context.route('**/api/articles*', async route => {
@@ -267,7 +272,7 @@ test('Open Source shows the saved merges and expands all PRs when GitHub is rate
   const lastPush = page.locator('[data-last-push]');
   await lastPush.waitFor();
   assert.equal(await lastPush.getAttribute('href'), 'https://github.com/TryingtobeingNikhil/RLForge');
-  assert.match(await lastPush.textContent(), /last push/);
+  assert.match(await lastPush.textContent(), /Last push/);
   const recent = page.getByRole('list', { name: 'Merged pull requests' });
   await recent.waitFor();
   assert.equal(await recent.getByRole('link').count(), 5);
@@ -462,6 +467,42 @@ test('the short view surfaces Highlights and Community and links straight to the
   assert.equal(await openSource.getByRole('link', { name: 'TrenTorch repository' }).getAttribute('href'), 'https://github.com/TrenTorch/TrenTorch');
   assert.ok((await maintainer.boundingBox()).y < (await openSource.getByRole('list', { name: 'Merged pull requests' }).boundingBox()).y);
   await noPageOverflow(page);
+}));
+
+test('Right now is reachable from the intro and displays Spotify artwork beside the current focus', () => withPage({
+  viewport: { width: 390, height: 850 },
+  spotifyTrack: {
+    playing: true,
+    title: 'Fixture track',
+    artist: 'Fixture artist',
+    url: 'https://open.spotify.com/track/fixture',
+    art: 'https://i.scdn.co/image/portfolio-fixture',
+  },
+}, async page => {
+  await page.goto(base);
+  await page.getByRole('button', { name: '30 seconds' }).click();
+  await page.getByRole('navigation', { name: 'Profile links' }).getByRole('link', { name: 'Right now' }).click();
+  await page.waitForURL('**/#now');
+  const now = page.getByRole('region', { name: 'Right now' });
+  await now.getByRole('heading', { name: 'Building ML infrastructure' }).waitFor();
+  await now.locator('[data-last-push]').waitFor();
+  const spotify = now.getByRole('link', { name: /Spotify.*Now playing.*Fixture track.*Fixture artist/ });
+  assert.equal(await spotify.getAttribute('href'), 'https://open.spotify.com/track/fixture');
+  const art = spotify.locator('img');
+  await art.waitFor();
+  await art.evaluate(image => image.decode());
+  await noPageOverflow(page);
+}));
+
+test('Right now stays visible when Spotify is unavailable', () => withPage({
+  spotifyTrack: null,
+}, async page => {
+  const attempt = page.waitForResponse('**/api/now-playing');
+  await page.goto(`${base}/#now`);
+  assert.equal((await attempt).status(), 503);
+  const now = page.getByRole('region', { name: 'Right now' });
+  await now.getByRole('heading', { name: 'Building ML infrastructure' }).waitFor();
+  await now.getByRole('link', { name: /Spotify.*Track unavailable/ }).waitFor();
 }));
 
 test('the theme sweep grows from the toggle in both directions and respects reduced motion', () => withPage({

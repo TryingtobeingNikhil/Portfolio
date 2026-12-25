@@ -32,6 +32,7 @@ function mountSearch(dialog) {
       ['experience', 'Experience', 'jobs'], ['writing', 'Writing', 'articles'], ['contrib', 'GitHub activity', 'contributions calendar'],
       ['highlights', 'Highlights', 'results metrics'],
       ['community', 'Community', 'gmi cloud ambassador hackathons codeforces'],
+      ['now', 'Right now', 'current focus latest push spotify music listening'],
       ['open-source', 'Open source', 'github trentorch maintainer repositories skills tools stack'],
       ['lab', 'Lab', 'demos experiments'], ['contact', 'Contact', 'email socials'],
     ].forEach(([id, label, keywords]) => add('Sections', label, 'Go to section', go(`#${id}`), keywords));
@@ -146,24 +147,40 @@ if (dialog && typeof dialog.showModal === 'function') mountSearch(dialog);
 /* Optional Spotify metadata and visits. */
 const spotify = $('#spotify');
 if (spotify) {
+  const heading = $('[data-spin-heading]', spotify);
+  const art = $('[data-spin-art]', spotify);
+  art.addEventListener('load', () => { art.hidden = false; });
+  art.addEventListener('error', () => { art.hidden = true; });
   let timer, loading = false;
   async function loadSpotify() {
     if (loading || document.hidden) return;
     clearTimeout(timer);
     loading = true;
+    let refresh = 120000;
     try {
       const response = await fetch('/api/now-playing', { cache: 'no-store' });
       if (!response.ok) return;
       const track = await response.json();
-      if (!track?.title) { spotify.hidden = true; return; }
-      $('[data-spin-heading]', spotify).textContent = track.playing ? 'Now playing' : 'Last played';
+      if (!track?.title) return;
+      heading.textContent = track.playing ? 'Now playing' : 'Last played';
+      heading.hidden = false;
       $('[data-spin-title]', spotify).textContent = track.title;
-      $('[data-spin-artist]', spotify).textContent = track.artist || '';
-      if (typeof track.url === 'string' && track.url.startsWith('https://open.spotify.com/')) spotify.href = track.url;
-      spotify.hidden = false;
-      timer = setTimeout(loadSpotify, track.playing ? 30000 : 120000);
+      const artist = $('[data-spin-artist]', spotify);
+      artist.textContent = track.artist || '';
+      artist.hidden = !track.artist;
+      spotify.href = typeof track.url === 'string' && track.url.startsWith('https://open.spotify.com/') ? track.url : 'https://open.spotify.com/';
+      const artwork = typeof track.art === 'string' && track.art.startsWith('https://i.scdn.co/') ? track.art : null;
+      if (artwork !== art.getAttribute('src')) {
+        art.hidden = true;
+        if (artwork) art.src = artwork;
+        else art.removeAttribute('src');
+      }
+      if (track.playing) refresh = 30000;
     } catch { /* keep the latest successful metadata */ }
-    finally { loading = false; }
+    finally {
+      loading = false;
+      timer = setTimeout(loadSpotify, refresh);
+    }
   }
   loadSpotify();
   document.addEventListener('visibilitychange', loadSpotify);
