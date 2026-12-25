@@ -60,9 +60,11 @@
 
   const views = $$('[data-view]');
   const fullSections = $$('[data-full-profile]');
+  const quickIntro = $('[data-quick-profile]');
   const expand = $('[data-profile-expand]');
   function setView(view) {
     fullSections.forEach(section => { section.hidden = view === 'quick'; });
+    if (quickIntro) quickIntro.hidden = view !== 'quick';
     views.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.view === view)));
     if (expand) expand.hidden = view !== 'quick';
   }
@@ -126,6 +128,31 @@
       event.preventDefault();
       route(true);
     }
+  });
+
+  if ('IntersectionObserver' in window) {
+    const sections = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.dataset.sectionEntered = '';
+        sections.unobserve(entry.target);
+      }
+    }, { rootMargin: '0px 0px -10% 0px' });
+    $$('.portfolio-section, .contact').forEach(section => sections.observe(section));
+  }
+
+  const pointerLighting = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+  let lightFrame = 0;
+  document.addEventListener('pointermove', event => {
+    if (!pointerLighting.matches || event.pointerType !== 'mouse') return;
+    const surface = event.target.closest('.project-grid .project__summary, .demo-list .disclosure-summary, .community__feature');
+    if (!surface) return;
+    cancelAnimationFrame(lightFrame);
+    lightFrame = requestAnimationFrame(() => {
+      const { left, top } = surface.getBoundingClientRect();
+      surface.style.setProperty('--spot-x', `${Math.round(event.clientX - left)}px`);
+      surface.style.setProperty('--spot-y', `${Math.round(event.clientY - top)}px`);
+    });
   });
 
   const clock = $('[data-jaipur-time]');

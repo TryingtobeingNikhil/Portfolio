@@ -20,6 +20,7 @@ dist/
 # ...except the images the site actually uses
 !assets/images/portrait.jpg
 !assets/images/profile.jpg
+!assets/images/logo.svg
 !assets/images/logo.png
 !assets/images/logo.ico
 !assets/images/og.png

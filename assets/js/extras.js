@@ -1,15 +1,62 @@
-import './writing.js?v=2';
-import './pull-requests.js?v=3';
+import './writing.js?v=4';
+import './pull-requests.js?v=4';
 
 const $ = (selector, scope = document) => scope.querySelector(selector);
 const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];
 const esc = text => String(text).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function mountDockHint(dock) {
+  const label = $('[data-search-hint]', dock);
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  if (!label || motion.matches || document.hidden) return () => {};
+
+  const restingText = label.textContent;
+  const prompts = ['Find PageServe', 'Explore the lab'];
+  const listeners = new AbortController();
+  const listenerOptions = { signal: listeners.signal };
+  let timer, promptIndex = 0, length = 0;
+
+  function stop() {
+    clearTimeout(timer);
+    listeners.abort();
+    delete label.dataset.typing;
+    label.textContent = restingText;
+  }
+
+  function typeNext() {
+    const prompt = prompts[promptIndex];
+    if (!prompt) {
+      stop();
+      return;
+    }
+    label.dataset.typing = '';
+    label.textContent = prompt.slice(0, ++length);
+    if (length < prompt.length) {
+      timer = setTimeout(typeNext, 42);
+    } else {
+      timer = setTimeout(() => {
+        promptIndex++;
+        length = 0;
+        typeNext();
+      }, 1000);
+    }
+  }
+
+  dock.addEventListener('pointerenter', stop, listenerOptions);
+  dock.addEventListener('focusin', stop, listenerOptions);
+  document.addEventListener('visibilitychange', stop, listenerOptions);
+  motion.addEventListener('change', stop, listenerOptions);
+  timer = setTimeout(typeNext, 740);
+  return stop;
+}
 
 function mountSearch(dialog) {
   const input = $('[data-cmdk-input]', dialog);
   const list = $('[data-cmdk-list]', dialog);
   const empty = $('[data-cmdk-empty]', dialog);
   const triggers = $$('[data-cmdk]');
+  const dock = $('[data-search-dock]');
+  const stopDockHint = mountDockHint(dock);
   const text = (scope, selector) => $(selector, scope)?.textContent.trim() || '';
   const go = hash => () => window.PORTFOLIO.navigate(hash);
   const openLink = href => () => window.open(href, '_blank', 'noopener');
@@ -74,6 +121,7 @@ function mountSearch(dialog) {
 
   function show(trigger = document.activeElement) {
     if (dialog.open || $('dialog[open]')) return;
+    stopDockHint();
     returnFocus = trigger;
     priorOverflow = document.body.style.overflow;
     collect();
@@ -127,7 +175,7 @@ function mountSearch(dialog) {
     button.hidden = false;
     button.addEventListener('click', () => show(button));
   });
-  $('[data-search-dock]').hidden = false;
+  dock.hidden = false;
   document.addEventListener('keydown', event => {
     if (event.defaultPrevented || event.isComposing || $('dialog[open]:not(#cmdk)')) return;
     const editing = event.target.closest?.('input, textarea, select, [role="textbox"]') || event.target.isContentEditable;
@@ -148,6 +196,7 @@ if (dialog && typeof dialog.showModal === 'function') mountSearch(dialog);
 const spotify = $('#spotify');
 if (spotify) {
   const heading = $('[data-spin-heading]', spotify);
+  const meter = $('[data-spin-meter]', spotify);
   const art = $('[data-spin-art]', spotify);
   art.addEventListener('load', () => { art.hidden = false; });
   art.addEventListener('error', () => { art.hidden = true; });
@@ -164,6 +213,7 @@ if (spotify) {
       if (!track?.title) return;
       heading.textContent = track.playing ? 'Now playing' : 'Last played';
       heading.hidden = false;
+      meter.hidden = !track.playing;
       $('[data-spin-title]', spotify).textContent = track.title;
       const artist = $('[data-spin-artist]', spotify);
       artist.textContent = track.artist || '';

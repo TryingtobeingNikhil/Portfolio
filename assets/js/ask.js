@@ -65,7 +65,7 @@
     const end = x => (/[.!?]$/.test(x) ? x : x + '.');
 
     // one clean, self-contained passage per thing on the page, so answers read as sentences
-    add($('.profile__bio'), txt($('.profile__bio')), 'Profile');
+    add($('.profile__bio'), $$('.profile__bio > p:not([data-quick-profile])').map(txt).join(' '), 'Profile');
     $$('#experience .role').forEach(r => {
       const name = t(r, '.role__name');
       const body = [t(r, '.role__text'), ...[...r.querySelectorAll('.role__points li')].map(li => clean(txt(li)))].filter(Boolean).map(end).join(' ');
