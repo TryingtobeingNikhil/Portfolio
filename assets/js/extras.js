@@ -32,8 +32,8 @@ function mountSearch(dialog) {
       ['experience', 'Experience', 'jobs'], ['writing', 'Writing', 'articles'], ['contrib', 'GitHub activity', 'contributions calendar'],
       ['highlights', 'Highlights', 'results metrics'],
       ['community', 'Community', 'gmi cloud ambassador hackathons codeforces'],
-      ['now', 'Right now', 'current focus latest push spotify music listening'],
-      ['open-source', 'Open source', 'github trentorch maintainer repositories skills tools stack'],
+      ['now', 'Right now', 'might be doing spotify music listening'],
+      ['open-source', 'Open source', 'github trentorch maintainer latest push repositories skills tools stack'],
       ['lab', 'Lab', 'demos experiments'], ['contact', 'Contact', 'email socials'],
     ].forEach(([id, label, keywords]) => add('Sections', label, 'Go to section', go(`#${id}`), keywords));
     $$('[data-lab-demo]').forEach(demo => add('Lab', text(demo, 'summary strong'), 'Open demo', go(`#${demo.id}`)));

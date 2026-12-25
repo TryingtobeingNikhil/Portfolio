@@ -131,6 +131,16 @@
   const clock = $('[data-jaipur-time]');
   if (clock) {
     const dayIcon = $('[data-clock-icon]');
+    const mood = $('[data-now-mood]');
+    const reply = $('[data-now-reply]');
+    const moods = [
+      [2, 'Up late, losing an argument with a stack trace', 'Replies tomorrow, after coffee'],
+      [7, 'Asleep. Probably.', 'Replies after 10am IST'],
+      [10, 'Awake, but coffee first', 'Replies in a few hours'],
+      [17, 'In class, or pretending to be while building', 'Replies usually within a day'],
+      [21, 'Building something', 'Good time to say hi'],
+      [24, 'Maintaining eye contact with a single code block', 'Replies usually within a day'],
+    ];
     const format = new Intl.DateTimeFormat('en-IN', {
       timeZone: 'Asia/Kolkata',
       hour: 'numeric',
@@ -145,6 +155,11 @@
         clock.dateTime = now.toISOString();
         const hour = Number.parseInt(text, 10) % 12 + (text.endsWith('pm') ? 12 : 0);
         dayIcon.setAttribute('href', `/assets/images/marks/lucide.svg#${hour >= 6 && hour < 18 ? 'sun' : 'moon'}`);
+        const [, activity, availability] = moods.find(([until]) => hour < until);
+        if (mood && mood.textContent !== activity) {
+          mood.textContent = activity;
+          reply.textContent = availability;
+        }
       }
     };
     tick();

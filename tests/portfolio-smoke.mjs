@@ -97,6 +97,18 @@ for (const width of [320, 390, 768, 1440]) {
     await portrait.evaluate(img => img.decode());
     assert.equal(await portrait.evaluate(img => getComputedStyle(img.parentElement, '::before').content), 'none');
     assert.equal(requests.includes('/assets/images/portrait.jpg'), false);
+    const banner = await page.locator('.night-cover').boundingBox();
+    const avatar = await page.locator('.profile__avatar').boundingBox();
+    const name = await page.locator('#profile-name').boundingBox();
+    const role = await page.locator('.profile__role').boundingBox();
+    assert.ok(Math.abs(avatar.x - banner.x) < 1);
+    assert.ok(avatar.y - banner.y - banner.height >= 12);
+    assert.ok(Math.abs(avatar.y + avatar.height / 2 - (name.y + role.y + role.height) / 2) < 1);
+    const [moodCard, spotifyCard] = await Promise.all(
+      (await page.locator('.now__card').all()).map(card => card.boundingBox())
+    );
+    assert.ok(Math.abs(moodCard.width - spotifyCard.width) < 1);
+    assert.ok(Math.abs(moodCard.height - spotifyCard.height) < 1);
     await page.getByRole('heading', { name: 'Projects', exact: true }).waitFor();
     assert.equal(await page.locator('#experience').isVisible(), true);
     assert.equal(await page.locator('#highlights li').count(), 4);
@@ -269,7 +281,7 @@ test('Open Source shows the saved merges and expands all PRs when GitHub is rate
   viewport: { width: 390, height: 900 },
 }, async page => {
   await page.goto(`${base}/#open-source`);
-  const lastPush = page.locator('[data-last-push]');
+  const lastPush = page.locator('#open-source [data-last-push]');
   await lastPush.waitFor();
   assert.equal(await lastPush.getAttribute('href'), 'https://github.com/TryingtobeingNikhil/RLForge');
   assert.match(await lastPush.textContent(), /Last push/);
@@ -469,7 +481,7 @@ test('the short view surfaces Highlights and Community and links straight to the
   await noPageOverflow(page);
 }));
 
-test('Right now is reachable from the intro and displays Spotify artwork beside the current focus', () => withPage({
+test('Right now restores the time-based jokes and Spotify artwork in the short view', () => withPage({
   viewport: { width: 390, height: 850 },
   spotifyTrack: {
     playing: true,
@@ -479,18 +491,22 @@ test('Right now is reachable from the intro and displays Spotify artwork beside 
     art: 'https://i.scdn.co/image/portfolio-fixture',
   },
 }, async page => {
+  await page.clock.install({ time: new Date('2026-12-25T16:58:50+05:30') });
   await page.goto(base);
   await page.getByRole('button', { name: '30 seconds' }).click();
   await page.getByRole('navigation', { name: 'Profile links' }).getByRole('link', { name: 'Right now' }).click();
   await page.waitForURL('**/#now');
   const now = page.getByRole('region', { name: 'Right now' });
-  await now.getByRole('heading', { name: 'Building ML infrastructure' }).waitFor();
-  await now.locator('[data-last-push]').waitFor();
+  await now.getByRole('heading', { name: 'In class, or pretending to be while building' }).waitFor();
+  assert.equal(await now.locator('[data-last-push]').count(), 0);
   const spotify = now.getByRole('link', { name: /Spotify.*Now playing.*Fixture track.*Fixture artist/ });
   assert.equal(await spotify.getAttribute('href'), 'https://open.spotify.com/track/fixture');
   const art = spotify.locator('img');
   await art.waitFor();
   await art.evaluate(image => image.decode());
+  await page.clock.fastForward(90000);
+  await now.getByRole('heading', { name: 'Building something', exact: true }).waitFor();
+  await now.getByText('Good time to say hi', { exact: true }).waitFor();
   await noPageOverflow(page);
 }));
 
@@ -501,7 +517,7 @@ test('Right now stays visible when Spotify is unavailable', () => withPage({
   await page.goto(`${base}/#now`);
   assert.equal((await attempt).status(), 503);
   const now = page.getByRole('region', { name: 'Right now' });
-  await now.getByRole('heading', { name: 'Building ML infrastructure' }).waitFor();
+  await now.locator('[data-now-mood]').waitFor();
   await now.getByRole('link', { name: /Spotify.*Track unavailable/ }).waitFor();
 }));
 

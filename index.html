@@ -20,7 +20,7 @@
   <link rel="icon" href="/assets/images/logo.png?v=7" type="image/png">
   <link rel="apple-touch-icon" href="/assets/images/logo.png?v=7">
   <link rel="preload" href="/assets/fonts/geist-sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/css/main.css?v=81">
+  <link rel="stylesheet" href="/assets/css/main.css?v=82">
   <script>
     try {
       if (localStorage.getItem('portfolio:theme') === 'light') document.documentElement.dataset.theme = 'light';
@@ -150,16 +150,15 @@
         <div class="now__card">
           <span class="now__icon"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="m8 6 6 6-6 6m7 0h5"/></svg></span>
           <div class="now__copy">
-            <p class="now__label">Current focus</p>
-            <h3>Building ML infrastructure</h3>
-            <p class="now__detail">Inference, reinforcement learning, and build notes.</p>
-            <a class="now__push" href="https://github.com/TryingtobeingNikhil" data-last-push hidden>Last push <time></time></a>
+            <p class="now__label">What I might be doing</p>
+            <h3 data-now-mood>Probably building something</h3>
+            <p class="now__detail" data-now-reply>Replies usually within a day</p>
           </div>
         </div>
         <a class="now__card now__spotify" id="spotify" href="https://open.spotify.com/">
           <span class="now__icon now__icon--spotify">
             <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M9 17V6l11-2v11M9 17c0 1.4-1.6 2.5-3.5 2.5S2 18.4 2 17s1.6-2.5 3.5-2.5S9 15.6 9 17Zm11-2c0 1.4-1.6 2.5-3.5 2.5S13 16.4 13 15s1.6-2.5 3.5-2.5S20 13.6 20 15Z"/></svg>
-            <img data-spin-art width="48" height="48" alt="" decoding="async" hidden>
+            <img data-spin-art width="40" height="40" alt="" decoding="async" hidden>
           </span>
           <span class="now__copy">
             <span class="now__label">Spotify<span data-spin-heading hidden></span></span>
@@ -490,6 +489,7 @@
           <li><a class="repo-mark" href="https://github.com/TryingtobeingNikhil/HiveMind" aria-label="HiveMind" title="HiveMind"><img src="/assets/images/marks/hivemind.svg" width="28" height="28" alt=""></a></li>
         </ul>
         <p data-pr-summary>PageServe, RLForge, and HiveMind on GitHub.</p>
+        <a class="repo-push" href="https://github.com/TryingtobeingNikhil" data-last-push hidden>Last push <time></time></a>
       </div>
       <ul class="pr-list" id="merged-pull-requests" aria-label="Merged pull requests" data-pr-list hidden></ul>
       <button class="text-control pr-toggle" type="button" data-pr-toggle aria-controls="merged-pull-requests" aria-expanded="false" hidden></button>
@@ -884,11 +884,11 @@
     </form>
   </dialog>
 
-  <script src="/assets/js/main.js?v=28" defer></script>
+  <script src="/assets/js/main.js?v=29" defer></script>
   <script type="module" src="/assets/js/night-cover.js?v=2"></script>
   <script src="/assets/data/articles.js?v=11" defer></script>
   <script src="/assets/js/chapters.js?v=7" defer></script>
-  <script type="module" src="/assets/js/extras.js?v=35"></script>
+  <script type="module" src="/assets/js/extras.js?v=36"></script>
   <script src="/assets/js/koi.js?v=7" defer></script>
   <script src="/assets/js/ask.js?v=9" defer></script>
   <script type="module" src="/assets/js/publish.js?v=2"></script>
