@@ -10,17 +10,19 @@
   <link rel="canonical" href="https://tryingtobenikhil.space/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://tryingtobenikhil.space/">
-  <meta property="og:title" content="Nikhil Mourya | ML Engineer">
-  <meta property="og:description" content="ML engineer building tools for inference and reinforcement learning. Projects, writing, and interactive demos.">
-  <meta property="og:image" content="https://tryingtobenikhil.space/assets/images/og.png?v=7">
+  <meta property="og:title" content="Nikhil Mourya | ML Infrastructure">
+  <meta property="og:description" content="ML infrastructure from first principles. Projects, build notes, and interactive experiments in inference and reinforcement learning.">
+  <meta property="og:image" content="https://tryingtobenikhil.space/assets/images/og.png?v=10">
+  <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Nikhil Mourya’s name, a black-and-white N mark, and his portrait beside pink flowers.">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="/assets/images/logo.ico?v=7" sizes="any">
-  <link rel="icon" href="/assets/images/logo.png?v=7" type="image/png">
-  <link rel="apple-touch-icon" href="/assets/images/logo.png?v=7">
+  <link rel="icon" href="/assets/images/logo.ico?v=8" sizes="any">
+  <link rel="icon" href="/assets/images/logo.svg?v=8" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/images/logo.png?v=8">
   <link rel="preload" href="/assets/fonts/geist-sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/css/main.css?v=82">
+  <link rel="stylesheet" href="/assets/css/main.css?v=88">
   <script>
     try {
       if (localStorage.getItem('portfolio:theme') === 'light') document.documentElement.dataset.theme = 'light';
@@ -46,7 +48,7 @@
 <body id="top">
   <a class="skip-link" href="#about">Skip to content</a>
   <header class="site-header column" aria-label="Site header">
-    <a class="site-name" href="#top"><img src="/assets/images/logo.png?v=7" width="28" height="28" alt="">tryingtobenikhil</a>
+    <a class="site-name" href="#top"><img class="site-mark" src="/assets/images/logo.svg?v=8" width="28" height="28" alt="">tryingtobenikhil</a>
     <div class="site-tools">
       <button class="theme-trigger control" type="button" data-theme-toggle aria-label="Switch to light theme" hidden>
         <svg viewBox="0 0 24 24" class="icon theme-sun" aria-hidden="true"><use href="/assets/images/marks/lucide.svg#sun"/></svg>
@@ -81,24 +83,26 @@
     <section class="profile" id="about" aria-labelledby="profile-name">
       <div class="profile__head">
         <div class="profile__identity">
-          <div class="profile__avatar"><img class="profile__portrait" src="/assets/images/profile.jpg" width="1083" height="1600" alt="Portrait of Nikhil Mourya"></div>
+          <div class="profile__avatar"><img class="profile__portrait" src="/assets/images/profile.jpg?v=2" width="720" height="944" alt="Portrait of Nikhil Mourya"></div>
           <div>
             <h1 id="profile-name">Nikhil Mourya</h1>
             <p class="profile__role">Machine Learning Engineer</p>
           </div>
+        </div>
+        <div class="profile__status">
+          <div class="profile__location"><span class="status-dot" aria-hidden="true"></span> Jaipur, India <span class="profile__clock" data-profile-clock hidden><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use data-clock-icon href="/assets/images/marks/lucide.svg#sun"/></svg><time data-jaipur-time aria-label="Local time in Jaipur"></time></span></div>
         </div>
         <div class="segments" role="group" aria-label="Portfolio view" data-view-switch hidden>
           <button type="button" data-view="quick" aria-pressed="false">30 seconds</button>
           <button type="button" data-view="full" aria-pressed="true">everything</button>
         </div>
       </div>
-      <div class="profile__status">
-        <div class="profile__location"><span class="status-dot" aria-hidden="true"></span> Jaipur, India <span class="profile__clock" data-profile-clock hidden><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use data-clock-icon href="/assets/images/marks/lucide.svg#sun"/></svg><time data-jaipur-time aria-label="Local time in Jaipur"></time></span></div>
-      </div>
       <div class="profile__bio">
+        <p class="profile__lead">I build ML infrastructure and write about how it works.</p>
+        <p data-quick-profile hidden>Start with <a href="#pageserve">PageServe</a> for LLM inference or <a href="#rlforge">RLForge</a> for reinforcement learning in C++.</p>
+        <p data-full-profile>I shipped voice agents at <a href="#rasen-ai">Rasen AI</a>, worked on retrieval at <a href="#hirebuddy">HireBuddy</a>, and built <a href="#devpath">DevPath</a> while studying at BIT Mesra.</p>
+        <p data-full-profile>My own projects include <a href="#pageserve">PageServe</a> and <a href="#rlforge">RLForge</a>. I share the details in my <a href="#writing">build notes</a> and <a href="#lab">experiments</a>.</p>
         <p class="profile__aside">always maintaining the eye contact with that single block of code like we have beef</p>
-        <p>I build ML infrastructure and write about how it works. At <a href="#rasen-ai">Rasen AI</a>, I shipped real-time voice agents and cut call handshake latency from 6 seconds to 2.5. At <a href="#hirebuddy">HireBuddy</a>, I worked on a retrieval and matching pipeline that handled over 10,000 resumes a day. I’m at BIT Mesra and built <a href="#devpath">DevPath</a> to give developers one focused task a day.</p>
-        <p>I like going one layer deeper. In <a href="#pageserve">PageServe</a>, I wrote the scheduler. It handles continuous batching and CPU swap, and reached 780 tokens per second in an offline batching run on a T4. In <a href="#rlforge">RLForge</a>, I wrote the autograd engine and tensors in C++20. I document both in the <a href="#writing">build notes</a> and turn the ideas into small <a href="#lab">experiments</a>.</p>
       </div>
       <nav class="profile__links" aria-label="Profile links">
         <a class="control profile__primary" href="#projects">Projects</a>
@@ -110,6 +114,57 @@
         <a class="profile__social" href="https://x.com/GonnabeNikhil" aria-label="X"><span class="brand-mark brand-mark--x" aria-hidden="true"></span></a>
         <a class="profile__social" href="https://www.linkedin.com/in/nikhil-mourya-36913a300/" aria-label="LinkedIn"><span class="brand-mark brand-mark--linkedin" aria-hidden="true"></span></a>
       </nav>
+    </section>
+
+    <nav class="profile-picks" aria-label="Featured links">
+      <a class="profile-pick profile-pick--building" href="#pageserve">
+        <span class="profile-pick__label">Building</span>
+        <img class="profile-pick__mark" src="/assets/images/marks/pageserve.svg" width="32" height="32" alt="">
+        <span class="profile-pick__copy"><strong>PageServe</strong><span>LLM inference with continuous batching and CPU swap.</span></span>
+        <svg class="icon profile-pick__arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/images/marks/lucide.svg#arrow-up-right"/></svg>
+      </a>
+      <a class="profile-pick profile-pick--writing" href="#writing">
+        <span class="profile-pick__label">Writing</span>
+        <span class="profile-pick__mark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7zM14 3v5h4M10 12h5m-5 4h5"/></svg></span>
+        <span class="profile-pick__copy" data-featured-writing>
+        <!-- Featured writing fallback -->
+        <strong>The echo problem</strong><span>Latest in RLForge.</span>
+        <!-- End Featured writing fallback -->
+        </span>
+        <svg class="icon profile-pick__arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/images/marks/lucide.svg#arrow-up-right"/></svg>
+      </a>
+      <a class="profile-pick profile-pick--lab" href="#kv-viz">
+        <span class="profile-pick__label">Lab</span>
+        <span class="profile-pick__mark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/images/marks/lucide.svg#blocks"/></svg></span>
+        <span class="profile-pick__copy"><strong>Paged KV cache</strong><span>See how a growing prompt fills cache blocks.</span></span>
+        <svg class="icon profile-pick__arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/images/marks/lucide.svg#arrow-up-right"/></svg>
+      </a>
+    </nav>
+
+    <section class="portfolio-section now" id="now" aria-labelledby="now-title">
+      <h2 id="now-title">Right now</h2>
+      <div class="now__grid">
+        <div class="now__card">
+          <span class="now__icon"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="m8 6 6 6-6 6m7 0h5"/></svg></span>
+          <div class="now__copy">
+            <p class="now__label">What I might be doing</p>
+            <h3 data-now-mood>Probably building something</h3>
+            <p class="now__detail" data-now-reply>Replies usually within a day</p>
+          </div>
+        </div>
+        <a class="now__card now__spotify" id="spotify" href="https://open.spotify.com/">
+          <span class="now__icon now__icon--spotify">
+            <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M9 17V6l11-2v11M9 17c0 1.4-1.6 2.5-3.5 2.5S2 18.4 2 17s1.6-2.5 3.5-2.5S9 15.6 9 17Zm11-2c0 1.4-1.6 2.5-3.5 2.5S13 16.4 13 15s1.6-2.5 3.5-2.5S20 13.6 20 15Z"/></svg>
+            <img data-spin-art width="40" height="40" alt="" decoding="async" hidden>
+          </span>
+          <span class="now__copy">
+            <span class="now__label">Spotify<span data-spin-heading hidden></span><span class="now__meter" data-spin-meter aria-hidden="true" hidden><i></i><i></i><i></i></span></span>
+            <strong data-spin-title>Listening activity</strong>
+            <span class="now__detail" data-spin-artist>Track unavailable</span>
+          </span>
+          <svg viewBox="0 0 24 24" class="icon now__arrow" aria-hidden="true"><use href="/assets/images/marks/lucide.svg#arrow-up-right"/></svg>
+        </a>
+      </div>
     </section>
 
     <section class="portfolio-section highlights" id="highlights" aria-labelledby="highlights-title">
@@ -144,39 +199,13 @@
       </div>
     </section>
 
-    <section class="portfolio-section now" id="now" aria-labelledby="now-title">
-      <h2 id="now-title">Right now</h2>
-      <div class="now__grid">
-        <div class="now__card">
-          <span class="now__icon"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="m8 6 6 6-6 6m7 0h5"/></svg></span>
-          <div class="now__copy">
-            <p class="now__label">What I might be doing</p>
-            <h3 data-now-mood>Probably building something</h3>
-            <p class="now__detail" data-now-reply>Replies usually within a day</p>
-          </div>
-        </div>
-        <a class="now__card now__spotify" id="spotify" href="https://open.spotify.com/">
-          <span class="now__icon now__icon--spotify">
-            <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M9 17V6l11-2v11M9 17c0 1.4-1.6 2.5-3.5 2.5S2 18.4 2 17s1.6-2.5 3.5-2.5S9 15.6 9 17Zm11-2c0 1.4-1.6 2.5-3.5 2.5S13 16.4 13 15s1.6-2.5 3.5-2.5S20 13.6 20 15Z"/></svg>
-            <img data-spin-art width="40" height="40" alt="" decoding="async" hidden>
-          </span>
-          <span class="now__copy">
-            <span class="now__label">Spotify<span data-spin-heading hidden></span></span>
-            <strong data-spin-title>Listening activity</strong>
-            <span class="now__detail" data-spin-artist>Track unavailable</span>
-          </span>
-          <svg viewBox="0 0 24 24" class="icon now__arrow" aria-hidden="true"><use href="/assets/images/marks/lucide.svg#arrow-up-right"/></svg>
-        </a>
-      </div>
-    </section>
-
     <section class="portfolio-section" id="experience" aria-labelledby="experience-title">
-      <h2 id="experience-title">Work <span class="section-count" aria-hidden="true">/ 04</span></h2>
+      <h2 id="experience-title">Work <span class="section-count" aria-hidden="true">/ 05</span></h2>
       <ol class="row-list">
         <li>
           <details class="row role" id="rasen-ai" data-employment="previous" open>
             <summary class="disclosure-summary">
-              <span class="role__identity"><span class="role__badge role__badge--brand"><img src="/assets/images/marks/rasen.png" width="32" height="32" alt=""></span><span><strong class="role__name">Rasen AI</strong><span class="row__meta role__title">Machine Learning Engineer</span></span></span>
+              <span class="role__identity"><span class="role__badge role__badge--brand"><img src="/assets/images/marks/rasen.png" width="32" height="32" alt=""></span><span><strong class="role__name">Rasen AI</strong><span class="row__meta role__title">AI Infra, Contract</span></span></span>
               <span class="role__end"><span class="role__when"><time datetime="2026-09">Sep</time>–<time datetime="2026-10">Oct 2026</time></span><span class="disclosure-label" aria-hidden="true"><span class="expand-label">Expand</span><span class="collapse-label">Collapse</span><i></i></span></span>
             </summary>
             <div class="row__body">
@@ -189,9 +218,28 @@
           </details>
         </li>
         <li>
+          <details class="row role" id="trentorch-programs">
+            <summary class="disclosure-summary">
+              <span class="role__identity">
+                <span class="role__badge role__badge--brand"><img src="/assets/images/marks/trentorch.png" width="32" height="32" alt=""></span>
+                <span><strong class="role__name">Vercel × Sarvam AI × TrenTorch.com</strong><span class="row__meta role__title">Maintainer</span></span>
+              </span>
+              <span class="disclosure-label" aria-hidden="true"><i></i></span>
+            </summary>
+            <div class="row__body">
+              <p class="role__text">I help maintain TrenTorch, a hands-on platform for learning machine learning, inference, and CUDA. TrenTorch was selected for the Vercel Open Source Program and the Sarvam Startup Program.</p>
+              <div class="role__link role__programs">
+                <a class="control" href="https://vercel.com/open-source-program"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 1.5 15 14H1Z"/></svg>Vercel Open Source Program</a>
+                <a class="control" href="https://www.sarvam.ai/startup-program"><img class="role__program-mark" src="/assets/images/marks/sarvam.svg" width="16" height="16" alt="">Sarvam Startup Program</a>
+                <a class="control" href="https://trentorch.com/">TrenTorch.com</a>
+              </div>
+            </div>
+          </details>
+        </li>
+        <li>
           <details class="row role" id="hirebuddy" data-employment="previous">
             <summary class="disclosure-summary">
-              <span class="role__identity"><span class="role__badge"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="/assets/images/marks/lucide.svg#briefcase-business"/></svg></span><span><strong class="role__name">HireBuddy</strong><span class="row__meta role__title">Software Engineer, ML</span></span></span>
+              <span class="role__identity"><span class="role__badge"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="/assets/images/marks/lucide.svg#briefcase-business"/></svg></span><span><strong class="role__name">HireBuddy</strong><span class="row__meta role__title">ML x Growth</span></span></span>
               <span class="role__end"><span class="role__when"><time datetime="2025">2025</time></span><span class="disclosure-label" aria-hidden="true"><span class="expand-label">Expand</span><span class="collapse-label">Collapse</span><i></i></span></span>
             </summary>
             <div class="row__body">
@@ -309,19 +357,19 @@
           </div>
         </div>
       </details>
-      <a class="project project--agents project__summary" href="#wx-hivemind">
+      <a class="project project--agents project__summary" href="#wx-hivemind" data-full-profile>
         <span class="project__card-top"><img class="project__icon project__icon--brand" src="/assets/images/marks/hivemind.svg" width="40" height="40" alt=""><span class="project__marker"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="/assets/images/marks/lucide.svg#arrow-up-right"/></svg></span></span>
         <span><span class="project__name">HiveMind</span><span class="project__subtitle">A multi-agent pipeline for research.</span></span>
       </a>
-      <a class="project project--search project__summary" href="#wx-codelens">
+      <a class="project project--search project__summary" href="#wx-codelens" data-full-profile>
         <span class="project__card-top"><img class="project__icon project__icon--brand" src="/assets/images/marks/codelens.svg" width="40" height="40" alt=""><span class="project__marker"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="/assets/images/marks/lucide.svg#arrow-up-right"/></svg></span></span>
         <span><span class="project__name">CodeLens</span><span class="project__subtitle">Search a codebase by meaning, offline.</span></span>
       </a>
-      <a class="project project--rag project__summary" href="#wx-vectorless">
+      <a class="project project--rag project__summary" href="#wx-vectorless" data-full-profile>
         <span class="project__card-top"><img class="project__icon project__icon--brand" src="/assets/images/marks/vectorless.svg" width="40" height="40" alt=""><span class="project__marker"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="/assets/images/marks/lucide.svg#arrow-up-right"/></svg></span></span>
         <span><span class="project__name">Vectorless RAG</span><span class="project__subtitle">Retrieve information by traversing a document tree.</span></span>
       </a>
-      <a class="project project--models project__summary" href="#wx-pegasus">
+      <a class="project project--models project__summary" href="#wx-pegasus" data-full-profile>
         <span class="project__card-top"><img class="project__icon project__icon--brand" src="/assets/images/marks/pegasus.svg" width="40" height="40" alt=""><span class="project__marker"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="/assets/images/marks/lucide.svg#arrow-up-right"/></svg></span></span>
         <span><span class="project__name">PEGASUS + LoRA</span><span class="project__subtitle">Parameter-efficient fine-tuning for summarization.</span></span>
       </a>
@@ -480,7 +528,10 @@
           <img src="/assets/images/marks/trentorch.png" width="42" height="42" alt="">
           <span><strong>TrenTorch</strong><span class="repo-feature__role"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="/assets/images/marks/lucide.svg#git-pull-request"/></svg>Maintainer</span></span>
         </a>
-        <a class="control repo-feature__github" href="https://github.com/TrenTorch/TrenTorch" aria-label="TrenTorch repository"><span class="brand-mark brand-mark--github" aria-hidden="true"></span>Repository</a>
+        <div class="repo-feature__actions">
+          <a class="control" href="#trentorch-programs" aria-label="TrenTorch programs">Programs</a>
+          <a class="control repo-feature__github" href="https://github.com/TrenTorch/TrenTorch" aria-label="TrenTorch repository"><span class="brand-mark brand-mark--github" aria-hidden="true"></span>Repository</a>
+        </div>
       </div>
       <div class="repo-overview">
         <ul class="repo-marks" aria-label="Featured repositories" data-pr-repositories>
@@ -521,9 +572,9 @@
       </div>
       <div class="latest" data-latest>
         <!-- Latest article fallback -->
-        <div class="latest__meta"><strong>Latest</strong> <time datetime="2026-09-28" title="28 Sept 2026" aria-label="28 Sept 2026">Sep '26</time></div>
-        <a class="latest__title" href="https://x.com/GonnabeNikhil/status/2104464986248503616">The echo problem</a>
-        <p class="latest__series">RLForge</p>
+        <div class="latest__meta"><span class="latest__series">RLForge</span><time datetime="2026-09-28" title="28 Sept 2026" aria-label="28 Sept 2026">Sep '26</time></div>
+        <a class="latest__title" href="https://x.com/GonnabeNikhil/status/2104464986248503616">The echo problem<span class="latest__arrow" aria-hidden="true">↗</span></a>
+        <p class="latest__note">Part 6 of the RLForge build-along on building an autograd engine and reinforcement learning library in C++20.</p>
         <!-- End Latest article fallback -->
       </div>
       <div class="chips writing-filters" role="group" aria-label="Filter writing by series" data-lib-chips hidden></div>
@@ -806,17 +857,14 @@
         <p class="copy-status" data-copy-status role="status"></p>
       </section>
       <div class="footer-row">
-        <span class="footer-identity"><img src="/assets/images/logo.png?v=7" width="22" height="22" alt=""> <span>Nikhil Mourya <span data-visits hidden><b data-visits-n></b> <span data-visits-word>visitors</span></span></span></span>
+        <span class="footer-identity"><img class="site-mark" src="/assets/images/logo.svg?v=8" width="22" height="22" alt=""> <span>Nikhil Mourya <span data-visits hidden><b data-visits-n></b> <span data-visits-word>visitors</span></span></span></span>
         <a class="footer-top" href="#top" aria-label="Back to top" title="Back to top"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="/assets/images/marks/lucide.svg?v=2#sparkles"/></svg></a>
       </div>
     </div>
     <figure class="pond" data-pond hidden>
       <figcaption class="pond__caption column">
         <div><p class="pond__title">Koi pond</p><p class="pond__t">Tap the water to feed the koi.</p></div>
-        <div class="pond__actions">
-          <button class="control" type="button" data-pond-feed>Feed koi</button>
-          <button class="control" type="button" data-pond-pause>Pause pond</button>
-        </div>
+        <button class="control pond__feed" type="button" data-pond-feed><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="1"/><ellipse cx="12" cy="15" rx="5" ry="2.25"/><path d="M3 15c0 2.6 4 4.5 9 4.5s9-1.9 9-4.5"/></svg>Feed koi</button>
       </figcaption>
       <canvas width="640" height="280" role="img" aria-label="Koi swimming in a garden stream"></canvas>
     </figure>
@@ -825,7 +873,7 @@
   <nav class="search-dock" aria-label="Quick actions" data-search-dock hidden>
     <button type="button" data-cmdk aria-haspopup="dialog" aria-controls="cmdk" aria-label="Search the site">
       <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="/assets/images/marks/lucide.svg#search"/></svg>
-      <span>Search, or say hi…</span>
+      <span class="search-dock__hint" data-search-hint aria-hidden="true">Search, or say hi…</span>
     </button>
     <a href="#lab" aria-label="Interactive lab"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="/assets/images/marks/lucide.svg#flask-conical"/></svg></a>
     <a href="mailto:tsmftxnikhil14@gmail.com" aria-label="Email Nikhil"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="/assets/images/marks/lucide.svg#mail"/></svg></a>
@@ -884,13 +932,13 @@
     </form>
   </dialog>
 
-  <script src="/assets/js/main.js?v=29" defer></script>
+  <script src="/assets/js/main.js?v=30" defer></script>
   <script type="module" src="/assets/js/night-cover.js?v=2"></script>
-  <script src="/assets/data/articles.js?v=11" defer></script>
+  <script src="/assets/data/articles.js?v=12" defer></script>
   <script src="/assets/js/chapters.js?v=7" defer></script>
-  <script type="module" src="/assets/js/extras.js?v=36"></script>
-  <script src="/assets/js/koi.js?v=7" defer></script>
-  <script src="/assets/js/ask.js?v=9" defer></script>
+  <script type="module" src="/assets/js/extras.js?v=39"></script>
+  <script src="/assets/js/koi.js?v=8" defer></script>
+  <script src="/assets/js/ask.js?v=10" defer></script>
   <script type="module" src="/assets/js/publish.js?v=2"></script>
   <script type="module" src="/assets/js/activity.js?v=2"></script>
 </body>

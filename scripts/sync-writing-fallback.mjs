@@ -1,5 +1,5 @@
 import { readFile, writeFile } from 'node:fs/promises';
-import { flattenArticles, renderArchive, renderLatest } from '../assets/js/writing.js';
+import { flattenArticles, renderArchive, renderFeaturedWriting, renderLatest } from '../assets/js/writing.js';
 
 globalThis.window = {};
 await import('../assets/data/articles.js');
@@ -14,6 +14,7 @@ const content = (marker, html) => {
   return [match, () => [start, ...html.split('\n'), end].join('\n        ')];
 };
 const after = before
+  .replace(...content('Featured writing fallback', renderFeaturedWriting(articles[0])))
   .replace(...content('Latest article fallback', renderLatest(articles[0])))
   .replace(...content('Article list fallback', renderArchive(articles.slice(1))));
 if (process.argv.includes('--check')) {

@@ -15,8 +15,8 @@
   if (!ctx) return;
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const feedButton = fig.querySelector('[data-pond-feed]');
-  const pauseButton = fig.querySelector('[data-pond-pause]');
-  let paused = motion.matches;
+  const swimDuration = 4200;
+  let swimUntil = 0;
   const TAU = Math.PI * 2;
   const R = Math.random;
 
@@ -460,7 +460,10 @@
 
   function frame(now) {
     raf = 0;
-    if (!visible || document.hidden || paused) return;
+    if (motion.matches || !visible || document.hidden || now >= swimUntil) {
+      mouse.on = false;
+      return;
+    }
     const dt = Math.min(0.04, (now - (last || now)) / 1000); last = now;
     step(dt); draw(dt);
     raf = requestAnimationFrame(frame);
@@ -485,12 +488,18 @@
     if (!built) return;
     ripples.push({ x, y, r: 3, a: 0.6, v: 34 }, { x, y, r: 1, a: 0.4, v: 22 });
     for (let i = 0; i < 6; i++) food.push({ x: x + (R() - 0.5) * 26, y: y + (R() - 0.5) * 26, life: 14, ph: R() * 6 });
-    if (paused) { for (let i = 0; i < 200; i++) step(1 / 30); draw(0); }
+    if (motion.matches) {
+      for (let i = 0; i < 200; i++) step(1 / 30);
+      draw(0);
+    } else {
+      swim();
+      if (!visible) draw(0);
+    }
   }
   canvas.addEventListener('click', e => feed(...point(e)));
   feedButton?.addEventListener('click', () => feed(w * 0.5, cy(w * 0.5)));
   canvas.addEventListener('pointermove', e => {
-    if (!built || paused || e.pointerType === 'touch') return;
+    if (!built || !raf || e.pointerType === 'touch') return;
     const [x, y] = point(e);
     if (Math.hypot(x - mouse.x, y - mouse.y) > 3) mouse.still = 0;
     if (mouse.on && Math.hypot(x - mouse.x, y - mouse.y) > 26) ripples.push({ x, y, r: 1, a: 0.18, v: 20 });
@@ -498,9 +507,13 @@
   });
   canvas.addEventListener('pointerleave', () => { mouse.on = false; });
 
+  function swim() {
+    swimUntil = performance.now() + swimDuration;
+    syncPlayback();
+  }
+
   function syncPlayback() {
-    if (pauseButton) pauseButton.textContent = paused ? 'Play pond' : 'Pause pond';
-    if (paused || !visible || document.hidden) {
+    if (!built || motion.matches || !visible || document.hidden || performance.now() >= swimUntil) {
       if (raf) cancelAnimationFrame(raf);
       raf = 0;
       mouse.on = false;
@@ -511,23 +524,14 @@
   }
 
   if (feedButton) feedButton.disabled = true;
-  if (pauseButton) pauseButton.disabled = true;
   fig.hidden = false;
-  syncPlayback();
-  pauseButton?.addEventListener('click', () => {
-    paused = !paused;
-    syncPlayback();
-  });
-  motion.addEventListener('change', event => {
-    paused = event.matches;
-    syncPlayback();
-  });
+  motion.addEventListener('change', syncPlayback);
   new IntersectionObserver(([en]) => {
-    visible = en.isIntersecting;
+    const entering = !visible && en.intersectionRatio >= .1;
+    visible = en.intersectionRatio >= .1;
     if (visible && !built && build()) {
       for (let i = 0; i < 60; i++) step(1 / 30); draw(0);
       if (feedButton) feedButton.disabled = false;
-      if (pauseButton) pauseButton.disabled = false;
       /* the koi remember you: on a return visit they gather to say hi before
          you have tapped anything, and the caption says so */
       let again = false;
@@ -539,12 +543,13 @@
           const gx = w * (0.35 + R() * 0.3), gy = cy(w * 0.5) + (R() - 0.5) * h * 0.12;
           ripples.push({ x: gx, y: gy, r: 3, a: 0.6, v: 34 });
           for (let i = 0; i < 7; i++) food.push({ x: gx + (R() - 0.5) * 30, y: gy + (R() - 0.5) * 30, life: 14, ph: R() * 6 });
-          if (paused) { for (let i = 0; i < 200; i++) step(1 / 30); draw(0); }
+          if (motion.matches) { for (let i = 0; i < 200; i++) step(1 / 30); draw(0); }
         }, 900);
       }
     }
-    syncPlayback();
-  }).observe(fig);
+    if (entering) swim();
+    else syncPlayback();
+  }, { threshold: .1 }).observe(canvas);
   document.addEventListener('visibilitychange', syncPlayback);
   let rt;
   window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (built && build()) draw(0); }, 200); });
@@ -556,6 +561,6 @@
     makeSurface();
     pads = keepPads; glints = keepGlints; streaks = keepStreaks; // only what the season owns changes
     floaters.forEach(p => { p.fade = 0; });
-    if (paused) { oldRim = null; oldFloaters = []; floaters.forEach(p => { p.fade = 1; }); draw(0); }
+    if (!raf) { oldRim = null; oldFloaters = []; floaters.forEach(p => { p.fade = 1; }); draw(0); }
   });
 })();

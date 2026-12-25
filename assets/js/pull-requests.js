@@ -32,7 +32,7 @@ const validPull = pull => pull && typeof pull.repository === 'string' && repoPat
 
 function markSource(pull, knownAvatars) {
   const [account, project] = pull.repository.toLowerCase().split('/');
-  if (account === owner.toLowerCase()) return projectMarks.get(project) || '/assets/images/logo.png?v=7';
+  if (account === owner.toLowerCase()) return projectMarks.get(project) || '/assets/images/logo.svg?v=8';
   return organizationMarks.get(account) || knownAvatars.get(account);
 }
 

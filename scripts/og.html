@@ -3,77 +3,45 @@
 <head>
   <meta charset="utf-8">
   <title>Portfolio share artwork</title>
-  <link rel="stylesheet" href="/assets/css/main.css?v=82">
-  <!-- Capture .share at 1200 × 630 for og.png. Capture .monogram at 192 × 192 for logo.png. -->
+  <link rel="stylesheet" href="/assets/css/main.css?v=88">
+  <!-- Capture .share at 1200 × 630 for og.png. Rasterize assets/images/logo.svg for the PNG and ICO icons. -->
   <style>
     .share {
       width: 1200px;
       height: 630px;
       display: grid;
-      grid-template-columns: 1fr 450px;
-      grid-template-rows: 1fr auto;
-      gap: 0 35px;
-      padding: 71px 66px 47px;
+      grid-template-columns: minmax(0, 1fr) 345px;
+      align-items: center;
+      gap: 68px;
+      padding: 65px 90px;
+      color: #f4f1eb;
+      background:
+        radial-gradient(ellipse at 88% 42%, #18324e 0%, transparent 60%),
+        linear-gradient(120deg, #0a0a0a 44%, #101827);
     }
-    .share__profile { align-self: center; }
-    .share__profile .profile__avatar { width: 106px; height: 106px; }
-    .share h1 { font-size: 64px; letter-spacing: -.055em; margin-top: 19px; }
-    .share__role { color: var(--muted); font-size: 25px; margin-top: 6px; }
-    .share__description { font-size: 22px; margin-top: 16px; max-width: 34ch; }
-    .share .project { min-width: 0; align-self: center; background: var(--surface); }
-    .share .project__summary { min-height: auto; }
-    .share .project__name { font-size: 24px; }
-    .share .project__subtitle { font-size: 17px; }
-    .share .project__panel { padding: 14px; }
-    .share .project__panel img { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: 7px; }
-    .share .project__panel p { margin-top: 10px; color: var(--accent); font: 550 17px var(--mono); }
-    .share__url { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; color: var(--muted); border-top: 1px solid var(--border); padding-top: 15px; font-size: 18px; }
-    .monogram {
-      position: relative;
-      width: 192px;
-      height: 192px;
-      isolation: isolate;
-      overflow: hidden;
-      background: linear-gradient(150deg, #263958, #111b31 58%, #162943);
-      border: 5px solid #425c81;
-      border-radius: 44px;
+    .share__profile { min-width: 0; }
+    .share__mark { display: block; width: 68px; height: 68px; }
+    .share h1 { margin-top: 34px; font: 400 79px/1.02 Georgia, serif; letter-spacing: -.06em; }
+    .share__description { max-width: 18ch; margin-top: 17px; color: #c7cfdb; font: 400 31px/1.25 var(--sans); }
+    .share__url { width: fit-content; margin-top: 38px; padding-top: 13px; border-top: 1px solid #66748a6b; color: #c7cfdb; font: 400 19px/1.4 var(--mono); }
+    .share .profile__avatar {
+      width: 100%;
+      padding: 6px 6px 6px 14px;
+      border: 1px solid #8aa1bd77;
+      background: #0d1520;
+      box-shadow: 0 18px 54px #0007;
     }
-    .mark-monitor { position: absolute; inset: 31px 14px 43px; border: 3px solid #7d9abf; border-radius: 29px; background: linear-gradient(158deg, #7194bc, #314968 63%); box-shadow: 0 5px 0 #0b172c; }
-    .mark-face { position: absolute; inset: 8px 8px 18px; border-radius: 20px; background: linear-gradient(145deg, #b7f1ff, #82b4f3 85%); box-shadow: inset 0 3px 5px #fff7; }
-    .mark-eye { position: absolute; top: 24px; width: 36px; height: 29px; border-radius: 9px; background: #162647; }
-    .mark-eye:first-child { left: 17px; }
-    .mark-eye:nth-child(2) { right: 17px; }
-    .mark-eye::after { content: ''; position: absolute; top: 7px; right: 6px; width: 12px; height: 12px; border-radius: 50%; background: #ecfaff; }
-    .mark-bridge { position: absolute; left: calc(50% - 14px); top: 33px; width: 28px; height: 6px; background: #162647; }
-    .mark-monitor::after { content: ''; position: absolute; right: 15px; bottom: 5px; width: 6px; height: 6px; border-radius: 50%; background: #f6acb7; }
-    .mark-base { position: absolute; left: 50%; bottom: 21px; width: 60px; height: 12px; border-radius: 7px 7px 5px 5px; transform: translateX(-50%); background: linear-gradient(#9cb7d4, #537097); }
-    .mark-base::before { content: ''; position: absolute; left: 18px; bottom: 12px; width: 24px; height: 12px; background: #55759d; }
-    .mark-star { position: absolute; top: 16px; right: 20px; width: 25px; height: 25px; background: #dcbbff; clip-path: polygon(50% 0, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0 50%, 36% 36%); }
   </style>
 </head>
 <body>
   <div class="share">
     <div class="share__profile">
-      <div class="profile__avatar"><img class="profile__portrait" src="/assets/images/profile.jpg" width="1083" height="1600" alt=""></div>
+      <img class="share__mark" src="/assets/images/logo.svg?v=8" width="68" height="68" alt="">
       <h1>Nikhil Mourya</h1>
-      <p class="share__role">Machine learning engineer</p>
-      <p class="share__description">I build ML systems and write about how they work.</p>
+      <p class="share__description">ML infrastructure, from first principles.</p>
+      <p class="share__url">tryingtobenikhil.space</p>
     </div>
-    <div class="project">
-      <div class="project__summary">
-        <div><p class="project__name">PageServe</p><p class="project__subtitle">LLM inference engine</p></div>
-      </div>
-      <div class="project__panel">
-        <img src="/assets/video/pageserve-poster.jpg?v=2" width="900" height="510" alt="PageServe walkthrough screenshot">
-        <p>780 tok/s in offline batching</p>
-      </div>
-    </div>
-    <p class="share__url"><img src="/assets/images/logo.png?v=7" width="25" height="25" alt="">tryingtobenikhil.space</p>
-  </div>
-  <div class="monogram" aria-hidden="true">
-    <span class="mark-base"></span>
-    <span class="mark-monitor"><span class="mark-face"><span class="mark-eye"></span><span class="mark-eye"></span><span class="mark-bridge"></span></span></span>
-    <span class="mark-star"></span>
+    <div class="profile__avatar"><img class="profile__portrait" src="/assets/images/profile.jpg?v=2" width="720" height="944" alt="Nikhil Mourya standing beside pink flowers"></div>
   </div>
 </body>
 </html>

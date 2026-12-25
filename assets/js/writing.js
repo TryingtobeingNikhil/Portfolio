@@ -19,9 +19,14 @@ export function flattenArticles(series) {
 
 export function renderLatest(article) {
   if (!article) return '';
-  return `<div class="latest__meta"><strong>Latest</strong> ${dateMarkup(article.date)}</div>
-<a class="latest__title" href="${escape(article.url)}">${escape(article.title)}</a>
-<p class="latest__series">${escape(article.series)}</p>${article.note ? `\n<p class="latest__note">${escape(article.note)}</p>` : ''}`;
+  return `<div class="latest__meta"><span class="latest__series">${escape(article.series)}</span>${dateMarkup(article.date)}</div>
+<a class="latest__title" href="${escape(article.url)}">${escape(article.title)}<span class="latest__arrow" aria-hidden="true">↗</span></a>${article.note ? `\n<p class="latest__note">${escape(article.note)}</p>` : ''}`;
+}
+
+export function renderFeaturedWriting(article) {
+  if (!article) return '<strong>Build notes</strong><span>Explore the writing archive.</span>';
+  const description = `Latest in ${article.series}.`;
+  return `<strong>${escape(article.title)}</strong><span>${escape(description)}</span>`;
 }
 
 export function renderArchive(articles) {
@@ -51,6 +56,7 @@ function mergeArticles(local, published) {
 function mountWriting(host) {
   const filters = document.querySelector('[data-lib-chips]');
   const latest = document.querySelector('[data-latest]');
+  const featured = document.querySelector('[data-featured-writing]');
   const count = document.querySelector('[data-writing-count]');
   const expand = document.querySelector('[data-writing-expand]');
   const base = window.ARTICLES;
@@ -86,6 +92,7 @@ function mountWriting(host) {
     expand.textContent = expanded ? 'Show less ↑' : 'All writing →';
     latest.innerHTML = renderLatest(all[0]);
     latest.hidden = !all.length;
+    if (featured) featured.innerHTML = renderFeaturedWriting(all[0]);
     const archive = active === 'all' ? all : all.filter(article => slug(article.series) === active);
     host.innerHTML = renderArchive(archive.filter(article => article !== all[0]));
   }
