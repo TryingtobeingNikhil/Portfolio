@@ -3,6 +3,7 @@
 .vscode/
 .claude/
 dist/
+/icon-profile/
 
 # Media: ignored by default so screenshots and drafts never get pushed...
 *.png
@@ -18,10 +19,14 @@ dist/
 
 # ...except the images the site actually uses
 !assets/images/portrait.jpg
+!assets/images/profile.jpg
 !assets/images/logo.png
 !assets/images/logo.ico
 !assets/images/og.png
 !assets/images/skills.svg
+!assets/images/marks/*.svg
+!assets/images/marks/*.png
+!assets/images/marks/*.webp
 !assets/video/pageserve.mp4
 !assets/video/pageserve-poster.jpg
 !assets/video/rlforge.mp4

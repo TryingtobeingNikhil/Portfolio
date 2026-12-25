@@ -7,7 +7,7 @@
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const root = $('#ask');
   if (!root) return;
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  root.hidden = false;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   const K1 = 1.2, B = 0.5, TOP = 3; // B below the usual 0.75 so full descriptions can beat one-line mentions; TOP = passages shown
@@ -50,7 +50,7 @@
   /* ---------- corpus: passages taken from the live page ---------- */
   const SECTION = { top: 'Intro', about: 'About', experience: 'Experience', projects: 'Work', lab: 'Lab', writing: 'Writing', contact: 'Contact' };
   const clean = s => s.replace(/\s+/g, ' ').replace(/\s*↗\s*/g, ' ').trim();
-  const txt = el => (el ? (el.innerText || el.textContent || '') : '');
+  const txt = el => (el ? (el.textContent || '') : '');
   let index = null;
   document.addEventListener('writing:render', () => { index = null; }); // newly added articles join the corpus
   function build() {
@@ -62,43 +62,33 @@
       docs.push({ el, text, title: title || '', boost, where: [SECTION[sec?.id] || '', title].filter(Boolean).join(' · ') });
     };
     const t = (el, sel) => clean(txt(sel ? el.querySelector(sel) : el));
-    const list = (el, sel) => [...el.querySelectorAll(sel)].map(x => clean(txt(x))).filter(Boolean).join(', ');
     const end = x => (/[.!?]$/.test(x) ? x : x + '.');
 
     // one clean, self-contained passage per thing on the page, so answers read as sentences
-    add($('.hero__lede'), txt($('.hero__lede')), 'Intro');
-    add($('#about .shead__title'), end(txt($('#about .shead__title'))), '');
-    $$('#about .about__text > p').forEach(p => add(p, txt(p), ''));
-    $$('#about .info dl div').forEach(d => add(d, `${t(d, 'dt')}: ${t(d, 'dd')}.`, 'nikhil --info'));
-    $$('.stack__row').forEach(r => add(r, `Skills, ${t(r, '.stack__k')}: ${list(r, 'li')}.`, 'Stack'));
-    $$('.highlights .hl').forEach(h => add(h, `${end(t(h, '.hl__text'))} (${t(h, 'em')})`, 'Highlights'));
+    add($('.profile__bio'), txt($('.profile__bio')), 'Profile');
     $$('#experience .role').forEach(r => {
-      const name = t(r, 'h3');
+      const name = t(r, '.role__name');
       const body = [t(r, '.role__text'), ...[...r.querySelectorAll('.role__points li')].map(li => clean(txt(li)))].filter(Boolean).map(end).join(' ');
       const nums = [...r.querySelectorAll('.role__nums div')].map(d => `${t(d, 'b')} ${t(d, 'span')}`).join(', ');
-      add(r, `${name}, ${t(r, '.role__title')} (${t(r, '.role__when')}). ${body}${nums ? ` Results: ${nums}.` : ''}`, name);
+      add(r, `${name}, ${[t(r, '.role__title'), t(r, '.role__when')].filter(Boolean).join(', ')}. ${body}${nums ? ` Results: ${nums}.` : ''}`, name);
     });
     $$('.feature').forEach(f => {
       const name = t(f, '.feature__name');
-      const metrics = [...f.querySelectorAll('.metrics div')].map(d => `${t(d, 'dt')}: ${t(d, 'dd')}`).join('; ');
+      const metrics = [...f.querySelectorAll('.benchmarks div')].map(d => `${t(d, 'dt')}: ${t(d, 'dd')}`).join('; ');
       add(f, `${name} (${t(f, '.feature__kicker')}): ${[t(f, '.feature__tagline'), t(f, '.feature__text'), t(f, '.feature__credit')].filter(Boolean).map(end).join(' ')}`, name);
-      add(f.querySelector('.metrics'), `${name} results: ${metrics}.`, name, false);
+      add(f.querySelector('.benchmarks'), `${name} results: ${metrics}.`, name, false);
     });
-    $$('.wx').forEach(li => {
+    $$('.wx .row').forEach(li => {
       const name = t(li, '.wx__name'), stack = t(li, '.wx__stack');
-      add(li, `${name} (${t(li, '.wx__cat')}): ${end(t(li, '.wx__q'))} ${end(t(li, '.wx__text'))}${stack ? ` Stack: ${stack}.` : ''} ${t(li, '.wx__stat')}.`, name);
+      add(li, `${name} (${t(li, '.wx__cat')}): ${end(t(li, '.wx__text'))}${stack ? ` Stack: ${stack}.` : ''}`, name);
     });
-    const stats = $('.writing__stats');
-    if (stats) add(stats, `Writing and reach on X: ${[...stats.querySelectorAll('span')].map(x => clean(txt(x))).join(', ')}.`, 'Writing');
-    const lib = $('#writing .lib') || $('#writing');
+    const lib = $('#writing');
     (window.ARTICLES_MERGED || []).forEach(sr => add(lib, `${sr.series} article series (${sr.items.length} ${sr.numbered ? 'parts' : 'pieces'}): ${sr.items.map(a => a.title).join(', ')}.`, sr.series, false));
-    $$('#spec, .toy').forEach(x => add(x, `Lab demo, ${t(x, 'h4')}: ${t(x, 'p')}`, 'Lab'));
-    if (!$('#spotify')?.hidden) add($('#spotify'), `Music on Spotify: ${t($('#spotify'), '[data-spin-heading]')}, ${t($('#spotify'), '[data-spin-title]')} by ${t($('#spotify'), '[data-spin-artist]')}.`, 'Spotify');
-    add($('.contact__lede'), txt($('.contact__lede')), '');
+    $$('[data-lab-demo]').forEach(demo => add(demo, `Lab demo, ${t(demo, 'summary strong')}: ${t(demo, '.row__body p:not([data-lab-status])')}`, 'Lab'));
     const mail = $('#copy-email')?.dataset.email;
-    if (mail) add($('.mail'), `Email: ${mail}. Email is fastest; DMs on X work too.`, 'Email');
+    if (mail) add($('.contact-links'), `Email: ${mail}. Email is fastest; DMs on X work too.`, 'Email');
     const socials = $$('.social');
-    if (socials.length) add(socials[0].parentElement, 'Contact links: ' + socials.map(x => `${(x.getAttribute('aria-label') || '').split(':')[0]} ${clean(txt(x.querySelector('.social__h')))}`).join(', ') + '.', 'Links');
+    if (socials.length) add(socials[0].parentElement, `Contact links: ${socials.map(link => link.getAttribute('aria-label') || clean(txt(link))).join(', ')}.`, 'Links');
 
     // a passage's title counts extra, so "What is PageServe?" lands on PageServe itself, not a passing mention
     docs.forEach(d => { d.terms = tokens(d.boost ? `${d.text} ${d.title} ${d.title} ${d.title}` : d.text); d.len = d.terms.length; d.tf = new Map(); d.terms.forEach(t => d.tf.set(t, (d.tf.get(t) || 0) + 1)); });
@@ -137,11 +127,7 @@
   const why = $('.ask__why', root);
 
   function jump(el) {
-    // open whatever the citation is folded inside: a Work row, or the longer git log
-    if (el.matches('.wx') && window.WORK) window.WORK.open(el);
-    const more = el.closest('[data-gitlog]');
-    if (more && el.closest('[data-more]')) more.classList.add('is-all');
-    el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+    window.PORTFOLIO.reveal(el, true);
     el.classList.remove('is-cited'); void el.offsetWidth; el.classList.add('is-cited');
     setTimeout(() => el.classList.remove('is-cited'), 2200);
   }
@@ -159,7 +145,7 @@
         why.hidden = true;
         root.classList.remove('is-refusing');
         ans.textContent = roles.length ? roles.map(r => {
-          const name = clean(txt($('h3', r))), title = clean(txt($('.role__title', r))).split(' · ')[0];
+          const name = clean(txt($('.role__name', r))), title = clean(txt($('.role__title', r))).split(' · ')[0];
           const dates = clean(txt($('.role__when', r)));
           return `${r.dataset.employment === 'current' ? 'Currently' : 'Previously'}: ${title} at ${name}${dates && dates !== 'Now' ? ` (${dates})` : ''}.`;
         }).join(' ') : 'No current employer is listed on this site.';

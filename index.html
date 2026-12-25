@@ -1,68 +1,30 @@
 <!DOCTYPE html>
-<html lang="en" class="no-js">
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Nikhil Mourya · ML Engineer · LLM Inference · Multi-Agent Systems</title>
-  <meta name="description" content="Nikhil Mourya reverse-engineers LLM inference and serving: PageServe, a vLLM-style inference engine, and RLForge, a from-scratch C++ RL library with its own autograd.">
+  <title>Nikhil Mourya | ML Engineer</title>
+  <meta name="description" content="Nikhil Mourya builds and writes about ML systems, including PageServe for LLM inference and RLForge for reinforcement learning in C++.">
   <meta name="author" content="Nikhil Mourya">
-  <meta name="theme-color" content="#0e0d0f">
+  <meta name="theme-color" content="#0a0a0a">
   <link rel="canonical" href="https://tryingtobenikhil.space/">
-
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://tryingtobenikhil.space/">
-  <meta property="og:title" content="Nikhil Mourya · ML Engineer · LLM Inference and Serving">
-  <meta property="og:description" content="ML engineer working on LLM inference and multi-agent systems. PageServe, a vLLM-style inference engine · RLForge, RL from scratch in C++.">
-  <meta property="og:image" content="https://tryingtobenikhil.space/assets/images/og.png?v=4">
+  <meta property="og:title" content="Nikhil Mourya | ML Engineer">
+  <meta property="og:description" content="ML engineer building tools for inference and reinforcement learning. Projects, writing, and interactive demos.">
+  <meta property="og:image" content="https://tryingtobenikhil.space/assets/images/og.png?v=7">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Nikhil Mourya. Reverse-engineering LLM inference and serving. A painted village at dusk below Mount Fuji, with a pagoda, a torii and festival lanterns.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://tryingtobenikhil.space/assets/images/og.png?v=4">
-  <meta name="twitter:site" content="@GonnabeNikhil">
-  <meta name="twitter:creator" content="@GonnabeNikhil">
-
-  <link rel="icon" href="./assets/images/logo.ico" sizes="any">
-  <link rel="icon" type="image/png" href="./assets/images/logo.png">
-  <link rel="apple-touch-icon" href="./assets/images/logo.png">
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&family=Geist+Mono:wght@400;500&family=Shippori+Mincho:wght@400;500;600;700&family=Yuji+Syuku&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./assets/css/main.css?v=69">
-
+  <link rel="icon" href="/assets/images/logo.ico?v=7" sizes="any">
+  <link rel="icon" href="/assets/images/logo.png?v=7" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/images/logo.png?v=7">
+  <link rel="preload" href="/assets/fonts/geist-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/css/main.css?v=80">
   <script>
-    document.documentElement.classList.replace('no-js', 'js');
-    // season before first paint: the visitor's last pick, else the Japanese calendar
-    (function () { var s; try { s = localStorage.getItem('season'); } catch (e) {}
-      document.documentElement.dataset.season = s || ['winter','winter','spring','spring','spring','summer','summer','summer','autumn','autumn','autumn','winter'][new Date().getMonth()]; })();
-  </script>
-  <script>
-    // the tab icon is a different piece of old Japan on every visit, never the same one twice running:
-    // a lantern, a torii, Fuji, sakura, a maple leaf or seigaiha waves
-    (function () {
-      var I = [
-      "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><clipPath id='t'><rect width='64' height='64' rx='14'/></clipPath></defs><rect width='64' height='64' rx='14' fill='#14162f'/><g clip-path='url(#t)'><rect x='30' y='3' width='4' height='7' fill='#8a6328'/><rect x='21' y='9' width='22' height='5' rx='1.5' fill='#0d0a10'/><ellipse cx='32' cy='33' rx='18' ry='20' fill='#d2452e'/><ellipse cx='32' cy='33' rx='9' ry='15' fill='#ffb070' opacity='.55'/><path d='M15 25 Q32 29 49 25 M14 33 Q32 37 50 33 M15 41 Q32 45 49 41' fill='none' stroke='#7e1d12' stroke-width='1.4' opacity='.55'/><rect x='21' y='52' width='22' height='5' rx='1.5' fill='#0d0a10'/><path d='M32 57v5' stroke='#d2452e' stroke-width='2'/></g></svg>",
-      "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><clipPath id='t'><rect width='64' height='64' rx='14'/></clipPath></defs><rect width='64' height='64' rx='14' fill='#14162f'/><g clip-path='url(#t)'><circle cx='50' cy='50' r='16' fill='#2a2854'/><path d='M4 12 Q32 20 60 12 L61 6 Q32 14 3 6Z' fill='#e0553b'/><rect x='11' y='18' width='42' height='4.5' fill='#e0553b'/><rect x='9' y='29' width='46' height='4.5' fill='#e0553b'/><rect x='17' y='18' width='5.5' height='46' fill='#e0553b'/><rect x='41.5' y='18' width='5.5' height='46' fill='#e0553b'/><rect x='30' y='22' width='4' height='7' fill='#e0553b'/></g></svg>",
-      "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><clipPath id='t'><rect width='64' height='64' rx='14'/></clipPath></defs><rect width='64' height='64' rx='14' fill='#14162f'/><g clip-path='url(#t)'><circle cx='47' cy='19' r='8.5' fill='#d9553b'/><path d='M0 60 L26 22 Q32 17 38 22 L64 60Z' fill='#3d5b95'/><path d='M26 22 Q32 17 38 22 L44 31 L39.5 28.5 L36 32 L32 27.5 L28 32 L24.5 28.5 L20 31Z' fill='#f2ebde'/><rect y='58' width='64' height='6' fill='#22305f'/></g></svg>",
-      "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><clipPath id='t'><rect width='64' height='64' rx='14'/></clipPath></defs><rect width='64' height='64' rx='14' fill='#14162f'/><g clip-path='url(#t)'><path transform='translate(32 32) rotate(0) translate(0 -14) scale(13)' d='M0 1 C-0.5 0.6 -0.78 -0.3 -0.46 -0.9 Q-0.2 -1.06 0 -0.7 Q0.2 -1.06 0.46 -0.9 C0.78 -0.3 0.5 0.6 0 1Z' fill='#f6bccb'/><path transform='translate(32 32) rotate(72) translate(0 -14) scale(13)' d='M0 1 C-0.5 0.6 -0.78 -0.3 -0.46 -0.9 Q-0.2 -1.06 0 -0.7 Q0.2 -1.06 0.46 -0.9 C0.78 -0.3 0.5 0.6 0 1Z' fill='#f6bccb'/><path transform='translate(32 32) rotate(144) translate(0 -14) scale(13)' d='M0 1 C-0.5 0.6 -0.78 -0.3 -0.46 -0.9 Q-0.2 -1.06 0 -0.7 Q0.2 -1.06 0.46 -0.9 C0.78 -0.3 0.5 0.6 0 1Z' fill='#f6bccb'/><path transform='translate(32 32) rotate(216) translate(0 -14) scale(13)' d='M0 1 C-0.5 0.6 -0.78 -0.3 -0.46 -0.9 Q-0.2 -1.06 0 -0.7 Q0.2 -1.06 0.46 -0.9 C0.78 -0.3 0.5 0.6 0 1Z' fill='#f6bccb'/><path transform='translate(32 32) rotate(288) translate(0 -14) scale(13)' d='M0 1 C-0.5 0.6 -0.78 -0.3 -0.46 -0.9 Q-0.2 -1.06 0 -0.7 Q0.2 -1.06 0.46 -0.9 C0.78 -0.3 0.5 0.6 0 1Z' fill='#f6bccb'/><circle cx='32' cy='32' r='4.5' fill='#e0607e'/><circle cx='38.1' cy='36.4' r='1.3' fill='#c43c5c'/><circle cx='29.7' cy='39.1' r='1.3' fill='#c43c5c'/><circle cx='24.5' cy='32.0' r='1.3' fill='#c43c5c'/><circle cx='29.7' cy='24.9' r='1.3' fill='#c43c5c'/><circle cx='38.1' cy='27.6' r='1.3' fill='#c43c5c'/></g></svg>",
-      "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><clipPath id='t'><rect width='64' height='64' rx='14'/></clipPath></defs><rect width='64' height='64' rx='14' fill='#14162f'/><g clip-path='url(#t)'><path d='M16.9 28.7 L11.4 25.6 L17.7 25.1 L25.1 25.8 L18.9 17.8 L16.0 11.0 L22.3 15.0 L29.2 22.4 L29.6 10.7 L32.0 3.0 L34.4 10.7 L34.8 22.4 L41.7 15.0 L48.0 11.0 L45.1 17.8 L38.9 25.8 L46.3 25.1 L52.6 25.6 L47.1 28.7 L40.0 31.3 L40.9 33.8 L43.7 36.8 L39.8 35.8 L32.0 38.1 L24.2 35.8 L20.3 36.8 L23.1 33.8 L24.0 31.3Z' fill='#e0602f'/><path d='M32 37 L33.5 60 L30.5 60Z' fill='#e0602f'/><path d='M32 34 L32 8 M32 34 L52 14 M32 34 L12 14 M32 34 L56 28 M32 34 L8 28' stroke='#a8361a' stroke-width='1.1' opacity='.6'/></g></svg>",
-      "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><clipPath id='t'><rect width='64' height='64' rx='14'/></clipPath></defs><rect width='64' height='64' rx='14' fill='#14162f'/><g clip-path='url(#t)'><circle cx='-16' cy='22' r='16' fill='#2b5c9e' stroke='#f2ebde' stroke-width='1.6'/><circle cx='-16' cy='22' r='10.5' fill='none' stroke='#f2ebde' stroke-width='1.4'/><circle cx='-16' cy='22' r='5' fill='none' stroke='#f2ebde' stroke-width='1.3'/><circle cx='16' cy='22' r='16' fill='#2b5c9e' stroke='#f2ebde' stroke-width='1.6'/><circle cx='16' cy='22' r='10.5' fill='none' stroke='#f2ebde' stroke-width='1.4'/><circle cx='16' cy='22' r='5' fill='none' stroke='#f2ebde' stroke-width='1.3'/><circle cx='48' cy='22' r='16' fill='#2b5c9e' stroke='#f2ebde' stroke-width='1.6'/><circle cx='48' cy='22' r='10.5' fill='none' stroke='#f2ebde' stroke-width='1.4'/><circle cx='48' cy='22' r='5' fill='none' stroke='#f2ebde' stroke-width='1.3'/><circle cx='80' cy='22' r='16' fill='#2b5c9e' stroke='#f2ebde' stroke-width='1.6'/><circle cx='80' cy='22' r='10.5' fill='none' stroke='#f2ebde' stroke-width='1.4'/><circle cx='80' cy='22' r='5' fill='none' stroke='#f2ebde' stroke-width='1.3'/><circle cx='0' cy='38' r='16' fill='#2b5c9e' stroke='#f2ebde' stroke-width='1.6'/><circle cx='0' cy='38' r='10.5' fill='none' stroke='#f2ebde' stroke-width='1.4'/><circle cx='0' cy='38' r='5' fill='none' stroke='#f2ebde' stroke-width='1.3'/><circle cx='32' cy='38' r='16' fill='#2b5c9e' stroke='#f2ebde' stroke-width='1.6'/><circle cx='32' cy='38' r='10.5' fill='none' stroke='#f2ebde' stroke-width='1.4'/><circle cx='32' cy='38' r='5' fill='none' stroke='#f2ebde' stroke-width='1.3'/><circle cx='64' cy='38' r='16' fill='#2b5c9e' stroke='#f2ebde' stroke-width='1.6'/><circle cx='64' cy='38' r='10.5' fill='none' stroke='#f2ebde' stroke-width='1.4'/><circle cx='64' cy='38' r='5' fill='none' stroke='#f2ebde' stroke-width='1.3'/><circle cx='-16' cy='54' r='16' fill='#2b5c9e' stroke='#f2ebde' stroke-width='1.6'/><circle cx='-16' cy='54' r='10.5' fill='none' stroke='#f2ebde' stroke-width='1.4'/><circle cx='-16' cy='54' r='5' fill='none' stroke='#f2ebde' stroke-width='1.3'/><circle cx='16' cy='54' r='16' fill='#2b5c9e' stroke='#f2ebde' stroke-width='1.6'/><circle cx='16' cy='54' r='10.5' fill='none' stroke='#f2ebde' stroke-width='1.4'/><circle cx='16' cy='54' r='5' fill='none' stroke='#f2ebde' stroke-width='1.3'/><circle cx='48' cy='54' r='16' fill='#2b5c9e' stroke='#f2ebde' stroke-width='1.6'/><circle cx='48' cy='54' r='10.5' fill='none' stroke='#f2ebde' stroke-width='1.4'/><circle cx='48' cy='54' r='5' fill='none' stroke='#f2ebde' stroke-width='1.3'/><circle cx='80' cy='54' r='16' fill='#2b5c9e' stroke='#f2ebde' stroke-width='1.6'/><circle cx='80' cy='54' r='10.5' fill='none' stroke='#f2ebde' stroke-width='1.4'/><circle cx='80' cy='54' r='5' fill='none' stroke='#f2ebde' stroke-width='1.3'/><circle cx='0' cy='70' r='16' fill='#2b5c9e' stroke='#f2ebde' stroke-width='1.6'/><circle cx='0' cy='70' r='10.5' fill='none' stroke='#f2ebde' stroke-width='1.4'/><circle cx='0' cy='70' r='5' fill='none' stroke='#f2ebde' stroke-width='1.3'/><circle cx='32' cy='70' r='16' fill='#2b5c9e' stroke='#f2ebde' stroke-width='1.6'/><circle cx='32' cy='70' r='10.5' fill='none' stroke='#f2ebde' stroke-width='1.4'/><circle cx='32' cy='70' r='5' fill='none' stroke='#f2ebde' stroke-width='1.3'/><circle cx='64' cy='70' r='16' fill='#2b5c9e' stroke='#f2ebde' stroke-width='1.6'/><circle cx='64' cy='70' r='10.5' fill='none' stroke='#f2ebde' stroke-width='1.4'/><circle cx='64' cy='70' r='5' fill='none' stroke='#f2ebde' stroke-width='1.3'/></g></svg>"
-      ];
-      var last = -1; try { last = parseInt(localStorage.getItem('icon'), 10); } catch (e) {}
-      var i = Math.floor(Math.random() * (I.length - 1)); if (last >= 0 && i >= last) i++;
-      try { localStorage.setItem('icon', i); } catch (e) {}
-      var svg = 'data:image/svg+xml,' + encodeURIComponent(I[i]);
-      var put = function (href, type) {
-        document.querySelectorAll('link[rel~="icon"]').forEach(function (l) { l.remove(); });
-        var l = document.createElement('link'); l.rel = 'icon'; l.type = type; l.href = href; document.head.appendChild(l);
-      };
-      put(svg, 'image/svg+xml');
-      // Safari is happier with a PNG: rasterise it once the SVG has loaded
-      var img = new Image();
-      img.onload = function () { var c = document.createElement('canvas'); c.width = c.height = 64; c.getContext('2d').drawImage(img, 0, 0, 64, 64); try { put(c.toDataURL('image/png'), 'image/png'); } catch (e) {} };
-      img.src = svg;
-    })();
+    try {
+      if (localStorage.getItem('portfolio:theme') === 'light') document.documentElement.dataset.theme = 'light';
+    } catch {}
   </script>
   <script type="application/ld+json">
   {
@@ -81,569 +43,137 @@
   }
   </script>
 </head>
-<body>
-  <a class="skip" href="#main">Skip to content</a>
-
-  <!-- ============================== NAV ============================== -->
-  <header class="nav" id="nav">
-    <div class="nav__capsule">
-      <a class="brand" href="#top" aria-label="Nikhil Mourya, back to top">
-        <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><g class="enso"><path pathLength="1" d="M22.81 7.88A10.6 10.6 0 1 1 15.08 5.44" stroke-width="2"/><path pathLength="1" d="M22.81 7.88A10.6 10.6 0 0 1 10.7 25.18" stroke-width="2.7"/><path pathLength="1" d="M22.81 7.88A10.6 10.6 0 0 1 25.96 19.63" stroke-width="3.5"/></g></svg>
-        <span>Nikhil Mourya</span>
-      </a>
-
-      <nav class="nav__links" aria-label="Primary">
-        <a href="#about"><i lang="ja" aria-hidden="true">序</i>About</a>
-        <a href="#projects"><i lang="ja" aria-hidden="true">匠</i>Work</a>
-        <a href="#experience"><i lang="ja" aria-hidden="true">道</i>Experience</a>
-        <a href="#writing"><i lang="ja" aria-hidden="true">書</i>Writing</a>
-        <a href="#lab"><i lang="ja" aria-hidden="true">遊</i>Lab</a>
-        <a href="#contact"><i lang="ja" aria-hidden="true">縁</i>Contact</a>
-      </nav>
-
-      <button class="nav__icon nav__season" type="button" data-season-next aria-label="Change the season" title="Change the season"><span data-season-kanji>秋</span></button>
-      <button class="nav__icon nav__sound" type="button" data-sound aria-pressed="false" aria-label="Sound" title="Sound: an original score over the village at night, made live in your browser"><svg class="nav__spk" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.6L12 5.6v12.8l-4.4-3.9H4z" fill="currentColor"/><path class="nav__spk-off" d="M16 9.6l4.6 4.8M20.6 9.6 16 14.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="snd" aria-hidden="true"><i></i><i></i><i></i></span></button>
-      <span class="nav__status nav__time" title="Local time in Jaipur (IST)"><span class="nav__city">Jaipur</span><b data-clock>--:--</b></span>
-      <button class="nav__cmd" type="button" data-cmdk aria-label="Open command palette"><kbd>⌘</kbd><kbd>K</kbd></button>
-      <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu"><span></span><span></span></button>
-    </div>
-
-    <div class="mobile-menu" id="mobile-menu" hidden>
-      <a href="#about"><span lang="ja" aria-hidden="true">序</span>About</a>
-      <a href="#projects"><span lang="ja" aria-hidden="true">匠</span>Work</a>
-      <a href="#experience"><span lang="ja" aria-hidden="true">道</span>Experience</a>
-      <a href="#writing"><span lang="ja" aria-hidden="true">書</span>Writing</a>
-      <a href="#lab"><span lang="ja" aria-hidden="true">遊</span>Lab</a>
-      <a href="#contact"><span lang="ja" aria-hidden="true">縁</span>Contact</a>
-      <button type="button" data-cmdk><span>⌘K</span>Search the site</button>
-      <button type="button" data-sound aria-pressed="false"><span>音</span>Sound and score</button>
+<body id="top">
+  <a class="skip-link" href="#about">Skip to content</a>
+  <header class="site-header column" aria-label="Site header">
+    <a class="site-name" href="#top"><img src="/assets/images/logo.png?v=7" width="28" height="28" alt="">tryingtobenikhil</a>
+    <div class="site-tools">
+      <button class="theme-trigger control" type="button" data-theme-toggle aria-label="Switch to light theme" hidden>
+        <svg viewBox="0 0 24 24" class="icon theme-sun" aria-hidden="true"><use href="/assets/images/marks/lucide.svg#sun"/></svg>
+        <svg viewBox="0 0 24 24" class="icon theme-moon" aria-hidden="true"><path d="M20.5 14a8.8 8.8 0 0 1-10.5-10.5A8.7 8.7 0 1 0 20.5 14Z"/></svg>
+      </button>
     </div>
   </header>
-
-  <main id="main">
-
-    <!-- ============================== HERO ============================== -->
-    <section class="hero" id="top">
-      <canvas class="hero__scene" id="scene" aria-hidden="true"></canvas>
-      <div class="hero__veil" aria-hidden="true"></div>
-
-      <div class="wrap hero__grid">
-        <div class="hero__copy">
-
-          <h1 class="hero__title">
-            <span class="line" style="--i:0">Nikhil Mourya.</span>
-            <span class="line hero__sub" style="--i:1">Reverse-engineering LLM inference and serving.</span>
-          </h1>
-
-          <p class="hero__lede">PageServe reached <a class="hero__key" href="https://github.com/TryingtobeingNikhil/vLLM_Inference_Engine#readme" target="_blank" rel="noopener">780&nbsp;tok/s</a> in offline batching with Qwen2.5-1.5B-Instruct (FP16) on an NVIDIA T4.</p>
-
-          <div class="hero__actions">
-            <a class="btn btn--primary" href="#projects">View selected work <span aria-hidden="true">↓</span></a>
-            <a class="btn btn--ghost" href="#contact">Say hi <span aria-hidden="true">→</span></a>
+  <main class="column">
+    <div class="night-cover" data-night-cover>
+      <div class="night-cover__sky" aria-hidden="true">
+        <canvas width="480" height="152"></canvas>
+        <span class="night-cover__glow"></span>
+        <span class="night-cover__meteor"></span>
+        <span class="night-cover__meteor night-cover__meteor--late"></span>
+        <svg class="night-cover__terrain" viewBox="0 0 600 72" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="night-ridge" x2="0" y2="1" gradientUnits="objectBoundingBox">
+              <stop stop-color="#21405c"/>
+              <stop offset="1" stop-color="#0a182d"/>
+            </linearGradient>
+            <linearGradient id="night-bank" x2="0" y2="1" gradientUnits="objectBoundingBox">
+              <stop stop-color="#0d2533"/>
+              <stop offset="1" stop-color="#07111e"/>
+            </linearGradient>
+          </defs>
+          <path fill="url(#night-ridge)" d="M0 51 38 49 62 41 88 39 107 31 127 29 157 42 191 45 219 49 261 48 290 52 315 47 349 43 379 28 394 25 417 29 444 19 466 27 480 30 505 43 536 47 565 41 600 42V72H0Z"/>
+          <path fill="url(#night-bank)" d="M0 40Q32 42 55 48T104 52Q134 56 171 61T244 64Q272 64 294 60T345 64Q379 65 405 58T457 56Q490 55 521 43T568 34Q586 35 600 32V72H0Z"/>
+          <path fill="#0c2230" d="m20 43 5-12 5 13zm9 2 7-17 7 20zm22 4 4-10 4 12zm477-9 5-12 5 11zm13-3 6-16 6 15zm17-3 4-10 4 10zm15 1 6-16 6 15zm8 0 7-20 7 18z"/>
+        </svg>
+      </div>
+    </div>
+    <section class="profile" id="about" aria-labelledby="profile-name">
+      <div class="profile__head">
+        <div class="profile__identity">
+          <div class="profile__avatar"><img class="profile__portrait" src="/assets/images/profile.jpg" width="1083" height="1600" alt="Portrait of Nikhil Mourya"></div>
+          <div>
+            <h1 id="profile-name">Nikhil Mourya</h1>
+            <p class="profile__role">Machine Learning Engineer</p>
           </div>
         </div>
-
-        <div class="hero__jp">
-          <span class="hero__kana" aria-hidden="true">ニキル・マウリヤ</span>
-          <span class="seal seal--name" aria-hidden="true">ニ<br>キ<br>ル</span>
+        <div class="segments" role="group" aria-label="Portfolio view" data-view-switch hidden>
+          <button type="button" data-view="quick" aria-pressed="false">30 seconds</button>
+          <button type="button" data-view="full" aria-pressed="true">everything</button>
         </div>
       </div>
-
+      <div class="profile__status">
+        <div class="profile__location"><span class="status-dot" aria-hidden="true"></span> Jaipur, India <span class="profile__clock" data-profile-clock hidden><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use data-clock-icon href="/assets/images/marks/lucide.svg#sun"/></svg><time data-jaipur-time aria-label="Local time in Jaipur"></time></span></div>
+        <div class="profile__live">
+          <a class="profile__push" href="https://github.com/TryingtobeingNikhil" data-last-push hidden>last push <time></time></a>
+          <a class="spotify" id="spotify" href="https://open.spotify.com" hidden>
+            <span data-spin-heading></span> <strong data-spin-title></strong><span class="spotify__artist" data-spin-artist></span>
+          </a>
+        </div>
+      </div>
+      <div class="profile__bio">
+        <p class="profile__aside">always maintaining the eye contact with that single block of code like we have beef</p>
+        <p>I build ML infrastructure and write about how it works. At <a href="#rasen-ai">Rasen AI</a>, I shipped real-time voice agents and cut call handshake latency from 6 seconds to 2.5. At <a href="#hirebuddy">HireBuddy</a>, I worked on a retrieval and matching pipeline that handled over 10,000 resumes a day. I’m at BIT Mesra and built <a href="#devpath">DevPath</a> to give developers one focused task a day.</p>
+        <p>I like going one layer deeper. In <a href="#pageserve">PageServe</a>, I wrote the scheduler. It handles continuous batching and CPU swap, and reached 780 tokens per second in an offline batching run on a T4. In <a href="#rlforge">RLForge</a>, I wrote the autograd engine and tensors in C++20. I document both in the <a href="#writing">build notes</a> and turn the ideas into small <a href="#lab">experiments</a>.</p>
+      </div>
+      <nav class="profile__links" aria-label="Profile links">
+        <a class="control profile__primary" href="#projects">Projects</a>
+        <a class="control" href="#open-source"><span class="brand-mark brand-mark--github" aria-hidden="true"></span>Open source</a>
+        <a class="control" href="mailto:tsmftxnikhil14@gmail.com"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="/assets/images/marks/lucide.svg#mail"/></svg>Say hi</a>
+        <a class="control" href="#lab"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="/assets/images/marks/lucide.svg#flask-conical"/></svg>Lab</a>
+        <a class="profile__social" href="https://github.com/TryingtobeingNikhil" aria-label="GitHub"><span class="brand-mark brand-mark--github" aria-hidden="true"></span></a>
+        <a class="profile__social" href="https://x.com/GonnabeNikhil" aria-label="X"><span class="brand-mark brand-mark--x" aria-hidden="true"></span></a>
+        <a class="profile__social" href="https://www.linkedin.com/in/nikhil-mourya-36913a300/" aria-label="LinkedIn"><span class="brand-mark brand-mark--linkedin" aria-hidden="true"></span></a>
+      </nav>
     </section>
 
-    <!-- ============================== ABOUT ============================== -->
-    <section class="section" id="about" data-kanji="序">
-      <div class="axon" aria-hidden="true"><i></i></div>
-      <div class="wrap">
-        <header class="shead" data-reveal>
-          <p class="tag"><span class="seal">一</span>About<em class="tag__jp" lang="ja">自己紹介</em></p>
-          <h2 class="shead__title">The math decides when to stop, <span class="dim">not the model's confidence.</span></h2>
-        </header>
-
-        <div class="about">
-          <div class="about__text" data-reveal>
-            <div class="temp">
-              <span class="temp__k">temperature</span>
-              <div class="temp__opts" role="radiogroup" aria-label="How I write about myself">
-                <button type="button" role="radio" aria-checked="false" data-t="0">0.0 <small>formal</small></button>
-                <button type="button" role="radio" aria-checked="true" data-t="1">0.7 <small>me</small></button>
-                <button type="button" role="radio" aria-checked="false" data-t="2">1.4 <small>unhinged</small></button>
-              </div>
-            </div>
-            <p data-temp-p>Retrieval scores over self-reported certainty. Pruned weights over bloated checkpoints. Shipped code over benchmark screenshots.</p>
-            <p data-temp-p>So I go one layer down: I write the scheduler instead of calling <code>generate()</code>, and the autograd instead of importing it.</p>
-            <p data-temp-p>BIT Mesra. Still in a staring contest with one code block. We have beef.</p>
-          </div>
-
-          <div class="info" data-reveal style="--d:.08s">
-            <div class="info__bar"><span lang="ja">名刺 <span class="dim" lang="en">nikhil --info</span></span><span class="dim">v2026</span></div>
-              <div class="meishi__side" aria-hidden="true"><span class="meishi__name">ニキル・マウリヤ</span><span class="seal seal--name">ニ<br>キ<br>ル</span></div>
-            <dl>
-              <div><dt>location</dt><dd>Jaipur, India</dd></div>
-              <div><dt>college</dt><dd>BIT Mesra</dd></div>
-              <div><dt>focus</dt><dd>Multi-agent systems</dd></div>
-              <div><dt>cf</dt><dd>1400+ Specialist</dd></div>
-              <div><dt>builds</dt><dd>SIH '24 · IIIT-D '23</dd></div>
-              <div><dt>founder</dt><dd><a href="https://dev-path.site" target="_blank" rel="noopener">dev-path.site ↗</a></dd></div>
-              <div><dt>reading</dt><dd>The Humans, Matt Haig</dd></div>
-            </dl>
-          </div>
-        </div>
-
-        <section class="stack" aria-labelledby="stack-title" data-reveal>
-          <h3 id="stack-title">Skills &amp; tools</h3>
-          <div class="stack__grid">
-            <div class="stack__row"><h4 class="stack__k">Languages</h4><ul class="pills">
-              <li tabindex="0" data-used="HireBuddy · HiveMind · PEGASUS + LoRA"><svg aria-hidden="true"><use href="./assets/images/skills.svg#python"/></svg>Python</li>
-              <li tabindex="0" data-used="RLForge"><svg aria-hidden="true"><use href="./assets/images/skills.svg#cplusplus"/></svg>C++20</li>
-              <li tabindex="0" data-used="CodeLens"><svg aria-hidden="true"><use href="./assets/images/skills.svg#typescript"/></svg>TypeScript</li>
-              <li><svg aria-hidden="true"><use href="./assets/images/skills.svg#database"/></svg>SQL</li>
-            </ul></div>
-            <div class="stack__row"><h4 class="stack__k">Modeling</h4><ul class="pills">
-              <li tabindex="0" data-used="PEGASUS + LoRA · AttentionIsALLICode"><svg aria-hidden="true"><use href="./assets/images/skills.svg#pytorch"/></svg>PyTorch</li>
-              <li tabindex="0" data-used="PEGASUS + LoRA · HireBuddy"><svg aria-hidden="true"><use href="./assets/images/skills.svg#huggingface"/></svg>Hugging Face</li>
-              <li tabindex="0" data-used="PEGASUS + LoRA"><svg aria-hidden="true"><use href="./assets/images/skills.svg#layers"/></svg>PEFT / LoRA</li>
-              <li><svg aria-hidden="true"><use href="./assets/images/skills.svg#scikitlearn"/></svg>scikit-learn</li>
-            </ul></div>
-            <div class="stack__row"><h4 class="stack__k">Inference</h4><ul class="pills">
-              <li tabindex="0" data-used="PageServe"><svg aria-hidden="true"><use href="./assets/images/skills.svg#batch"/></svg>Continuous batching</li>
-              <li tabindex="0" data-used="PageServe"><svg aria-hidden="true"><use href="./assets/images/skills.svg#cache"/></svg>Paged KV cache</li>
-              <li tabindex="0" data-used="Pruned U-Net, with IIT Kharagpur"><svg aria-hidden="true"><use href="./assets/images/skills.svg#scissors"/></svg>Pruning</li>
-              <li tabindex="0" data-used="DermaVision"><svg aria-hidden="true"><use href="./assets/images/skills.svg#onnx"/></svg>ONNX</li>
-              <li tabindex="0" data-used="CodeLens"><svg aria-hidden="true"><use href="./assets/images/skills.svg#ollama"/></svg>Ollama</li>
-            </ul></div>
-            <div class="stack__row"><h4 class="stack__k">Agents · RAG</h4><ul class="pills">
-              <li><svg aria-hidden="true"><use href="./assets/images/skills.svg#langgraph"/></svg>LangGraph</li>
-              <li tabindex="0" data-used="HiveMind"><svg aria-hidden="true"><use href="./assets/images/skills.svg#chroma"/></svg>ChromaDB</li>
-              <li><svg aria-hidden="true"><use href="./assets/images/skills.svg#vectors"/></svg>FAISS</li>
-              <li tabindex="0" data-used="HireBuddy"><svg aria-hidden="true"><use href="./assets/images/skills.svg#check"/></svg>RAGAS</li>
-              <li tabindex="0" data-used="HireBuddy"><svg aria-hidden="true"><use href="./assets/images/skills.svg#trace"/></svg>LangSmith</li>
-            </ul></div>
-            <div class="stack__row"><h4 class="stack__k">Infrastructure</h4><ul class="pills">
-              <li tabindex="0" data-used="HireBuddy · HiveMind"><svg aria-hidden="true"><use href="./assets/images/skills.svg#fastapi"/></svg>FastAPI</li>
-              <li tabindex="0" data-used="HireBuddy · HiveMind"><svg aria-hidden="true"><use href="./assets/images/skills.svg#docker"/></svg>Docker</li>
-              <li tabindex="0" data-used="HireBuddy"><svg aria-hidden="true"><use href="./assets/images/skills.svg#aws"/></svg>AWS</li>
-              <li tabindex="0" data-used="HiveMind"><svg aria-hidden="true"><use href="./assets/images/skills.svg#redis"/></svg>Redis</li>
-              <li tabindex="0" data-used="HiveMind"><svg aria-hidden="true"><use href="./assets/images/skills.svg#opentelemetry"/></svg><span>Open<wbr>Telemetry</span></li>
-            </ul></div>
-          </div>
-        </section>
-
-        <div class="ask" id="ask" data-reveal>
-          <div class="index__caption">
-            <h3>Ask this page</h3>
-            <span class="ask__note">Searches this page in your browser. No LLM. If it doesn't know, it says so.</span>
-          </div>
-          <form class="ask__form" data-ask-form role="search">
-            <span class="ask__prompt" aria-hidden="true">›</span>
-            <input type="text" placeholder="Ask about Nikhil: projects, work, writing, reach…" aria-label="Ask a question about this page" autocomplete="off" spellcheck="false" data-ask-input>
-            <button class="btn btn--primary btn--sm" type="submit">Ask</button>
-          </form>
-          <div class="ask__chips">
-            <button type="button" data-ask-q="What is PageServe?">What is PageServe?</button>
-            <button type="button" data-ask-q="Where has he worked?">Where has he worked?</button>
-            <button type="button" data-ask-q="How big is his reach on X?">How big is his reach on X?</button>
-            <button type="button" data-ask-q="What's the diamond dependency bug?">What's the diamond bug?</button>
-            <button type="button" data-ask-q="What is RLForge?">What is RLForge?</button>
-            <button type="button" data-ask-q="What's the capital of France?" class="is-trick">What's the capital of France?</button>
-          </div>
-          <div class="ask__out" data-ask-out aria-live="polite" hidden>
-            <p class="ask__answer" data-ask-answer></p>
-            <p class="ask__src" data-ask-src></p>
-            <div class="ask__why">
-              <div class="ask__meter"><div class="ask__track"><i data-ask-fill></i><span class="ask__mark" aria-hidden="true"></span></div><p data-ask-verdict></p></div>
-              <ol class="ask__hits" data-ask-hits></ol>
-            </div>
-          </div>
-        </div>
-
-        <div class="index highlights" data-reveal>
-          <div class="index__caption">
-            <h3>Highlights</h3>
-          </div>
-          <ul class="gitlog" data-gitlog>
-            <li><a class="hl" href="https://github.com/TryingtobeingNikhil/vLLM_Inference_Engine" target="_blank" rel="noopener"><span class="hl__msg"><span class="hl__text">PageServe crossed <b data-stars="vLLM_Inference_Engine">97</b> stars and <b data-forks="vLLM_Inference_Engine">10</b> forks</span></span><em>GitHub</em></a></li>
-            <li><a class="hl" href="https://x.com/GonnabeNikhil/status/2101327791258263694" target="_blank" rel="noopener"><span class="hl__msg"><span class="hl__text">"Build an LLM inference system yourself" reached 45.7K views</span></span><em>X</em></a></li>
-            <li><a class="hl" href="https://x.com/GonnabeNikhil" target="_blank" rel="noopener"><span class="hl__msg"><span class="hl__text"><b>~2M</b> impressions on X since July, building in public</span></span><em>X</em></a></li>
-            <li><a class="hl" href="https://x.com/GonnabeNikhil" target="_blank" rel="noopener"><span class="hl__msg"><span class="hl__text"><b>~120K</b> views on inference &amp; vLLM posts, <b>~20K</b> on RL</span></span><em>X</em></a></li>
-            <li><a class="hl" href="#writing"><span class="hl__msg"><span class="hl__text"><b data-article-count>20</b> build-along articles on inference and RL, <b data-article-views>33.5K</b> views</span></span><em>Writing</em></a></li>
-            <li data-more><a class="hl" href="https://github.com/TryingtobeingNikhil/RLForge" target="_blank" rel="noopener"><span class="hl__msg"><span class="hl__text">RLForge: 148/148 tests, zero dependencies, own autograd</span></span><em>GitHub</em></a></li>
-            <li data-more><a class="hl" href="https://github.com/TryingtobeingNikhil/Pruned-UNet-Biomedical-Segmentation" target="_blank" rel="noopener"><span class="hl__msg"><span class="hl__text">Model-compression research collaboration with IIT Kharagpur</span></span><em>Research</em></a></li>
-            <li data-more><div class="hl"><span class="hl__msg"><span class="hl__text">Codeforces Specialist, 1400+</span></span><em>Codeforces</em></div></li>
-            <li data-more><div class="hl"><span class="hl__msg"><span class="hl__text">Finalist, Smart India Hackathon 2024</span></span><em>SIH</em></div></li>
-            <li data-more><div class="hl"><span class="hl__msg"><span class="hl__text">Finalist, IIIT Delhi 2023, ResNet-50 at 94% accuracy</span></span><em>IIIT Delhi</em></div></li>
-          </ul>
-          <button class="gitlog__more" type="button" data-gitlog-more aria-expanded="false">Show all <span data-gitlog-n></span></button>
-        </div>
-
-        <div class="now" id="now" data-reveal>
-          <div class="index__caption">
-            <h3>Right now</h3>
-            <span class="now__note">live, while you read</span>
-          </div>
-          <div class="now__grid">
-            <div class="now__cell">
-              <span class="now__k"><i class="led" aria-hidden="true"></i>Jaipur · <b data-clock>--:--</b> IST</span>
-              <b class="now__v" data-now-mood>Probably building something</b>
-              <span class="now__sub" data-now-sub>Replies usually within a day</span>
-            </div>
-            <a class="now__cell" data-commit href="https://github.com/TryingtobeingNikhil" target="_blank" rel="noopener" hidden>
-              <span class="now__k">Last commit · <span data-commit-ago></span></span>
-              <b class="now__v" data-commit-msg></b>
-              <span class="now__sub" data-commit-repo></span>
-            </a>
-            <a class="now__cell now__spin" id="spotify" data-spin-link href="https://open.spotify.com" target="_blank" rel="noopener" hidden>
-              <span class="now__k"><span data-spin-heading>Last played</span> · <span class="now__status" data-spin-status></span></span>
-              <span class="now__song">
-                <img class="now__art" data-spin-art src="data:," alt="" width="40" height="40" loading="lazy">
-                <span class="now__songmeta"><b class="now__v" data-spin-title></b><span class="now__sub" data-spin-artist></span></span>
-              </span>
-            </a>
-          </div>
-          <section class="contrib" id="contrib" aria-labelledby="contrib-title">
-            <header class="contrib__head">
-              <div>
-                <h4 id="contrib-title">GitHub activity</h4>
-                <p class="contrib__period" data-contrib-period>Daily contributions and streaks</p>
-              </div>
-              <a class="textlink contrib__link" href="https://github.com/TryingtobeingNikhil" target="_blank" rel="noopener">View on GitHub <span aria-hidden="true">↗</span></a>
-            </header>
-            <p class="contrib__note" data-contrib-status role="status" hidden></p>
-            <div data-contrib-body hidden>
-              <dl class="contrib__stats">
-                <div><dt>Current streak</dt><dd data-contrib-current></dd></div>
-                <div><dt>Longest streak</dt><dd data-contrib-longest></dd></div>
-                <div><dt>Contributions</dt><dd data-contrib-total></dd></div>
-              </dl>
-              <div class="contrib__scroll">
-                <svg class="contrib__svg" id="contrib-svg" role="group" aria-label="Daily contribution calendar" aria-describedby="contrib-help"></svg>
-              </div>
-              <p id="contrib-help">Use the arrow keys to explore days, or Home and End to jump to the first or latest day.</p>
-              <div class="contrib__foot">
-                <p class="contrib__day" data-contrib-day></p>
-                <div class="contrib__legend" aria-hidden="true">Less <i data-l="0"></i><i data-l="1"></i><i data-l="2"></i><i data-l="3"></i><i data-l="4"></i> More</div>
-              </div>
-              <p class="contrib__hint" aria-hidden="true">Swipe for earlier days</p>
-            </div>
-          </section>
+    <section class="portfolio-section highlights" id="highlights" aria-labelledby="highlights-title">
+      <h2 id="highlights-title">Highlights</h2>
+      <div class="highlights__panel">
+        <ul class="highlights__metrics">
+          <li><a href="#pageserve"><span class="highlights__name">PageServe</span><strong class="highlights__value">780</strong><span class="highlights__detail">tokens/sec with continuous batching</span></a></li>
+          <li><a href="#rasen-ai"><span class="highlights__name">Rasen AI</span><strong class="highlights__value">58%</strong><span class="highlights__detail">lower handshake latency<br>6 s → 2.5 s</span></a></li>
+          <li><a href="#hirebuddy"><span class="highlights__name">HireBuddy</span><strong class="highlights__value">10,000+</strong><span class="highlights__detail">résumés processed daily</span></a></li>
+          <li><a href="#iit-kharagpur"><span class="highlights__name">IIT Kharagpur</span><strong class="highlights__value">97.3%</strong><span class="highlights__detail">fewer U-Net parameters<br>IoU above 0.95</span></a></li>
+        </ul>
+        <div class="highlights__more">
+          <a href="#rlforge"><span>RLForge</span><strong>148 test cases</strong></a>
+          <a href="https://x.com/GonnabeNikhil/status/2101327791258263694"><span>LLM inference write-up</span><strong>45.7K views</strong></a>
         </div>
       </div>
     </section>
 
-    <!-- ============================== PROJECTS ============================== -->
-    <section class="section" id="projects" data-kanji="匠">
-      <div class="axon" aria-hidden="true"><i></i></div>
-      <div class="wrap">
-        <header class="shead" data-reveal>
-          <p class="tag"><span class="seal">二</span>Work<em class="tag__jp" lang="ja">作品</em></p>
-          <h2 class="shead__title">Selected work</h2>
-          <p class="shead__desc">Two systems built from scratch: one serves LLMs, one trains agents.</p>
-        </header>
-
-        <!-- PageServe -->
-        <article class="feature" id="pageserve" data-reveal>
-          <div class="feature__info">
-            <div class="feature__top">
-              <p class="feature__kicker">LLM inference &amp; serving</p>
-              <span class="feature__meta">
-                <a href="https://github.com/TryingtobeingNikhil/vLLM_Inference_Engine/stargazers" target="_blank" rel="noopener" aria-label="GitHub stars">★ <b data-stars="vLLM_Inference_Engine">97</b></a>
-                <a href="https://github.com/TryingtobeingNikhil/vLLM_Inference_Engine/forks" target="_blank" rel="noopener" aria-label="GitHub forks">⑂ <b data-forks="vLLM_Inference_Engine">10</b></a>
-              </span>
-            </div>
-            <h3 class="feature__name">PageServe</h3>
-            <p class="feature__tagline">A vLLM-style inference engine I built in 11 phases, with continuous batching, a paged KV cache, and CPU swap.</p>
-
-            <dl class="metrics">
-              <div class="is-hot"><dt>Time to first token · 4 concurrent requests</dt><dd>1,418 → 20.9 ms</dd></div>
-            </dl>
-
-            <div class="feature__links">
-              <a class="btn btn--primary btn--sm" href="https://pageserve-phi.vercel.app" target="_blank" rel="noopener">Live demo ↗</a>
-              <a class="btn btn--ghost btn--sm" href="https://github.com/TryingtobeingNikhil/vLLM_Inference_Engine" target="_blank" rel="noopener" data-feature-repo>GitHub ↗</a>
-              <a class="textlink" href="#writing/inference-engine">Read the build →</a>
-            </div>
-          </div>
-
-          <div class="feature__viz" id="kv-viz">
-            <figure class="demo">
-              <video class="demo__video" id="pageserve-video" controls muted playsinline preload="none" width="900" height="510" poster="./assets/video/pageserve-poster.jpg?v=2" aria-label="PageServe walkthrough: scheduler, KV cache, and benchmark results">
-                <source src="./assets/video/pageserve.mp4?v=2" type="video/mp4">
-              </video>
-              <button class="btn btn--primary demo__play" type="button" data-demo-play aria-controls="pageserve-video" aria-label="Play PageServe demo" hidden><span aria-hidden="true">▶</span> Play demo</button>
-            </figure>
-            <details class="feature__extra">
-              <summary>Explore the KV cache</summary>
-              <p class="viz__label">64 blocks × 16 tokens</p>
-              <div class="kv-mini">
-                <div class="kv-grid" id="kv-grid" role="img" aria-label="Paged KV cache simulation. Sequences grow by allocating non-contiguous 16-token blocks and free them when finished."></div>
-                <div class="kv-status kv-status--stack">
-                  <span>running <b data-k="run">0</b></span>
-                  <span>blocks <b data-k="used">0</b>/64</span>
-                  <span class="swap">swapped <b data-k="swap">0</b></span>
-                  <p class="kv-note">Blocks land anywhere in the pool; under pressure a sequence swaps to CPU instead of OOMing.</p>
-                </div>
-              </div>
-              <div class="kv-actions">
-                <button class="btn btn--ghost btn--sm" type="button" data-kv-step>Step</button>
-                <button class="btn btn--ghost btn--sm" type="button" data-kv-play hidden>Play simulation</button>
-              </div>
-            </details>
-          </div>
-        </article>
-
-        <!-- RLForge -->
-        <article class="feature" id="rlforge" data-reveal>
-          <div class="feature__info">
-            <div class="feature__top">
-              <p class="feature__kicker">Reinforcement learning · C++20</p>
-              <span class="feature__meta">
-                <a href="https://github.com/TryingtobeingNikhil/RLForge/stargazers" target="_blank" rel="noopener" aria-label="GitHub stars">★ <b data-stars="RLForge">11</b></a>
-              </span>
-            </div>
-            <h3 class="feature__name">RLForge</h3>
-            <p class="feature__tagline">A dependency-free C++20 reinforcement-learning library with its own tensors and autograd, plus DQN and PPO.</p>
-            <p class="feature__credit">PPO, threading and CUDA backends co-built with <a href="https://github.com/aprv10" target="_blank" rel="noopener">aprv10</a>.</p>
-
-            <dl class="metrics">
-              <div class="is-hot"><dt>Tests passing · warnings treated as errors</dt><dd>148 / 148</dd></div>
-            </dl>
-
-            <div class="feature__links">
-              <a class="btn btn--primary btn--sm" href="https://rl-forge.vercel.app" target="_blank" rel="noopener">Live demo ↗</a>
-              <a class="btn btn--ghost btn--sm" href="https://github.com/TryingtobeingNikhil/RLForge" target="_blank" rel="noopener" data-feature-repo>GitHub ↗</a>
-              <a class="textlink" href="#writing/rlforge">Read the build →</a>
-            </div>
-          </div>
-
-          <div class="feature__viz">
-            <figure class="demo">
-              <video class="demo__video" id="rlforge-video" controls muted playsinline preload="none" width="900" height="510" poster="./assets/video/rlforge-poster.jpg?v=1" aria-label="RLForge walkthrough: GridWorld agent, the diamond-dependency bug, and build results">
-                <source src="./assets/video/rlforge.mp4?v=1" type="video/mp4">
-              </video>
-              <button class="btn btn--primary demo__play" type="button" data-demo-play aria-controls="rlforge-video" aria-label="Play RLForge demo" hidden><span aria-hidden="true">▶</span> Play demo</button>
-            </figure>
-            <details class="feature__extra" data-demo-graph>
-              <summary>Explore the backward pass</summary>
-              <p class="viz__label">Diamond dependency</p>
-              <p class="feature__text">Two branches contribute a gradient to the same input. RLForge adds both contributions instead of letting one overwrite the other.</p>
-            <svg class="graph" viewBox="0 0 360 300" role="img" aria-label="Computation graph: x feeds a = 2x and b = 3x, which reconverge at c = a + b, then loss = mean(c). Gradient pulses flow backward and accumulate at x instead of overwriting.">
-              <path id="e-lc" class="edge" d="M180 246 V204"/>
-              <path id="e-ca" class="edge" d="M180 166 C180 146 100 146 100 126"/>
-              <path id="e-cb" class="edge" d="M180 166 C180 146 260 146 260 126"/>
-              <path id="e-ax" class="edge" d="M100 88 C100 68 180 68 180 48"/>
-              <path id="e-bx" class="edge" d="M260 88 C260 68 180 68 180 48"/>
-
-              <g class="node node--x"><rect x="140" y="12" width="80" height="36" rx="10"/><text x="180" y="35" text-anchor="middle">x</text></g>
-              <g class="node"><rect x="60" y="88" width="80" height="38" rx="10"/><text x="100" y="106" text-anchor="middle">a</text><text class="op" x="100" y="119" text-anchor="middle">x · 2</text></g>
-              <g class="node"><rect x="220" y="88" width="80" height="38" rx="10"/><text x="260" y="106" text-anchor="middle">b</text><text class="op" x="260" y="119" text-anchor="middle">x · 3</text></g>
-              <g class="node"><rect x="140" y="166" width="80" height="38" rx="10"/><text x="180" y="184" text-anchor="middle">c</text><text class="op" x="180" y="197" text-anchor="middle">a + b</text></g>
-              <g class="node"><rect x="130" y="246" width="100" height="38" rx="10"/><text x="180" y="264" text-anchor="middle">loss</text><text class="op" x="180" y="277" text-anchor="middle">mean(c)</text></g>
-
-              <text class="side" x="10" y="276">forward ↑</text>
-              <text class="side" x="10" y="30">grad ↓</text>
-
-              <g>
-                <circle class="grad" r="4"><animateMotion dur="4s" repeatCount="indefinite" keyPoints="1;1;0;0" keyTimes="0;0.02;0.22;1" calcMode="linear"><mpath href="#e-lc"/></animateMotion><animate attributeName="opacity" dur="4s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.02;0.22;0.24;1"/></circle>
-                <circle class="grad" r="4"><animateMotion dur="4s" repeatCount="indefinite" keyPoints="1;1;0;0" keyTimes="0;0.24;0.46;1" calcMode="linear"><mpath href="#e-ca"/></animateMotion><animate attributeName="opacity" dur="4s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.23;0.24;0.46;0.48;1"/></circle>
-                <circle class="grad" r="4"><animateMotion dur="4s" repeatCount="indefinite" keyPoints="1;1;0;0" keyTimes="0;0.24;0.46;1" calcMode="linear"><mpath href="#e-cb"/></animateMotion><animate attributeName="opacity" dur="4s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.23;0.24;0.46;0.48;1"/></circle>
-                <circle class="grad" r="4"><animateMotion dur="4s" repeatCount="indefinite" keyPoints="1;1;0;0" keyTimes="0;0.48;0.66;1" calcMode="linear"><mpath href="#e-ax"/></animateMotion><animate attributeName="opacity" dur="4s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.47;0.48;0.66;0.68;1"/></circle>
-                <circle class="grad" r="4"><animateMotion dur="4s" repeatCount="indefinite" keyPoints="1;1;0;0" keyTimes="0;0.56;0.76;1" calcMode="linear"><mpath href="#e-bx"/></animateMotion><animate attributeName="opacity" dur="4s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.55;0.56;0.76;0.78;1"/></circle>
-              </g>
-
-              <text class="acc" x="230" y="26" opacity="0">∂x += 2/n<animate attributeName="opacity" dur="4s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.66;0.67;0.76;0.77;1"/></text>
-              <text class="acc" x="230" y="26" opacity="0">∂x += 3/n → 5/n ✓<animate attributeName="opacity" dur="4s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;0.76;0.77;0.97;1"/></text>
-            </svg>
-
-            <div class="term" aria-label="Build and test output">
-<pre><span class="term__line"><span class="p">$</span> <span class="c">cmake --build build -j &amp;&amp; ctest</span></span>
-<span class="term__line"><span class="ok">100% tests passed</span>, 0 failed out of 148</span>
-<span class="term__line"><span class="p">$</span> <span class="c">./train --env gridworld --steps 20000</span></span>
-<span class="term__line">eval return <span class="m">-100.0</span> → <span class="ok">3.0</span> <span class="m"># optimal</span></span></pre>
-            </div>
-            </details>
-          </div>
-        </article>
-
-        <!-- Everything else: one index, filter by kind, open a row in place -->
-        <div class="index works" id="works" data-reveal>
-          <div class="index__caption">
-            <h3>Also built</h3>
-            <a class="textlink" href="https://github.com/TryingtobeingNikhil?tab=repositories" target="_blank" rel="noopener">All repositories ↗</a>
-          </div>
-          <div class="chips" role="group" aria-label="Filter projects" data-wf-chips><button type="button" data-wf="all" aria-pressed="true">All <i>8</i></button><button type="button" data-wf="agents" aria-pressed="false">Agents & RAG <i>2</i></button><button type="button" data-wf="models" aria-pressed="false">Models <i>3</i></button><button type="button" data-wf="tools" aria-pressed="false">Tools <i>2</i></button><button type="button" data-wf="research" aria-pressed="false">Research <i>1</i></button></div>
-          <ul class="wx__list" data-wx-list>
-            <li class="wx" data-cat="agents">
-              <div class="ema">
-              <button class="wx__row" type="button" aria-expanded="false" aria-controls="wx-hivemind">
-                <span class="wx__name">HiveMind</span>
-                <span class="wx__q">Can a research system know its own answer isn't good enough, and fix it?</span>
-                <span class="wx__stat">5 agents · self-checking</span>
-                <span class="wx__chev" aria-hidden="true">turn over ↻</span>
-              </button>
-              <div class="wx__body" id="wx-hivemind" role="region" aria-label="HiveMind">
-                <div class="wx__inner">
-                  <p class="wx__text">A 5-agent pipeline (Planner → Researcher → Critic → Writer → Evaluator) that loops until a deterministic confidence threshold is met, computed from mean retrieval score, not the LLM's self-report. The same rule "Ask this page" uses up there.</p>
-                  <p class="wx__meta"><span class="wx__cat">Agents & RAG</span><span class="wx__stack">FastAPI · Redis · ChromaDB · OpenTelemetry · Docker</span></p>
-                  <p class="wx__links"><a class="textlink" href="https://github.com/TryingtobeingNikhil/HiveMind" target="_blank" rel="noopener">GitHub ↗</a></p>
-                </div>
-              </div>
-              </div>
-            </li>
-            <li class="wx" data-cat="tools">
-              <div class="ema">
-              <button class="wx__row" type="button" aria-expanded="false" aria-controls="wx-codelens">
-                <span class="wx__name">CodeLens</span>
-                <span class="wx__q">Can you search a codebase by intent, not keywords, fully offline?</span>
-                <span class="wx__stat">offline · results under 10 ms</span>
-                <span class="wx__chev" aria-hidden="true">turn over ↻</span>
-              </button>
-              <div class="wx__body" id="wx-codelens" role="region" aria-label="CodeLens">
-                <div class="wx__inner">
-                  <p class="wx__text">A VS Code extension that chunks code by AST with tree-sitter, embeds it locally through Ollama, and jumps you to the exact line from a plain-English query. No internet, no API keys. It reindexes on save and beat plain grep on every query in a 50-query test.</p>
-                  <p class="wx__meta"><span class="wx__cat">Tools</span><span class="wx__stack">TypeScript · tree-sitter · Ollama · VS Code API</span></p>
-                  <p class="wx__links"><a class="textlink" href="https://youtu.be/d2I2omkHVLE" target="_blank" rel="noopener">Demo ↗</a><a class="textlink" href="https://github.com/TryingtobeingNikhil/CodeLens" target="_blank" rel="noopener">GitHub ↗</a></p>
-                </div>
-              </div>
-              </div>
-            </li>
-            <li class="wx" data-cat="agents">
-              <div class="ema">
-              <button class="wx__row" type="button" aria-expanded="false" aria-controls="wx-vectorless">
-                <span class="wx__name">Vectorless RAG</span>
-                <span class="wx__q">Do you actually need a vector database for RAG?</span>
-                <span class="wx__stat"><span data-stars="Vectorless-RAGs">9</span>★ · zero embeddings</span>
-                <span class="wx__chev" aria-hidden="true">turn over ↻</span>
-              </button>
-              <div class="wx__body" id="wx-vectorless" role="region" aria-label="Vectorless RAG">
-                <div class="wx__inner">
-                  <p class="wx__text">Retrieval by LLM-guided tree traversal instead of embeddings. I wanted to know whether the vector-DB default was actually necessary, so I built the version without one.</p>
-                  <p class="wx__meta"><span class="wx__cat">Agents & RAG</span></p>
-                  <p class="wx__links"><a class="textlink" href="https://github.com/TryingtobeingNikhil/Vectorless-RAGs" target="_blank" rel="noopener">GitHub ↗</a></p>
-                </div>
-              </div>
-              </div>
-            </li>
-            <li class="wx" data-cat="models">
-              <div class="ema">
-              <button class="wx__row" type="button" aria-expanded="false" aria-controls="wx-pegasus">
-                <span class="wx__name">PEGASUS + LoRA</span>
-                <span class="wx__q">Can 0.2% of the weights do the job of all of them?</span>
-                <span class="wx__stat">−99.8% params · 27× faster</span>
-                <span class="wx__chev" aria-hidden="true">turn over ↻</span>
-              </button>
-              <div class="wx__body" id="wx-pegasus" role="region" aria-label="PEGASUS + LoRA">
-                <div class="wx__inner">
-                  <p class="wx__text">Fine-tuned a 767M summariser with 1.57M trainable params. Full fine-tuning fell apart on unseen domains; LoRA didn't.</p>
-                  <p class="wx__meta"><span class="wx__cat">Models</span><span class="wx__stack">PyTorch · HuggingFace · PEFT</span></p>
-                  <p class="wx__links"><a class="textlink" href="https://github.com/TryingtobeingNikhil/pegasus-lora-efficient-summarization" target="_blank" rel="noopener">GitHub ↗</a></p>
-                </div>
-              </div>
-              </div>
-            </li>
-            <li class="wx" data-cat="research">
-              <div class="ema">
-              <button class="wx__row" type="button" aria-expanded="false" aria-controls="wx-unet">
-                <span class="wx__name">Pruned U-Net</span>
-                <span class="wx__q">How much of a segmentation model is load-bearing?</span>
-                <span class="wx__stat">−97.3% params · IoU > 0.95</span>
-                <span class="wx__chev" aria-hidden="true">turn over ↻</span>
-              </button>
-              <div class="wx__body" id="wx-unet" role="region" aria-label="Pruned U-Net">
-                <div class="wx__inner">
-                  <p class="wx__text">Research collaboration with IIT Kharagpur. Structured pruning of U-Net for biomedical segmentation: 97.3% fewer parameters, 92% fewer FLOPs, IoU still above 0.95 on MoNuSeg.</p>
-                  <p class="wx__meta"><span class="wx__cat">Research</span></p>
-                  <p class="wx__links"><a class="textlink" href="https://github.com/TryingtobeingNikhil/Pruned-UNet-Biomedical-Segmentation" target="_blank" rel="noopener">GitHub ↗</a></p>
-                </div>
-              </div>
-              </div>
-            </li>
-            <li class="wx" data-cat="models">
-              <div class="ema">
-              <button class="wx__row" type="button" aria-expanded="false" aria-controls="wx-attention">
-                <span class="wx__name">AttentionIsALLICode</span>
-                <span class="wx__q">What does a Transformer look like with nothing imported?</span>
-                <span class="wx__stat">from scratch</span>
-                <span class="wx__chev" aria-hidden="true">turn over ↻</span>
-              </button>
-              <div class="wx__body" id="wx-attention" role="region" aria-label="AttentionIsALLICode">
-                <div class="wx__inner">
-                  <p class="wx__text">The full Transformer from the paper, multi-head attention to training loop. Not "used a framework."</p>
-                  <p class="wx__meta"><span class="wx__cat">Models</span><span class="wx__stack">PyTorch</span></p>
-                  <p class="wx__links"><a class="textlink" href="https://github.com/TryingtobeingNikhil/AttentionIsALLICode" target="_blank" rel="noopener">GitHub ↗</a></p>
-                </div>
-              </div>
-              </div>
-            </li>
-            <li class="wx" data-cat="models">
-              <div class="ema">
-              <button class="wx__row" type="button" aria-expanded="false" aria-controls="wx-dermavision">
-                <span class="wx__name">DermaVision</span>
-                <span class="wx__q">Can a classifier stay honest under a 57:1 class imbalance?</span>
-                <span class="wx__stat">7 classes · explainable</span>
-                <span class="wx__chev" aria-hidden="true">turn over ↻</span>
-              </button>
-              <div class="wx__body" id="wx-dermavision" role="region" aria-label="DermaVision">
-                <div class="wx__inner">
-                  <p class="wx__text">Skin-lesion classification across 7 classes with a 57:1 imbalance. Focal loss so the rare classes count, Grad-CAM so you can see what it looked at, ONNX export so it runs anywhere.</p>
-                  <p class="wx__meta"><span class="wx__cat">Models</span></p>
-                  <p class="wx__links"><a class="textlink" href="https://github.com/TryingtobeingNikhil/dermavision" target="_blank" rel="noopener">GitHub ↗</a></p>
-                </div>
-              </div>
-              </div>
-            </li>
-            <li class="wx" data-cat="tools">
-              <div class="ema">
-              <button class="wx__row" type="button" aria-expanded="false" aria-controls="wx-sbd">
-                <span class="wx__name">Second Brain Debugger</span>
-                <span class="wx__q">What if a senior engineer code-reviewed your thoughts?</span>
-                <span class="wx__stat">6 stages · SSE</span>
-                <span class="wx__chev" aria-hidden="true">turn over ↻</span>
-              </button>
-              <div class="wx__body" id="wx-sbd" role="region" aria-label="Second Brain Debugger">
-                <div class="wx__inner">
-                  <p class="wx__text">A senior engineer code-reviews your brain. Six-stage multimodal pipeline, real models, no affirmations.</p>
-                  <p class="wx__meta"><span class="wx__cat">Tools</span></p>
-                  <p class="wx__links"><a class="textlink" href="https://github.com/TryingtobeingNikhil/Second-Brain-Debugger" target="_blank" rel="noopener">GitHub ↗</a></p>
-                </div>
-              </div>
-              </div>
-            </li>
-          </ul>
-        </div>
+    <section class="portfolio-section community" id="community" aria-labelledby="community-title">
+      <h2 id="community-title">Community</h2>
+      <div class="community__body">
+        <a class="community__feature" href="https://x.com/gmi_cloud">
+          <img class="community__logo" src="/assets/images/marks/gmi-cloud.png" width="36" height="36" alt="">
+          <span><strong>GMI Cloud</strong><span class="community__role">Ambassador</span></span>
+          <svg viewBox="0 0 24 24" class="icon community__arrow" aria-hidden="true"><use href="/assets/images/marks/lucide.svg#arrow-up-right"/></svg>
+        </a>
+        <ul class="community__recognition">
+          <li><strong>Smart India Hackathon</strong><span>2024 finalist</span></li>
+          <li><strong>IIIT Delhi</strong><span>2023 finalist · 94% with ResNet-50</span></li>
+          <li><strong>Codeforces</strong><span>Specialist · 1400+</span></li>
+        </ul>
       </div>
     </section>
 
-    <!-- ============================== EXPERIENCE ============================== -->
-    <section class="section" id="experience" data-kanji="道">
-      <div class="axon" aria-hidden="true"><i></i></div>
-      <div class="wrap">
-        <header class="shead" data-reveal>
-          <p class="tag"><span class="seal">三</span>Experience<em class="tag__jp" lang="ja">経歴</em></p>
-          <h2 class="shead__title">Where it runs <span class="dim">in production.</span></h2>
-          <p class="shead__desc">Where my code met real users.</p>
-        </header>
-
-        <ol class="timeline">
-          <li class="role" data-employment="previous" data-reveal>
-            <div class="role__gate"><svg class="gate" viewBox="0 0 100 92" aria-hidden="true"><path class="k" d="M1 13 Q50 22 99 13 L100 5 Q50 14 0 5Z"/><rect class="v" x="9" y="18" width="82" height="6"/><rect class="v" x="44.5" y="24" width="11" height="11"/><rect class="v" x="5" y="33" width="90" height="6"/><rect class="v" x="18" y="18" width="9" height="66"/><rect class="v" x="73" y="18" width="9" height="66"/><rect class="k" x="16" y="82" width="13" height="10"/><rect class="k" x="71" y="82" width="13" height="10"/></svg><svg class="toro" viewBox="0 0 24 44" aria-hidden="true"><circle cx="12" cy="3" r="2"/><path d="M1 12 L12 4.5 L23 12Z"/><rect x="5.5" y="12" width="13" height="10"/><rect class="fire" x="8.5" y="14.5" width="7" height="5"/><rect x="3.5" y="22" width="17" height="3"/><rect x="9" y="25" width="6" height="13"/><rect x="5" y="38" width="14" height="5"/></svg><span class="role__when"><time datetime="2026-09">Sep</time>–<time datetime="2026-10">Oct 2026</time></span></div>
-            <div class="role__main">
-              <div class="role__head">
-                <h3><a href="https://rasen.ai" target="_blank" rel="noopener">Rasen AI <span aria-hidden="true">↗</span></a></h3>
-                <p class="role__title">Machine Learning Engineer – AI Infrastructure &middot; Remote</p>
-              </div>
+    <section class="portfolio-section" id="experience" aria-labelledby="experience-title">
+      <h2 id="experience-title">Work <span class="section-count" aria-hidden="true">/ 04</span></h2>
+      <ol class="row-list">
+        <li>
+          <details class="row role" id="rasen-ai" data-employment="previous" open>
+            <summary class="disclosure-summary">
+              <span class="role__identity"><span class="role__badge role__badge--brand"><img src="/assets/images/marks/rasen.png" width="32" height="32" alt=""></span><span><strong class="role__name">Rasen AI</strong><span class="row__meta role__title">Machine Learning Engineer</span></span></span>
+              <span class="role__end"><span class="role__when"><time datetime="2026-09">Sep</time>–<time datetime="2026-10">Oct 2026</time></span><span class="disclosure-label" aria-hidden="true"><span class="expand-label">Expand</span><span class="collapse-label">Collapse</span><i></i></span></span>
+            </summary>
+            <div class="row__body">
               <ul class="role__points">
                  <li>Built real-time <strong>STT → LLM → TTS</strong> voice agents for an Accel-backed lab on Pipecat, FastAPI and GCP/Kubernetes; <strong>13 PRs merged in two weeks.</strong></li>
                 <li>Cut call handshake latency <strong>6 s → 2.5 s (58%+)</strong>; shipped tool-calling runtime, versioned knowledge store, and data-ingestion pipeline from scratch.</li>
               </ul>
+              <p class="role__link"><a href="https://rasen.ai" target="_blank" rel="noopener">Rasen AI <span aria-hidden="true">↗</span></a></p>
             </div>
-          </li>
-            <li class="role" data-employment="previous" data-reveal>
-            <div class="role__gate"><svg class="gate" viewBox="0 0 100 92" aria-hidden="true"><path class="k" d="M1 13 Q50 22 99 13 L100 5 Q50 14 0 5Z"/><rect class="v" x="9" y="18" width="82" height="6"/><rect class="v" x="44.5" y="24" width="11" height="11"/><rect class="v" x="5" y="33" width="90" height="6"/><rect class="v" x="18" y="18" width="9" height="66"/><rect class="v" x="73" y="18" width="9" height="66"/><rect class="k" x="16" y="82" width="13" height="10"/><rect class="k" x="71" y="82" width="13" height="10"/></svg><svg class="toro" viewBox="0 0 24 44" aria-hidden="true"><circle cx="12" cy="3" r="2"/><path d="M1 12 L12 4.5 L23 12Z"/><rect x="5.5" y="12" width="13" height="10"/><rect class="fire" x="8.5" y="14.5" width="7" height="5"/><rect x="3.5" y="22" width="17" height="3"/><rect x="9" y="25" width="6" height="13"/><rect x="5" y="38" width="14" height="5"/></svg><span class="role__when">2025</span></div>
-            <div class="role__main">
-              <div class="role__head">
-                <h3><a href="https://www.hirebuddy.net" target="_blank" rel="noopener">HireBuddy <span aria-hidden="true">↗</span></a></h3>
-                <p class="role__title">Software Engineer, ML</p>
-              </div>
+          </details>
+        </li>
+        <li>
+          <details class="row role" id="hirebuddy" data-employment="previous">
+            <summary class="disclosure-summary">
+              <span class="role__identity"><span class="role__badge"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="/assets/images/marks/lucide.svg#briefcase-business"/></svg></span><span><strong class="role__name">HireBuddy</strong><span class="row__meta role__title">Software Engineer, ML</span></span></span>
+              <span class="role__end"><span class="role__when"><time datetime="2025">2025</time></span><span class="disclosure-label" aria-hidden="true"><span class="expand-label">Expand</span><span class="collapse-label">Collapse</span><i></i></span></span>
+            </summary>
+            <div class="row__body">
               <ul class="role__points">
                 <li>Replaced regex resume parsing with a <strong>RAG + Transformers</strong> matcher.</li>
                 <li><strong>10K+ resumes a day</strong> through FastAPI, Docker and AWS, measured with RAGAS and LangSmith.</li>
@@ -653,95 +183,430 @@
                 <div><b>−28%</b><span>chain latency</span></div>
                 <div><b>+40%</b><span>user engagement</span></div>
               </div>
+              <p class="role__link"><a href="https://www.hirebuddy.net" target="_blank" rel="noopener">HireBuddy <span aria-hidden="true">↗</span></a></p>
             </div>
-          </li>
-          <li class="role is-live" data-reveal>
-            <div class="role__gate"><svg class="gate" viewBox="0 0 100 92" aria-hidden="true"><path class="k" d="M1 13 Q50 22 99 13 L100 5 Q50 14 0 5Z"/><rect class="v" x="9" y="18" width="82" height="6"/><rect class="v" x="44.5" y="24" width="11" height="11"/><rect class="v" x="5" y="33" width="90" height="6"/><rect class="v" x="18" y="18" width="9" height="66"/><rect class="v" x="73" y="18" width="9" height="66"/><rect class="k" x="16" y="82" width="13" height="10"/><rect class="k" x="71" y="82" width="13" height="10"/></svg><svg class="toro" viewBox="0 0 24 44" aria-hidden="true"><circle cx="12" cy="3" r="2"/><path d="M1 12 L12 4.5 L23 12Z"/><rect x="5.5" y="12" width="13" height="10"/><rect class="fire" x="8.5" y="14.5" width="7" height="5"/><rect x="3.5" y="22" width="17" height="3"/><rect x="9" y="25" width="6" height="13"/><rect x="5" y="38" width="14" height="5"/></svg><span class="role__when">Founder</span></div>
-            <div class="role__main">
-              <div class="role__head">
-                <h3><a href="https://dev-path.site" target="_blank" rel="noopener">DevPath <span aria-hidden="true">↗</span></a></h3>
-                <p class="role__title">Live product · dev-path.site</p>
-              </div>
-              <p class="role__text">Roadmaps and one focused task a day, for developers stuck in tutorial hell. Built and shipped solo.</p>
+          </details>
+        </li>
+        <li>
+          <details class="row role" id="devpath">
+            <summary class="disclosure-summary">
+              <span class="role__identity"><span class="role__badge"><img src="/assets/images/marks/devpath.png" width="32" height="32" alt=""></span><span><strong class="role__name">DevPath</strong><span class="row__meta role__title">Founder</span></span></span>
+              <span class="role__end"><span class="role__when">Live product</span><span class="disclosure-label" aria-hidden="true"><span class="expand-label">Expand</span><span class="collapse-label">Collapse</span><i></i></span></span>
+            </summary>
+            <div class="row__body">
+              <p class="role__text">Built and shipped DevPath, which gives developers roadmaps and one focused task a day.</p>
+              <p class="role__link"><a href="https://dev-path.site" target="_blank" rel="noopener">DevPath <span aria-hidden="true">↗</span></a></p>
             </div>
-          </li>
-          <li class="role" data-reveal>
-            <div class="role__gate"><svg class="gate" viewBox="0 0 100 92" aria-hidden="true"><path class="k" d="M1 13 Q50 22 99 13 L100 5 Q50 14 0 5Z"/><rect class="v" x="9" y="18" width="82" height="6"/><rect class="v" x="44.5" y="24" width="11" height="11"/><rect class="v" x="5" y="33" width="90" height="6"/><rect class="v" x="18" y="18" width="9" height="66"/><rect class="v" x="73" y="18" width="9" height="66"/><rect class="k" x="16" y="82" width="13" height="10"/><rect class="k" x="71" y="82" width="13" height="10"/></svg><svg class="toro" viewBox="0 0 24 44" aria-hidden="true"><circle cx="12" cy="3" r="2"/><path d="M1 12 L12 4.5 L23 12Z"/><rect x="5.5" y="12" width="13" height="10"/><rect class="fire" x="8.5" y="14.5" width="7" height="5"/><rect x="3.5" y="22" width="17" height="3"/><rect x="9" y="25" width="6" height="13"/><rect x="5" y="38" width="14" height="5"/></svg><span class="role__when">Research</span></div>
-            <div class="role__main">
-              <div class="role__head">
-                <h3>IIT Kharagpur</h3>
-                <p class="role__title">Model compression collaboration</p>
-              </div>
-              <p class="role__text">Pruned a U-Net for biomedical segmentation: <strong>97.3% fewer parameters</strong>, IoU still above 0.95. Most of it was along for the ride.</p>
+          </details>
+        </li>
+        <li>
+          <details class="row role" id="iit-kharagpur">
+            <summary class="disclosure-summary">
+              <span class="role__identity"><span class="role__badge"><img src="/assets/images/marks/iit-kharagpur.png" width="32" height="32" alt=""></span><span><strong class="role__name">IIT Kharagpur</strong><span class="row__meta role__title">Model compression collaboration</span></span></span>
+              <span class="role__end"><span class="disclosure-label" aria-hidden="true"><span class="expand-label">Expand</span><span class="collapse-label">Collapse</span><i></i></span></span>
+            </summary>
+            <div class="row__body">
+              <p class="role__text">Pruned a U-Net for biomedical segmentation: <strong>97.3% fewer parameters</strong>, IoU still above 0.95.</p>
             </div>
-          </li>
-        </ol>
-
-      </div>
+          </details>
+        </li>
+      </ol>
     </section>
 
-    <!-- ============================== WRITING ============================== -->
-    <section class="section" id="writing" data-kanji="書">
-      <div class="axon" aria-hidden="true"><i></i></div>
-      <div class="wrap">
-        <header class="shead" data-reveal>
-          <p class="tag"><span class="seal">四</span>Writing<em class="tag__jp" lang="ja">文章</em><em class="tag__n"><b data-article-count>20</b> articles</em></p>
-          <h2 class="shead__title">I build it, then I write it down. <span class="dim">Usually in that order.</span></h2>
-        </header>
-        <div class="writing" data-reveal>
-          <div class="latest" data-latest hidden></div>
-          <div class="lib" data-lib>
-            <div class="lib__bar">
-              <div class="chips" role="group" aria-label="Filter by series" data-lib-chips></div>
-              <div class="lib__tools">
-                <button class="writing__add" type="button" data-publish-open hidden><span aria-hidden="true">+</span> Add article</button>
+    <section class="portfolio-section projects" id="projects" aria-labelledby="projects-title">
+      <header class="section-heading">
+        <h2 id="projects-title">Projects <span class="section-count" aria-hidden="true">/ 10</span></h2>
+        <a href="#works">All projects <span aria-hidden="true">→</span></a>
+      </header>
+      <div class="project-grid">
+      <details class="project feature project--inference" id="pageserve">
+        <summary class="project__summary">
+          <span class="project__card-top"><img class="project__icon project__icon--brand" src="/assets/images/marks/pageserve.svg" width="40" height="40" alt=""><span class="project__marker"><span class="project__stars" data-repo-stars="vLLM_Inference_Engine" hidden></span><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="/assets/images/marks/lucide.svg#arrow-up-right"/></svg></span></span>
+          <span><span class="project__name feature__name">PageServe</span><span class="project__subtitle feature__kicker">LLM inference engine</span></span>
+        </summary>
+        <div class="project__panel">
+          <p class="project__intro feature__tagline">A vLLM-style engine built in 11 phases, with continuous batching, a paged KV cache, and CPU swap.</p>
+          <div class="project__evidence">
+            <dl class="benchmarks">
+              <div>
+                <dt>Offline batching</dt>
+                <dd><strong>780 <small>tok/s</small></strong><span>Qwen2.5-1.5B-Instruct, FP16<br>NVIDIA T4</span></dd>
               </div>
-            </div>
-            <div class="lib__list" data-articles>
-              <noscript><p class="writing__intro"><a class="textlink" href="https://x.com/GonnabeNikhil/articles">Read all articles on X ↗</a></p></noscript>
-            </div>
-            <p class="lib__foot"><a class="textlink" href="https://x.com/GonnabeNikhil/articles" target="_blank" rel="noopener">All articles on X ↗</a></p>
+              <div>
+                <dt>Time to first token</dt>
+                <dd><strong>1,418 → 20.9 <small>ms</small></strong><span>Four concurrent requests</span></dd>
+              </div>
+            </dl>
+            <figure class="walkthrough">
+              <video id="pageserve-video" controls muted playsinline preload="none" width="900" height="510" poster="/assets/video/pageserve-poster.jpg?v=2" aria-label="PageServe walkthrough showing the scheduler, KV cache, and benchmarks">
+                <source src="/assets/video/pageserve.mp4?v=2" type="video/mp4">
+              </video>
+              <button class="walkthrough__play" type="button" data-demo-play aria-controls="pageserve-video" aria-label="Play PageServe walkthrough" hidden>▶</button>
+              <figcaption>PageServe walkthrough</figcaption>
+            </figure>
+          </div>
+          <div class="project__actions">
+            <a class="control project__primary" href="https://pageserve-phi.vercel.app">Live demo <span aria-hidden="true">↗</span></a>
+            <a class="control" href="https://github.com/TryingtobeingNikhil/vLLM_Inference_Engine" data-feature-repo>GitHub <span aria-hidden="true">↗</span></a>
+            <a class="control" href="#writing/inference-engine">Build notes</a>
+            <a class="control project__lab" href="#kv-viz">KV-cache demo</a>
           </div>
         </div>
-        <!-- Quote -->
-        <figure class="quote" data-quote data-reveal>
-          <span class="quote__mark" aria-hidden="true">“</span>
-          <blockquote class="quote__text" data-quote-text>What I cannot create, I do not understand.</blockquote>
-          <figcaption class="quote__by">
-            <span data-quote-by>Richard Feynman</span>
-            <button class="quote__next" type="button" data-quote-next aria-label="Show another quote"><span aria-hidden="true">↻</span> another</button>
-          </figcaption>
-        </figure>
+      </details>
+      <details class="project feature project--rl" id="rlforge">
+        <summary class="project__summary">
+          <span class="project__card-top"><img class="project__icon project__icon--brand" src="/assets/images/marks/rlforge.svg" width="40" height="40" alt=""><span class="project__marker"><span class="project__stars" data-repo-stars="RLForge" hidden></span><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="/assets/images/marks/lucide.svg#arrow-up-right"/></svg></span></span>
+          <span><span class="project__name feature__name">RLForge</span><span class="project__subtitle feature__kicker">Reinforcement learning in C++20</span></span>
+        </summary>
+        <div class="project__panel">
+          <p class="project__intro feature__tagline">A dependency-free C++20 library with its own tensors and automatic differentiation, plus DQN and PPO.</p>
+          <div class="project__evidence">
+            <dl class="benchmarks">
+              <div>
+                <dt>Test suite</dt>
+                <dd><strong>148 <small>cases</small></strong><span>Catch2, build with warnings treated as errors</span></dd>
+              </div>
+              <div>
+                <dt>GridWorld greedy return</dt>
+                <dd><strong>−100 → 3</strong><span>5×5 grid, 20,000 training steps</span></dd>
+              </div>
+            </dl>
+            <figure class="walkthrough">
+              <video id="rlforge-video" controls muted playsinline preload="none" width="900" height="510" poster="/assets/video/rlforge-poster.jpg?v=1" aria-label="RLForge walkthrough showing the GridWorld agent, backward-pass bug, and test results">
+                <source src="/assets/video/rlforge.mp4?v=1" type="video/mp4">
+              </video>
+              <button class="walkthrough__play" type="button" data-demo-play aria-controls="rlforge-video" aria-label="Play RLForge walkthrough" hidden>▶</button>
+              <figcaption>RLForge walkthrough</figcaption>
+            </figure>
+          </div>
+          <p class="project__credit feature__credit">PPO, threaded rollouts, and the CUDA and CBLAS backends co-built with <a href="https://github.com/aprv10">aprv10</a>.</p>
+          <div class="project__actions">
+            <a class="control project__primary" href="https://rl-forge.vercel.app">Live demo <span aria-hidden="true">↗</span></a>
+            <a class="control" href="https://github.com/TryingtobeingNikhil/RLForge" data-feature-repo>GitHub <span aria-hidden="true">↗</span></a>
+            <a class="control" href="#writing/rlforge">Build notes</a>
+            <a class="control project__lab" href="#backward-pass">Backward-pass demo</a>
+          </div>
+        </div>
+      </details>
+      <a class="project project--agents project__summary" href="#wx-hivemind">
+        <span class="project__card-top"><img class="project__icon project__icon--brand" src="/assets/images/marks/hivemind.svg" width="40" height="40" alt=""><span class="project__marker"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="/assets/images/marks/lucide.svg#arrow-up-right"/></svg></span></span>
+        <span><span class="project__name">HiveMind</span><span class="project__subtitle">A multi-agent pipeline for research.</span></span>
+      </a>
+      <a class="project project--search project__summary" href="#wx-codelens">
+        <span class="project__card-top"><img class="project__icon project__icon--brand" src="/assets/images/marks/codelens.svg" width="40" height="40" alt=""><span class="project__marker"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="/assets/images/marks/lucide.svg#arrow-up-right"/></svg></span></span>
+        <span><span class="project__name">CodeLens</span><span class="project__subtitle">Search a codebase by meaning, offline.</span></span>
+      </a>
+      <a class="project project--rag project__summary" href="#wx-vectorless">
+        <span class="project__card-top"><img class="project__icon project__icon--brand" src="/assets/images/marks/vectorless.svg" width="40" height="40" alt=""><span class="project__marker"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="/assets/images/marks/lucide.svg#arrow-up-right"/></svg></span></span>
+        <span><span class="project__name">Vectorless RAG</span><span class="project__subtitle">Retrieve information by traversing a document tree.</span></span>
+      </a>
+      <a class="project project--models project__summary" href="#wx-pegasus">
+        <span class="project__card-top"><img class="project__icon project__icon--brand" src="/assets/images/marks/pegasus.svg" width="40" height="40" alt=""><span class="project__marker"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="/assets/images/marks/lucide.svg#arrow-up-right"/></svg></span></span>
+        <span><span class="project__name">PEGASUS + LoRA</span><span class="project__subtitle">Parameter-efficient fine-tuning for summarization.</span></span>
+      </a>
+      </div>
+
+      <details class="row lab-demo project-demo" id="kv-viz" data-lab-demo>
+        <summary class="disclosure-summary">
+          <span class="project-demo__cover" aria-hidden="true">
+            <span class="project-demo__stage"><span class="project-demo__cells project-demo__tokens"><i>A</i><i>B</i><i>C</i><i>D</i></span><span>Prompt tokens</span></span>
+            <svg viewBox="0 0 24 24" class="icon"><path d="M4 12h15m-5-5 5 5-5 5"/></svg>
+            <span class="project-demo__stage"><span class="project-demo__cells project-demo__blocks"><i>A</i><i>B</i><i></i><i>C</i><i>D</i><i></i></span><span>Cache blocks</span></span>
+          </span>
+          <span class="project-demo__caption"><strong>Try the paged KV cache</strong><span>Step through memory allocation in a small PageServe simulation.</span></span>
+          <span class="disclosure-label" aria-hidden="true"><span class="expand-label">Expand</span><span class="collapse-label">Collapse</span><i></i></span>
+        </summary>
+        <div class="row__body">
+          <p class="section-intro" data-lab-status role="status" hidden></p>
+          <p class="viz__label">64 blocks × 16 tokens</p>
+          <div class="kv-mini">
+            <div class="kv-grid" id="kv-grid" role="img" aria-label="Paged KV cache simulation. Sequences grow by allocating non-contiguous 16-token blocks and free them when finished."></div>
+            <div class="kv-status">
+              <span>Running <b data-k="run">0</b></span>
+              <span>Blocks <b data-k="used">0</b>/64</span>
+              <span>Swapped <b data-k="swap">0</b></span>
+              <p>Blocks can go anywhere in the pool. When GPU memory runs short, a sequence can move to the CPU.</p>
+            </div>
+          </div>
+          <div class="kv-actions">
+            <button class="control" type="button" data-kv-step disabled>Step</button>
+            <button class="control" type="button" data-kv-play hidden disabled>Play simulation</button>
+          </div>
+        </div>
+      </details>
+
+      <details class="works" id="works" data-full-profile>
+        <summary class="archive-summary">More projects <span aria-hidden="true">↓</span></summary>
+        <div class="chips" role="group" aria-label="Filter projects" data-wf-chips hidden><button type="button" data-wf="all" aria-pressed="true">All </button><button type="button" data-wf="agents" aria-pressed="false">Agents &amp; RAG </button><button type="button" data-wf="models" aria-pressed="false">Models </button><button type="button" data-wf="tools" aria-pressed="false">Tools </button><button type="button" data-wf="research" aria-pressed="false">Research </button></div>
+        <ul class="row-list" data-wx-list>
+          <li class="wx" data-cat="agents">
+            <details class="row" id="wx-hivemind">
+              <summary class="disclosure-summary">
+                <span><strong class="wx__name">HiveMind</strong><span class="row__meta">Multi-agent research</span></span>
+                <span class="disclosure-label" aria-hidden="true"><span class="expand-label">Expand</span><span class="collapse-label">Collapse</span><i></i></span>
+              </summary>
+              <div class="row__body">
+                <p class="wx__text">A 5-agent pipeline (Planner → Researcher → Critic → Writer → Evaluator) that loops until a deterministic confidence threshold is met, computed from mean retrieval score, not the LLM's self-report.</p>
+                <p class="wx__meta"><span class="wx__cat">Agents &amp; RAG</span><span class="wx__stack">FastAPI · Redis · ChromaDB · OpenTelemetry · Docker</span></p>
+                <p class="wx__links"><a class="textlink" href="https://github.com/TryingtobeingNikhil/HiveMind" target="_blank" rel="noopener">GitHub ↗</a></p>
+              </div>
+            </details>
+          </li>
+          <li class="wx" data-cat="tools">
+            <details class="row" id="wx-codelens">
+              <summary class="disclosure-summary">
+                <span><strong class="wx__name">CodeLens</strong><span class="row__meta">Offline code search</span></span>
+                <span class="disclosure-label" aria-hidden="true"><span class="expand-label">Expand</span><span class="collapse-label">Collapse</span><i></i></span>
+              </summary>
+              <div class="row__body">
+                <p class="wx__text">A VS Code extension that chunks code by AST with tree-sitter, embeds it locally through Ollama, and jumps you to the exact line from a plain-English query. No internet, no API keys. It reindexes on save and beat plain grep on every query in a 50-query test.</p>
+                <p class="wx__meta"><span class="wx__cat">Tools</span><span class="wx__stack">TypeScript · tree-sitter · Ollama · VS Code API</span></p>
+                <p class="wx__links"><a class="textlink" href="https://youtu.be/d2I2omkHVLE" target="_blank" rel="noopener">Demo ↗</a><a class="textlink" href="https://github.com/TryingtobeingNikhil/CodeLens" target="_blank" rel="noopener">GitHub ↗</a></p>
+              </div>
+            </details>
+          </li>
+          <li class="wx" data-cat="agents">
+            <details class="row" id="wx-vectorless">
+              <summary class="disclosure-summary">
+                <span><strong class="wx__name">Vectorless RAG</strong><span class="row__meta">Tree-based retrieval</span></span>
+                <span class="disclosure-label" aria-hidden="true"><span class="expand-label">Expand</span><span class="collapse-label">Collapse</span><i></i></span>
+              </summary>
+              <div class="row__body">
+                <p class="wx__text">Retrieval by LLM-guided tree traversal instead of embeddings. I wanted to know whether the vector-DB default was actually necessary, so I built the version without one.</p>
+                <p class="wx__meta"><span class="wx__cat">Agents &amp; RAG</span></p>
+                <p class="wx__links"><a class="textlink" href="https://github.com/TryingtobeingNikhil/Vectorless-RAGs" target="_blank" rel="noopener">GitHub ↗</a></p>
+              </div>
+            </details>
+          </li>
+          <li class="wx" data-cat="models">
+            <details class="row" id="wx-pegasus">
+              <summary class="disclosure-summary">
+                <span><strong class="wx__name">PEGASUS + LoRA</strong><span class="row__meta">Efficient summarization</span></span>
+                <span class="disclosure-label" aria-hidden="true"><span class="expand-label">Expand</span><span class="collapse-label">Collapse</span><i></i></span>
+              </summary>
+              <div class="row__body">
+                <p class="wx__text">Fine-tuned a 767M summariser with 1.57M trainable params. Full fine-tuning fell apart on unseen domains; LoRA didn't.</p>
+                <p class="wx__meta"><span class="wx__cat">Models</span><span class="wx__stack">PyTorch · HuggingFace · PEFT</span></p>
+                <p class="wx__links"><a class="textlink" href="https://github.com/TryingtobeingNikhil/pegasus-lora-efficient-summarization" target="_blank" rel="noopener">GitHub ↗</a></p>
+              </div>
+            </details>
+          </li>
+          <li class="wx" data-cat="research">
+            <details class="row" id="wx-unet">
+              <summary class="disclosure-summary">
+                <span><strong class="wx__name">Pruned U-Net</strong><span class="row__meta">Model compression</span></span>
+                <span class="disclosure-label" aria-hidden="true"><span class="expand-label">Expand</span><span class="collapse-label">Collapse</span><i></i></span>
+              </summary>
+              <div class="row__body">
+                <p class="wx__text">Research collaboration with IIT Kharagpur. Structured pruning of U-Net for biomedical segmentation: 97.3% fewer parameters, 92% fewer FLOPs, IoU still above 0.95 on MoNuSeg.</p>
+                <p class="wx__meta"><span class="wx__cat">Research</span></p>
+                <p class="wx__links"><a class="textlink" href="https://github.com/TryingtobeingNikhil/Pruned-UNet-Biomedical-Segmentation" target="_blank" rel="noopener">GitHub ↗</a></p>
+              </div>
+            </details>
+          </li>
+          <li class="wx" data-cat="models">
+            <details class="row" id="wx-attention">
+              <summary class="disclosure-summary">
+                <span><strong class="wx__name">AttentionIsALLICode</strong><span class="row__meta">Transformer implementation</span></span>
+                <span class="disclosure-label" aria-hidden="true"><span class="expand-label">Expand</span><span class="collapse-label">Collapse</span><i></i></span>
+              </summary>
+              <div class="row__body">
+                <p class="wx__text">The full Transformer from the paper, multi-head attention to training loop.</p>
+                <p class="wx__meta"><span class="wx__cat">Models</span><span class="wx__stack">PyTorch</span></p>
+                <p class="wx__links"><a class="textlink" href="https://github.com/TryingtobeingNikhil/AttentionIsALLICode" target="_blank" rel="noopener">GitHub ↗</a></p>
+              </div>
+            </details>
+          </li>
+          <li class="wx" data-cat="models">
+            <details class="row" id="wx-dermavision">
+              <summary class="disclosure-summary">
+                <span><strong class="wx__name">DermaVision</strong><span class="row__meta">Skin-lesion classifier</span></span>
+                <span class="disclosure-label" aria-hidden="true"><span class="expand-label">Expand</span><span class="collapse-label">Collapse</span><i></i></span>
+              </summary>
+              <div class="row__body">
+                <p class="wx__text">Skin-lesion classification across 7 classes with a 57:1 imbalance. Focal loss so the rare classes count, Grad-CAM so you can see what it looked at, ONNX export so it runs anywhere.</p>
+                <p class="wx__meta"><span class="wx__cat">Models</span></p>
+                <p class="wx__links"><a class="textlink" href="https://github.com/TryingtobeingNikhil/dermavision" target="_blank" rel="noopener">GitHub ↗</a></p>
+              </div>
+            </details>
+          </li>
+          <li class="wx" data-cat="tools">
+            <details class="row" id="wx-sbd">
+              <summary class="disclosure-summary">
+                <span><strong class="wx__name">Second Brain Debugger</strong><span class="row__meta">Multimodal pipeline</span></span>
+                <span class="disclosure-label" aria-hidden="true"><span class="expand-label">Expand</span><span class="collapse-label">Collapse</span><i></i></span>
+              </summary>
+              <div class="row__body">
+                <p class="wx__text">A six-stage multimodal pipeline that gives structured feedback on recorded thoughts.</p>
+                <p class="wx__meta"><span class="wx__cat">Tools</span></p>
+                <p class="wx__links"><a class="textlink" href="https://github.com/TryingtobeingNikhil/Second-Brain-Debugger" target="_blank" rel="noopener">GitHub ↗</a></p>
+              </div>
+            </details>
+          </li>
+        </ul>
+      </details>
+    </section>
+
+    <button class="full-profile-link" type="button" data-profile-expand hidden>Show everything <span aria-hidden="true">↓</span></button>
+
+    <section class="portfolio-section open-source" id="open-source" data-full-profile aria-labelledby="open-source-title">
+      <header class="section-heading">
+        <h2 id="open-source-title">Open source <span class="section-count" data-pr-count></span></h2>
+        <a href="https://github.com/pulls?q=is%3Apr+is%3Amerged+is%3Apublic+author%3ATryingtobeingNikhil">View on GitHub <span aria-hidden="true">→</span></a>
+      </header>
+      <div class="repo-feature">
+        <a class="repo-feature__project" href="https://trentorch.com/" aria-label="TrenTorch website">
+          <img src="/assets/images/marks/trentorch.png" width="42" height="42" alt="">
+          <span><strong>TrenTorch</strong><span class="repo-feature__role"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="/assets/images/marks/lucide.svg#git-pull-request"/></svg>Maintainer</span></span>
+        </a>
+        <a class="control repo-feature__github" href="https://github.com/TrenTorch/TrenTorch" aria-label="TrenTorch repository"><span class="brand-mark brand-mark--github" aria-hidden="true"></span>Repository</a>
+      </div>
+      <div class="repo-overview">
+        <ul class="repo-marks" aria-label="Featured repositories" data-pr-repositories>
+          <li><a class="repo-mark" href="https://github.com/TryingtobeingNikhil/vLLM_Inference_Engine" aria-label="PageServe" title="PageServe"><img src="/assets/images/marks/pageserve.svg" width="28" height="28" alt=""></a></li>
+          <li><a class="repo-mark" href="https://github.com/TryingtobeingNikhil/RLForge" aria-label="RLForge" title="RLForge"><img src="/assets/images/marks/rlforge.svg" width="28" height="28" alt=""></a></li>
+          <li><a class="repo-mark" href="https://github.com/TryingtobeingNikhil/HiveMind" aria-label="HiveMind" title="HiveMind"><img src="/assets/images/marks/hivemind.svg" width="28" height="28" alt=""></a></li>
+        </ul>
+        <p data-pr-summary>PageServe, RLForge, and HiveMind on GitHub.</p>
+      </div>
+      <ul class="pr-list" id="merged-pull-requests" aria-label="Merged pull requests" data-pr-list hidden></ul>
+      <button class="text-control pr-toggle" type="button" data-pr-toggle aria-controls="merged-pull-requests" aria-expanded="false" hidden></button>
+      <div class="stack">
+        <h3>Skills &amp; tools</h3>
+        <ul class="stack-chips">
+          <li><a href="#wx-hivemind"><img src="/assets/images/marks/python.svg" width="15" height="15" alt="">Python</a></li>
+          <li><a href="#rlforge"><img src="/assets/images/marks/cplusplus.svg" width="15" height="15" alt="">C++20</a></li>
+          <li><a href="#wx-codelens"><img src="/assets/images/marks/typescript.svg" width="15" height="15" alt="">TypeScript</a></li>
+          <li><a href="#wx-pegasus"><img src="/assets/images/marks/pytorch.svg" width="15" height="15" alt="">PyTorch</a></li>
+          <li><a href="#wx-pegasus"><img src="/assets/images/marks/huggingface.svg" width="15" height="15" alt="">Hugging Face</a></li>
+          <li><a href="#pageserve"><svg aria-hidden="true"><use href="/assets/images/skills.svg#cache"/></svg>Paged KV cache</a></li>
+          <li><a href="#wx-codelens"><span class="ollama-mark" aria-hidden="true"></span>Ollama</a></li>
+          <li><a href="#wx-hivemind"><img src="/assets/images/marks/fastapi.svg" width="15" height="15" alt="">FastAPI</a></li>
+          <li><a href="#hirebuddy"><img src="/assets/images/marks/docker.svg" width="15" height="15" alt="">Docker</a></li>
+          <li><a href="#wx-hivemind"><img src="/assets/images/marks/redis.svg" width="15" height="15" alt="">Redis</a></li>
+          <li><a href="#wx-hivemind"><img src="/assets/images/marks/opentelemetry.svg" width="15" height="15" alt="">OpenTelemetry</a></li>
+        </ul>
       </div>
     </section>
 
-    <!-- ============================== LAB ============================== -->
-    <section class="section" id="lab" data-kanji="遊">
-      <div class="axon" aria-hidden="true"><i></i></div>
-      <div class="wrap">
-        <header class="shead" data-reveal>
-          <p class="tag"><span class="seal">五</span>Lab<em class="tag__jp" lang="ja">実験室</em><em class="tag__n">5 toys</em></p>
-          <h2 class="shead__title">Ideas I keep explaining, <span class="dim">so now you can poke them.</span></h2>
-        </header>
-        <div class="lab" data-reveal>
-          <div class="chips lab__tabs" role="tablist" aria-label="Lab toys" data-lab-tabs>
-            <button type="button" role="tab" id="lab-tab-spec" aria-selected="true" aria-controls="spec">Speculative decoding</button>
-            <button type="button" role="tab" id="lab-tab-small" aria-selected="false" aria-controls="lab-small" tabindex="-1">Temperature, learning rate, attention</button>
-            <button type="button" role="tab" id="lab-tab-tokens" aria-selected="false" aria-controls="toy-tok" tabindex="-1">Tokenizer</button>
+    <section class="portfolio-section" id="writing" data-full-profile aria-labelledby="writing-title">
+      <div class="section-heading">
+        <h2 id="writing-title">Writing <span class="section-count" data-writing-count aria-hidden="true"></span></h2>
+        <div class="section-actions">
+          <button class="control" type="button" data-publish-open hidden>Add article</button>
+          <button class="text-control" type="button" data-writing-expand aria-expanded="false" aria-controls="writing-list" hidden>All writing →</button>
+        </div>
+      </div>
+      <div class="latest" data-latest>
+        <!-- Latest article fallback -->
+        <div class="latest__meta"><strong>Latest</strong> <time datetime="2026-09-28" title="28 Sept 2026" aria-label="28 Sept 2026">Sep '26</time></div>
+        <a class="latest__title" href="https://x.com/GonnabeNikhil/status/2104464986248503616">The echo problem</a>
+        <p class="latest__series">RLForge</p>
+        <!-- End Latest article fallback -->
+      </div>
+      <div class="chips writing-filters" role="group" aria-label="Filter writing by series" data-lib-chips hidden></div>
+      <div id="writing-list" data-articles>
+        <!-- Article list fallback -->
+        <ul class="article-list">
+          <li><a class="article-row" href="https://x.com/i/article/2103826733950767104"><span><strong>Tensors: storage, shape, forward ops</strong><span class="row__meta">RLForge</span></span><time datetime="2026-09-26" title="26 Sept 2026" aria-label="26 Sept 2026">Sep '26</time></a></li>
+          <li><a class="article-row" href="https://x.com/i/article/2101771071162867712"><span><strong>Agent, trainer and tabular Q-learning</strong><span class="row__meta">RLForge</span></span><time datetime="2026-09-21" title="21 Sept 2026" aria-label="21 Sept 2026">Sep '26</time></a></li>
+          <li><a class="article-row" href="https://x.com/i/article/2101270137412411392"><span><strong>A plain-English guide to Jev (TypeSafe AI)</strong><span class="row__meta">Essays &amp; algorithms</span></span><time datetime="2026-09-19" title="19 Sept 2026" aria-label="19 Sept 2026">Sep '26</time></a></li>
+          <li><a class="article-row" href="https://x.com/i/article/2096296193731256321"><span><strong>Why vLLM is fast: PagedAttention isn't the whole story</strong><span class="row__meta">Essays &amp; algorithms</span></span><time datetime="2026-09-06" title="6 Sept 2026" aria-label="6 Sept 2026">Sep '26</time></a></li>
+          <li><a class="article-row" href="https://x.com/i/article/2095804674058440704"><span><strong>REINFORCE</strong><span class="row__meta">Essays &amp; algorithms</span></span><time datetime="2026-09-04" title="4 Sept 2026" aria-label="4 Sept 2026">Sep '26</time></a></li>
+          <li><a class="article-row" href="https://x.com/i/article/2094331060444385280"><span><strong>Deep Q-Network (DQN)</strong><span class="row__meta">Essays &amp; algorithms</span></span><time datetime="2026-08-31" title="31 Aug 2026" aria-label="31 Aug 2026">Aug '26</time></a></li>
+          <li><a class="article-row" href="https://x.com/i/article/2093701924617121792"><span><strong>Replay buffer</strong><span class="row__meta">RLForge</span></span><time datetime="2026-08-29" title="29 Aug 2026" aria-label="29 Aug 2026">Aug '26</time></a></li>
+          <li><a class="article-row" href="https://x.com/i/article/2092127609761226753"><span><strong>SARSA</strong><span class="row__meta">Essays &amp; algorithms</span></span><time datetime="2026-08-25" title="25 Aug 2026" aria-label="25 Aug 2026">Aug '26</time></a></li>
+          <li><a class="article-row" href="https://x.com/i/article/2091287834892419072"><span><strong>Q-Learning</strong><span class="row__meta">Essays &amp; algorithms</span></span><time datetime="2026-08-23" title="23 Aug 2026" aria-label="23 Aug 2026">Aug '26</time></a></li>
+          <li><a class="article-row" href="https://x.com/i/article/2090741526725009408"><span><strong>Vector envs and the auto-reset bug</strong><span class="row__meta">RLForge</span></span><time datetime="2026-08-21" title="21 Aug 2026" aria-label="21 Aug 2026">Aug '26</time></a></li>
+          <li><a class="article-row" href="https://x.com/i/article/2088559226566377472"><span><strong>Environment contract: terminated vs truncated</strong><span class="row__meta">RLForge</span></span><time datetime="2026-08-17" title="17 Aug 2026" aria-label="17 Aug 2026">Aug '26</time></a></li>
+          <li><a class="article-row" href="https://x.com/i/article/2087502057842642944"><span><strong>Measuring it</strong><span class="row__meta">Inference engine</span></span><time datetime="2026-08-12" title="12 Aug 2026" aria-label="12 Aug 2026">Aug '26</time></a></li>
+          <li><a class="article-row" href="https://x.com/i/article/2086066627808837632"><span><strong>Preemption / CPU swap</strong><span class="row__meta">Inference engine</span></span><time datetime="2026-08-08" title="8 Aug 2026" aria-label="8 Aug 2026">Aug '26</time></a></li>
+          <li><a class="article-row" href="https://x.com/i/article/2083183456272756736"><span><strong>Paged KV cache inside attention</strong><span class="row__meta">Inference engine</span></span><time datetime="2026-07-31" title="31 Jul 2026" aria-label="31 Jul 2026">Jul '26</time></a></li>
+          <li><a class="article-row" href="https://x.com/i/article/2082060121384050688"><span><strong>Block allocator / paged KV</strong><span class="row__meta">Inference engine</span></span><time datetime="2026-07-28" title="28 Jul 2026" aria-label="28 Jul 2026">Jul '26</time></a></li>
+          <li><a class="article-row" href="https://x.com/i/article/2080620281383522304"><span><strong>Prefill vs decode</strong><span class="row__meta">Inference engine</span></span><time datetime="2026-07-24" title="24 Jul 2026" aria-label="24 Jul 2026">Jul '26</time></a></li>
+          <li><a class="article-row" href="https://x.com/i/article/2078781579464421376"><span><strong>The request queue</strong><span class="row__meta">Inference engine</span></span><time datetime="2026-07-19" title="19 Jul 2026" aria-label="19 Jul 2026">Jul '26</time></a></li>
+          <li><a class="article-row" href="https://x.com/i/article/2077328696772640768"><span><strong>Continuous batching</strong><span class="row__meta">Inference engine</span></span><time datetime="2026-07-16" title="16 Jul 2026" aria-label="16 Jul 2026">Jul '26</time></a></li>
+          <li><a class="article-row" href="https://x.com/i/article/2076614881672069120"><span><strong>Why the naive way breaks</strong><span class="row__meta">Inference engine</span></span><time datetime="2026-07-13" title="13 Jul 2026" aria-label="13 Jul 2026">Jul '26</time></a></li>
+        </ul>
+        <!-- End Article list fallback -->
+      </div>
+      <p class="writing-more"><a href="https://x.com/GonnabeNikhil/articles">All articles on X</a></p>
+    </section>
+
+    <section class="portfolio-section" id="lab" data-full-profile aria-labelledby="lab-title">
+      <header class="section-heading">
+        <h2 id="lab-title">Lab</h2>
+        <a href="#kv-viz">Paged KV cache <span aria-hidden="true">↗</span></a>
+      </header>
+      <p class="section-intro">Ideas I keep explaining, so now you can poke them.</p>
+      <noscript><p class="section-intro">Enable JavaScript to run the simulations.</p></noscript>
+      <div class="demo-list">
+        <details class="row lab-demo" id="backward-pass" data-lab-demo>
+          <summary class="disclosure-summary">
+            <span class="demo-preview demo-preview--graph" aria-hidden="true">
+              <svg viewBox="20 10 240 196">
+                <path d="M140 42 62 110l78 68 78-68-78-68Z"/>
+                <rect x="118" y="23" width="44" height="38" rx="8"/><rect x="40" y="91" width="44" height="38" rx="8"/><rect x="196" y="91" width="44" height="38" rx="8"/><rect x="118" y="159" width="44" height="38" rx="8"/>
+                <text x="140" y="44">x</text><text x="62" y="112">2x</text><text x="218" y="112">3x</text><text x="140" y="180">+</text>
+              </svg>
+            </span>
+            <strong>Backward pass</strong>
+            <span class="demo-caption">Trace two gradients back to a shared input.</span>
+            <span class="disclosure-label" aria-hidden="true"><span class="expand-label">Expand</span><span class="collapse-label">Collapse</span><i></i></span>
+          </summary>
+          <div class="row__body">
+            <p class="section-intro" data-lab-status role="status" hidden></p>
+            <p class="feature__text">Two branches contribute a gradient to the same input. RLForge adds both contributions instead of letting one overwrite the other.</p>
+            <svg class="graph" viewBox="0 0 360 300" role="img" aria-label="Computation graph: x feeds a = 2x and b = 3x, which reconverge at c = a + b, then loss = mean(c). Gradient pulses flow backward and accumulate at x instead of overwriting.">
+            <path id="grad-lc" class="edge" d="M180 246 V204"/>
+            <path id="grad-ca" class="edge" d="M180 166 C180 146 100 146 100 126"/>
+            <path id="grad-cb" class="edge" d="M180 166 C180 146 260 146 260 126"/>
+            <path id="grad-ax" class="edge" d="M100 88 C100 68 180 68 180 48"/>
+            <path id="grad-bx" class="edge" d="M260 88 C260 68 180 68 180 48"/>
+
+            <g class="node node--x"><rect x="140" y="12" width="80" height="36" rx="10"/><text x="180" y="35" text-anchor="middle">x</text></g>
+            <g class="node"><rect x="60" y="88" width="80" height="38" rx="10"/><text x="100" y="106" text-anchor="middle">a</text><text class="op" x="100" y="119" text-anchor="middle">x · 2</text></g>
+            <g class="node"><rect x="220" y="88" width="80" height="38" rx="10"/><text x="260" y="106" text-anchor="middle">b</text><text class="op" x="260" y="119" text-anchor="middle">x · 3</text></g>
+            <g class="node"><rect x="140" y="166" width="80" height="38" rx="10"/><text x="180" y="184" text-anchor="middle">c</text><text class="op" x="180" y="197" text-anchor="middle">a + b</text></g>
+            <g class="node"><rect x="130" y="246" width="100" height="38" rx="10"/><text x="180" y="264" text-anchor="middle">loss</text><text class="op" x="180" y="277" text-anchor="middle">mean(c)</text></g>
+
+            <text class="side" x="10" y="276">forward ↑</text>
+            <text class="side" x="10" y="30">grad ↓</text>
+
+            <g>
+            <circle class="grad" opacity="0" r="4"><animateMotion begin="indefinite" dur="4s" repeatCount="indefinite" keyPoints="1;1;0;0" keyTimes="0;0.02;0.22;1" calcMode="linear"><mpath href="#grad-lc"/></animateMotion><animate begin="indefinite" attributeName="opacity" dur="4s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.02;0.22;0.24;1"/></circle>
+            <circle class="grad" opacity="0" r="4"><animateMotion begin="indefinite" dur="4s" repeatCount="indefinite" keyPoints="1;1;0;0" keyTimes="0;0.24;0.46;1" calcMode="linear"><mpath href="#grad-ca"/></animateMotion><animate begin="indefinite" attributeName="opacity" dur="4s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.23;0.24;0.46;0.48;1"/></circle>
+            <circle class="grad" opacity="0" r="4"><animateMotion begin="indefinite" dur="4s" repeatCount="indefinite" keyPoints="1;1;0;0" keyTimes="0;0.24;0.46;1" calcMode="linear"><mpath href="#grad-cb"/></animateMotion><animate begin="indefinite" attributeName="opacity" dur="4s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.23;0.24;0.46;0.48;1"/></circle>
+            <circle class="grad" opacity="0" r="4"><animateMotion begin="indefinite" dur="4s" repeatCount="indefinite" keyPoints="1;1;0;0" keyTimes="0;0.48;0.66;1" calcMode="linear"><mpath href="#grad-ax"/></animateMotion><animate begin="indefinite" attributeName="opacity" dur="4s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.47;0.48;0.66;0.68;1"/></circle>
+            <circle class="grad" opacity="0" r="4"><animateMotion begin="indefinite" dur="4s" repeatCount="indefinite" keyPoints="1;1;0;0" keyTimes="0;0.56;0.76;1" calcMode="linear"><mpath href="#grad-bx"/></animateMotion><animate begin="indefinite" attributeName="opacity" dur="4s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.55;0.56;0.76;0.78;1"/></circle>
+            </g>
+
+            <text class="acc" x="230" y="26" opacity="0">∂x += 2/n<animate begin="indefinite" attributeName="opacity" dur="4s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.66;0.67;0.76;0.77;1"/></text>
+            <text class="acc" x="230" y="26" opacity="0">∂x += 3/n → 5/n ✓<animate begin="indefinite" attributeName="opacity" dur="4s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;0.76;0.77;0.97;1"/></text>
+            </svg>
+
           </div>
-          <div class="spec" id="spec" role="tabpanel" aria-labelledby="lab-tab-spec">
+        </details>
+        <details class="row lab-demo" id="spec" data-lab-demo>
+          <summary class="disclosure-summary">
+            <span class="demo-preview demo-preview--tokens" aria-hidden="true"><i>the</i><i>next</i><i>token</i></span>
+            <strong>Speculative decoding</strong>
+            <span class="demo-caption">Draft tokens, then verify them in a single pass.</span>
+            <span class="disclosure-label" aria-hidden="true"><span class="expand-label">Expand</span><span class="collapse-label">Collapse</span><i></i></span>
+          </summary>
+          <div class="row__body">
+            <p class="section-intro" data-lab-status role="status" hidden></p>
             <div class="spec__head">
               <div>
-                <h4>Speculative decoding <span class="spec__tag">how fast inference cheats, honestly</span></h4>
                 <p>A small model drafts <b data-k-label>4</b> tokens; the big one checks them in one pass and keeps what matches.</p>
               </div>
-              <button class="btn btn--ghost btn--sm" type="button" data-spec-run>Run simulation</button>
+              <button disabled class="control" type="button" data-spec-run>Run simulation</button>
             </div>
             <div class="spec__out" data-spec-out aria-hidden="true">Run the simulation to see the draft tokens.</div>
             <div class="spec__bottom">
               <div class="spec__ctrl">
-                <label>draft length k <b data-kv>4</b><input type="range" min="1" max="8" step="1" value="4" data-spec-k aria-label="Draft length k"></label>
-                <label>draft acceptance α <b data-av>0.75</b><input type="range" min="0.3" max="0.95" step="0.05" value="0.75" data-spec-a aria-label="Draft acceptance rate alpha"></label>
+                <label>draft length k <b data-kv>4</b><input disabled type="range" min="1" max="8" step="1" value="4" data-spec-k aria-label="Draft length k"></label>
+                <label>draft acceptance α <b data-av>0.75</b><input disabled type="range" min="0.3" max="0.95" step="0.05" value="0.75" data-spec-a aria-label="Draft acceptance rate alpha"></label>
               </div>
               <dl class="spec__stats">
                 <div><dt>target passes</dt><dd data-s-steps>…</dd></div>
@@ -752,128 +617,218 @@
             </div>
             <p class="spec__legend" aria-hidden="true"><span class="k-draft">drafted</span><span class="k-ok">accepted for free</span><span class="k-bad">rejected</span><span class="k-fix">from the target model</span></p>
           </div>
-
-          <div class="lab__grid" id="lab-small" role="tabpanel" aria-labelledby="lab-tab-small" hidden>
-            <div class="toy" id="toy-temp">
+        </details>
+        <details class="row lab-demo" id="toy-temp" data-lab-demo>
+          <summary class="disclosure-summary">
+            <span class="demo-preview demo-preview--bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <strong>Sampling temperature</strong>
+            <span class="demo-caption">Tune how random token sampling is.</span>
+            <span class="disclosure-label" aria-hidden="true"><span class="expand-label">Expand</span><span class="collapse-label">Collapse</span><i></i></span>
+          </summary>
+          <div class="row__body">
+            <p class="section-intro" data-lab-status role="status" hidden></p>
               <div class="toy__stage">
                 <p class="toy__prompt">The KV cache stores the <span class="toy__blank" data-pick>____</span></p>
                 <div class="toy__bars" data-bars></div>
               </div>
               <div class="toy__ctrl">
-                <label>temperature <b data-tv>1.0</b><input type="range" min="0.1" max="2" step="0.05" value="1" data-t aria-label="Sampling temperature"></label>
-                <button class="btn btn--ghost btn--sm" type="button" data-sample>Sample</button>
+                <label>temperature <b data-tv>1.0</b><input disabled type="range" min="0.1" max="2" step="0.05" value="1" data-t aria-label="Sampling temperature"></label>
+                <button disabled class="control" type="button" data-sample>Sample</button>
               </div>
-              <h4>Temperature</h4>
               <p>Low sharpens, high flattens. Drag, then sample.</p>
-            </div>
-
-            <div class="toy" id="toy-lr">
+          </div>
+        </details>
+        <details class="row lab-demo" id="toy-lr" data-lab-demo>
+          <summary class="disclosure-summary">
+            <span class="demo-preview demo-preview--loss" aria-hidden="true">
+              <svg viewBox="0 0 120 64">
+                <path class="demo-axis" d="M8 8v47h104"/>
+                <path d="M15 11c6 13 21 23 35 29 16 7 36 8 61 8"/>
+                <circle cx="30" cy="29" r="3"/><circle cx="53" cy="41.5" r="3"/><circle cx="82" cy="47" r="3"/>
+              </svg>
+            </span>
+            <strong>Learning rate</strong>
+            <span class="demo-caption">Tune step size in gradient descent.</span>
+            <span class="disclosure-label" aria-hidden="true"><span class="expand-label">Expand</span><span class="collapse-label">Collapse</span><i></i></span>
+          </summary>
+          <div class="row__body">
+            <p class="section-intro" data-lab-status role="status" hidden></p>
               <div class="toy__stage toy__stage--canvas"><canvas data-canvas aria-label="Gradient descent on an elongated quadratic loss" role="img"></canvas><span class="toy__readout" data-readout>loss …</span></div>
               <div class="toy__ctrl">
-                <label>learning rate <b data-lrv>0.10</b><input type="range" min="0.01" max="0.19" step="0.005" value="0.1" data-lr aria-label="Learning rate"></label>
-                <button class="btn btn--ghost btn--sm" type="button" data-run>Run</button>
+                <label>learning rate <b data-lrv>0.10</b><input disabled type="range" min="0.01" max="0.19" step="0.005" value="0.1" data-lr aria-label="Learning rate"></label>
+                <button disabled class="control" type="button" data-run>Run</button>
               </div>
-              <h4>Learning rate</h4>
               <p>Too small crawls. Past 0.167 it diverges.</p>
-            </div>
-
-            <div class="toy" id="toy-attn">
+          </div>
+        </details>
+        <details class="row lab-demo" id="toy-attn" data-lab-demo>
+          <summary class="disclosure-summary">
+            <span class="demo-preview demo-preview--attention" aria-hidden="true">
+              <svg viewBox="0 0 64 64">
+                <g class="demo-axis">
+                  <rect x="17" y="2" width="12" height="12" rx="2"/><rect x="32" y="2" width="12" height="12" rx="2"/><rect x="47" y="2" width="12" height="12" rx="2"/>
+                  <rect x="32" y="17" width="12" height="12" rx="2"/><rect x="47" y="17" width="12" height="12" rx="2"/><rect x="47" y="32" width="12" height="12" rx="2"/>
+                </g>
+                <g>
+                  <rect x="2" y="2" width="12" height="12" rx="2"/>
+                  <rect x="2" y="17" width="12" height="12" rx="2"/><rect x="17" y="17" width="12" height="12" rx="2"/>
+                  <rect x="2" y="32" width="12" height="12" rx="2"/><rect x="17" y="32" width="12" height="12" rx="2"/><rect x="32" y="32" width="12" height="12" rx="2"/>
+                  <rect x="2" y="47" width="12" height="12" rx="2"/><rect x="17" y="47" width="12" height="12" rx="2"/><rect x="32" y="47" width="12" height="12" rx="2"/><rect x="47" y="47" width="12" height="12" rx="2"/>
+                </g>
+              </svg>
+            </span>
+            <strong>Causal attention</strong>
+            <span class="demo-caption">Explore which tokens each word can attend to.</span>
+            <span class="disclosure-label" aria-hidden="true"><span class="expand-label">Expand</span><span class="collapse-label">Collapse</span><i></i></span>
+          </summary>
+          <div class="row__body">
+            <p class="section-intro" data-lab-status role="status" hidden></p>
               <div class="toy__stage">
                 <p class="toy__sent" data-sent></p>
                 <p class="toy__hint" data-hint>Select a token</p>
               </div>
               <div class="toy__ctrl toy__ctrl--static"><span>causal mask · illustrative weights</span></div>
-              <h4>Causal attention</h4>
               <p>Each word can attend only to itself and earlier words. Select one to see how.</p>
-            </div>
           </div>
-
-          <div class="tokz" id="toy-tok" role="tabpanel" aria-labelledby="lab-tab-tokens" hidden>
-            <div class="tokz__head">
-              <h4>Tokenizer, the step before BPE <span class="spec__tag">type anything</span></h4>
-              <p>The split GPT-2 makes before BPE, live. Your name costs more tokens than "the".</p>
-            </div>
-            <label class="tokz__in"><span aria-hidden="true">›</span><input type="text" value="Driving LLMs at 780 tok/s." aria-label="Text to tokenize" spellcheck="false" autocomplete="off" data-tok-in></label>
+        </details>
+        <details class="row lab-demo" id="toy-tok" data-lab-demo>
+          <summary class="disclosure-summary">
+            <span class="demo-preview demo-preview--tokens demo-preview--split" aria-hidden="true"><i>hello</i><i>␣world</i><i>!</i></span>
+            <strong>GPT-2 tokenizer</strong>
+            <span class="demo-caption">See how GPT-2 splits text before encoding.</span>
+            <span class="disclosure-label" aria-hidden="true"><span class="expand-label">Expand</span><span class="collapse-label">Collapse</span><i></i></span>
+          </summary>
+          <div class="row__body">
+            <p class="section-intro" data-lab-status role="status" hidden></p>
+            <p>See how GPT-2 splits text before byte-pair encoding.</p>
+            <label class="tokz__in"><span aria-hidden="true">›</span><input disabled type="text" value="Driving LLMs at 780 tok/s." aria-label="Text to tokenize" spellcheck="false" autocomplete="off" data-tok-in></label>
             <p class="tokz__out" data-tok-out aria-hidden="true"></p>
             <p class="tokz__stats" aria-live="polite"><span><b data-tok-n>0</b> pre-tokens</span><span><b data-tok-c>0</b> characters</span><span><b data-tok-r>0</b> characters per token</span></p>
           </div>
-        </div>
+        </details>
       </div>
-    </section>
-
-    <!-- ============================== CONTACT ============================== -->
-    <section class="section contact" id="contact" data-kanji="縁">
-      <div class="axon" aria-hidden="true"><i></i></div>
-      <div class="wrap">
-        <p class="tag" data-reveal><span class="seal">六</span>Contact<em class="tag__jp" lang="ja">便り</em></p>
-        <h2 class="contact__title" data-reveal>If you've made it this far, you might as well <span class="accent">say hi.</span></h2>
-        <p class="contact__lede" data-reveal>Email is fastest. DMs on X work too.</p>
-        <p class="contact__time" data-reveal><i class="led" aria-hidden="true"></i><span>It's <b data-clock>--:--</b> in Jaipur (IST)<span data-tzdiff-long></span></span></p>
-
-        <div class="mail" data-reveal>
-          <a class="btn btn--primary btn--lg" href="mailto:tsmftxnikhil14@gmail.com">tsmftxnikhil14@gmail.com <span aria-hidden="true">↗</span></a>
-          <button class="btn btn--ghost btn--lg" type="button" id="copy-email" data-email="tsmftxnikhil14@gmail.com">Copy email</button>
-        </div>
-
-        <figure class="pond" data-pond data-reveal>
-          <canvas role="img" aria-label="A koi pond with lily pads and a bamboo spout. Tap the water and the koi come for the food."></canvas>
-          <figcaption class="pond__cap">
-            <span class="pond__k" lang="ja">鯉 <span lang="en">· tap the water to feed them</span></span>
-            <b class="pond__t">They come when you tap the water. I come when you send an email.</b>
-          </figcaption>
-        </figure>
-
-        <nav class="elsewhere" aria-label="Elsewhere" data-reveal>
-          <span class="elsewhere__k" lang="ja">他にも<small lang="en">elsewhere</small></span>
-          <div class="lanterns">
-            <a class="social" href="https://x.com/GonnabeNikhil" target="_blank" rel="noopener" aria-label="X: @GonnabeNikhil"><span class="lamp"><span class="lamp__body"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.9 1.2h3.7l-8 9.2 9.4 12.4h-7.4l-5.8-7.6-6.6 7.6H.5l8.6-9.8L0 1.2h7.6l5.2 6.9 6.1-6.9zm-1.3 19.4h2L6.5 3.2H4.3z"/></svg></span></span><span class="social__h">@GonnabeNikhil</span></a>
-            <a class="social" href="https://github.com/TryingtobeingNikhil" target="_blank" rel="noopener" aria-label="GitHub: TryingtobeingNikhil"><span class="lamp"><span class="lamp__body"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2 0 1.9 1.2 1.9 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6 0-3.2 0 0 1-.3 3.4 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.8 0 3.2.9.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1 .9 2.2v3.3c0 .3.1.7.8.6A12 12 0 0 0 12 .3"/></svg></span></span><span class="social__h">TryingtobeingNikhil</span></a>
-            <a class="social" href="https://www.linkedin.com/in/nikhil-mourya-36913a300/" target="_blank" rel="noopener" aria-label="LinkedIn: nikhil-mourya"><span class="lamp"><span class="lamp__body"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.4 20.5h-3.6v-5.6c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9v5.7H9.4V9h3.4v1.6c.5-.9 1.6-1.8 3.4-1.8 3.6 0 4.3 2.4 4.3 5.5zM5.3 7.4a2.1 2.1 0 1 1 0-4.2 2.1 2.1 0 0 1 0 4.2zM7.1 20.5H3.6V9h3.5z"/></svg></span></span><span class="social__h">nikhil-mourya</span></a>
-            <a class="social" href="https://www.instagram.com/not_nikhil14" target="_blank" rel="noopener" aria-label="Instagram: not_nikhil14"><span class="lamp"><span class="lamp__body"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg></span></span><span class="social__h">not_nikhil14</span></a>
-            <a class="social" href="https://dev-path.site" target="_blank" rel="noopener" aria-label="DevPath: DevPath"><span class="lamp"><span class="lamp__body"><b lang="ja">道</b></span></span><span class="social__h">DevPath</span></a>
+      <details class="row ask" id="ask" hidden>
+        <summary class="disclosure-summary">
+          <strong>Ask this page</strong>
+          <span class="disclosure-label" aria-hidden="true"><span class="expand-label">Expand</span><span class="collapse-label">Collapse</span><i></i></span>
+        </summary>
+        <div class="row__body">
+          <p class="section-intro">Searches the portfolio text in your browser.</p>
+          <form class="ask__form" data-ask-form role="search">
+            <input type="text" placeholder="Ask about projects, work, or writing…" aria-label="Ask a question about this page" autocomplete="off" spellcheck="false" data-ask-input>
+            <button class="control project__primary" type="submit">Ask</button>
+          </form>
+          <div class="ask__chips">
+            <button type="button" data-ask-q="What is PageServe?">What is PageServe?</button>
+            <button type="button" data-ask-q="Where has he worked?">Where has he worked?</button>
+            <button type="button" data-ask-q="What's the diamond dependency bug?">What's the diamond bug?</button>
+            <button type="button" data-ask-q="What is RLForge?">What is RLForge?</button>
           </div>
-        </nav>
+          <div class="ask__out" data-ask-out aria-live="polite" hidden>
+            <p class="ask__answer" data-ask-answer></p>
+            <p class="ask__src" data-ask-src></p>
+            <div class="ask__why">
+              <div class="ask__meter"><div class="ask__track"><i data-ask-fill></i><span class="ask__mark" aria-hidden="true"></span></div><p data-ask-verdict></p></div>
+              <ol class="ask__hits" data-ask-hits></ol>
+            </div>
+          </div>
+        </div>
+      </details>
+      <figure class="lab-quote">
+        <blockquote>What I cannot create, I do not understand.</blockquote>
+        <figcaption>Richard Feynman</figcaption>
+      </figure>
+    </section>
+
+    <section class="portfolio-section contrib" id="contrib" data-full-profile aria-labelledby="contrib-title">
+      <header class="contrib__head">
+        <div>
+          <h2 id="contrib-title">GitHub activity</h2>
+          <p class="contrib__period" data-contrib-period>Daily contributions and streaks</p>
+        </div>
+        <a class="textlink contrib__link" href="https://github.com/TryingtobeingNikhil" target="_blank" rel="noopener">View on GitHub <span aria-hidden="true">↗</span></a>
+      </header>
+      <p class="contrib__note" data-contrib-status role="status" hidden></p>
+      <div data-contrib-body hidden>
+        <dl class="contrib__stats">
+          <div><dt>Current streak</dt><dd data-contrib-current></dd></div>
+          <div><dt>Longest streak</dt><dd data-contrib-longest></dd></div>
+          <div><dt>Contributions</dt><dd data-contrib-total></dd></div>
+        </dl>
+        <div class="contrib__scroll">
+          <svg class="contrib__svg" id="contrib-svg" role="group" aria-label="Daily contribution calendar" aria-describedby="contrib-help"></svg>
+        </div>
+        <p id="contrib-help">Use the arrow keys to explore days, or Home and End to jump to the first or latest day.</p>
+        <div class="contrib__foot">
+          <p class="contrib__day" data-contrib-day aria-live="polite"></p>
+          <div class="contrib__legend" aria-hidden="true">Less <i data-l="0"></i><i data-l="1"></i><i data-l="2"></i><i data-l="3"></i><i data-l="4"></i> More</div>
+        </div>
+        <p class="contrib__hint" aria-hidden="true">Swipe for earlier days</p>
       </div>
     </section>
+
   </main>
 
-  <footer class="footer">
-    <div class="footer__scene" aria-hidden="true"><canvas id="scene-end"></canvas></div>
-    <div class="wrap">
-      <div class="outro">
-        <div class="signoff"><span class="seal seal--name" aria-hidden="true">ニ<br>キ<br>ル</span><p class="signoff__name">Nikhil Mourya</p></div>
-        <p class="outro__note">Thanks for reading all the way down. Most people stop at the headline.</p>
+  <footer class="site-footer" aria-label="Site footer">
+    <div class="column">
+      <section class="contact" id="contact" aria-labelledby="contact-title">
+        <h2 id="contact-title">Contact</h2>
+        <nav class="contact-links" aria-label="Contact and social links">
+          <a class="contact-icon contact-icon--mail" href="mailto:tsmftxnikhil14@gmail.com" aria-label="Email Nikhil" data-tip="Email"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="/assets/images/marks/lucide.svg#mail"/></svg></a>
+          <button class="contact-icon contact-icon--copy" type="button" id="copy-email" aria-label="Copy email" data-tip="Copy email" data-email="tsmftxnikhil14@gmail.com" hidden><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use data-copy-icon href="/assets/images/marks/lucide.svg?v=2#copy"/></svg></button>
+          <a class="contact-icon contact-icon--github social" href="https://github.com/TryingtobeingNikhil" aria-label="GitHub" data-tip="GitHub"><span class="brand-mark brand-mark--github" aria-hidden="true"></span></a>
+          <a class="contact-icon contact-icon--linkedin social" href="https://www.linkedin.com/in/nikhil-mourya-36913a300/" aria-label="LinkedIn" data-tip="LinkedIn"><span class="brand-mark brand-mark--linkedin" aria-hidden="true"></span></a>
+          <a class="contact-icon contact-icon--x social" href="https://x.com/GonnabeNikhil" aria-label="X" data-tip="X"><span class="brand-mark brand-mark--x" aria-hidden="true"></span></a>
+          <a class="contact-icon contact-icon--instagram social" href="https://www.instagram.com/not_nikhil14" aria-label="Instagram" data-tip="Instagram"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="/assets/images/marks/lucide.svg?v=2#instagram"/></svg></a>
+        </nav>
+        <p class="copy-status" data-copy-status role="status"></p>
+      </section>
+      <div class="footer-row">
+        <span class="footer-identity"><img src="/assets/images/logo.png?v=7" width="22" height="22" alt=""> <span>Nikhil Mourya <span data-visits hidden><b data-visits-n></b> <span data-visits-word>visitors</span></span></span></span>
+        <a class="footer-top" href="#top" aria-label="Back to top" title="Back to top"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="/assets/images/marks/lucide.svg?v=2#sparkles"/></svg></a>
       </div>
-      <p class="footer__inner">
-        <span>© 2026 · Jaipur</span>
-        <span class="visits" data-visits hidden><b data-visits-n></b> <span data-visits-word>visitors</span> so far</span>
-        <button class="footer__cmd" type="button" data-cmdk><span class="on-kbd"><kbd>⌘</kbd><kbd>K</kbd> search</span><span class="on-touch">search</span></button>
-        <a href="#top">back to the top ↑</a>
-      </p>
     </div>
+    <figure class="pond" data-pond hidden>
+      <figcaption class="pond__caption column">
+        <div><p class="pond__title">Koi pond</p><p class="pond__t">Tap the water to feed the koi.</p></div>
+        <div class="pond__actions">
+          <button class="control" type="button" data-pond-feed>Feed koi</button>
+          <button class="control" type="button" data-pond-pause>Pause pond</button>
+        </div>
+      </figcaption>
+      <canvas width="640" height="280" role="img" aria-label="Koi swimming in a garden stream"></canvas>
+    </figure>
   </footer>
 
-  <!-- Command palette -->
+  <nav class="search-dock" aria-label="Quick actions" data-search-dock hidden>
+    <button type="button" data-cmdk aria-haspopup="dialog" aria-controls="cmdk" aria-label="Search the site">
+      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="/assets/images/marks/lucide.svg#search"/></svg>
+      <span>Search, or say hi…</span>
+    </button>
+    <a href="#lab" aria-label="Interactive lab"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="/assets/images/marks/lucide.svg#flask-conical"/></svg></a>
+    <a href="mailto:tsmftxnikhil14@gmail.com" aria-label="Email Nikhil"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="/assets/images/marks/lucide.svg#mail"/></svg></a>
+    <kbd aria-hidden="true">/</kbd>
+  </nav>
+  <a class="top-control" href="#top" aria-label="Back to top" title="Back to top" data-top-control hidden><span><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="/assets/images/marks/lucide.svg?v=2#sparkles"/></svg></span></a>
+
   <dialog class="cmdk" id="cmdk" aria-label="Search the site">
-    <div class="cmdk__backdrop" data-cmdk-close aria-hidden="true"></div>
     <div class="cmdk__panel">
-      <div class="cmdk__input"><span aria-hidden="true">›</span><input type="text" placeholder="Search projects and articles…" aria-label="Search the site" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="cmdk-results" autofocus data-cmdk-input><button class="cmdk__close" type="button" data-cmdk-close aria-label="Close search">×</button></div>
+      <div class="cmdk__input"><input type="text" placeholder="Search projects and writing…" aria-label="Search the site" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="cmdk-results" autofocus data-cmdk-input><button class="cmdk__close" type="button" data-cmdk-close aria-label="Close search">×</button></div>
       <ul class="cmdk__list" id="cmdk-results" role="listbox" aria-label="Search results" data-cmdk-list></ul>
       <p class="cmdk__empty" role="status" data-cmdk-empty hidden></p>
-      <div class="cmdk__foot"><span><kbd>↑</kbd><kbd>↓</kbd> navigate</span><span><kbd>↵</kbd> open</span></div>
+      <div class="cmdk__foot"><span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span><span><kbd>Enter</kbd> Open</span></div>
     </div>
   </dialog>
 
   <!-- Private publishing panel: only opens for the site owner (see assets/js/publish.js) -->
   <dialog class="publish" id="publish" aria-labelledby="publish-title">
     <form class="publish__panel" data-publish-form novalidate>
-      <header class="publish__head">
+      <div class="publish__head">
         <div>
-          <p class="publish__k">Writing · visible only to you</p>
           <h2 id="publish-title" data-publish-title>Add an article</h2>
         </div>
-        <button type="button" class="publish__x" data-publish-close aria-label="Close"><kbd>esc</kbd></button>
-      </header>
+        <button type="button" class="control" data-publish-close aria-label="Close publishing">Close</button>
+      </div>
 
       <div class="publish__body" data-step="unlock">
         <label class="field"><span>Admin token</span><input type="password" name="token" autocomplete="current-password" spellcheck="false" placeholder="Paste your ADMIN_TOKEN"></label>
@@ -884,7 +839,7 @@
         <label class="field"><span>Link</span><input type="url" name="url" inputmode="url" spellcheck="false" placeholder="https://x.com/i/article/…"></label>
         <label class="field"><span>Headline</span><input type="text" name="title" maxlength="200" placeholder="What the article is called"></label>
         <div class="field-row">
-          <label class="field"><span>Series</span><select name="series"></select></label>
+          <div class="field"><label for="publish-series">Series</label><select id="publish-series" name="series"></select></div>
           <label class="field" data-new-series hidden><span>New series name</span><input type="text" name="newSeries" maxlength="60"></label>
           <label class="field" data-tag hidden><span>Tag <em>optional</em></span><input type="text" name="tag" maxlength="24" placeholder="Essay"></label>
         </div>
@@ -898,32 +853,23 @@
 
       <div class="publish__list" data-publish-list hidden></div>
 
-      <footer class="publish__foot">
+      <div class="publish__foot">
         <p class="publish__msg" data-publish-msg role="status" aria-live="polite"></p>
         <button type="button" class="textlink" data-publish-signout hidden>Sign out</button>
-        <button type="button" class="btn btn--ghost btn--sm" data-publish-cancel hidden>Cancel edit</button>
-        <button type="submit" class="btn btn--primary btn--sm" data-publish-submit>Unlock</button>
-      </footer>
+        <button type="button" class="control" data-publish-cancel hidden>Cancel edit</button>
+        <button type="submit" class="control project__primary" data-publish-submit>Unlock</button>
+      </div>
     </form>
   </dialog>
 
-  <script src="./assets/js/season.js?v=3" defer></script>
-  <script src="./assets/js/scene.js?v=13" defer></script>
-  <script src="./assets/js/inkwash.js?v=2" defer></script>
-  <script src="./assets/js/japan.js?v=4" defer></script>
-  <script src="./assets/js/sando.js?v=9" defer></script>
-  <script src="./assets/js/koi.js?v=5" defer></script>
-  <script src="./assets/js/ambience.js?v=2" defer></script>
-  <script src="./assets/js/trail.js?v=4" defer></script>
-  <script src="./assets/js/main.js?v=21" defer></script>
-  <script src="./assets/data/articles.js?v=10" defer></script>
-  <script src="./assets/data/quotes.js?v=1" defer></script>
-  <script src="./assets/js/extras.js?v=26" defer></script>
-  <script type="module" src="./assets/js/activity.js?v=1"></script>
-  <script src="./assets/js/chapters.js?v=6" defer></script>
-  <script src="./assets/js/showcase.js?v=7" defer></script>
-  <script src="./assets/js/ask.js?v=7" defer></script>
-  <script src="./assets/js/publish.js?v=1" defer></script>
-  <script src="./assets/js/fun.js?v=10" defer></script>
+  <script src="/assets/js/main.js?v=28" defer></script>
+  <script type="module" src="/assets/js/night-cover.js?v=2"></script>
+  <script src="/assets/data/articles.js?v=11" defer></script>
+  <script src="/assets/js/chapters.js?v=7" defer></script>
+  <script type="module" src="/assets/js/extras.js?v=34"></script>
+  <script src="/assets/js/koi.js?v=7" defer></script>
+  <script src="/assets/js/ask.js?v=9" defer></script>
+  <script type="module" src="/assets/js/publish.js?v=2"></script>
+  <script type="module" src="/assets/js/activity.js?v=2"></script>
 </body>
 </html>

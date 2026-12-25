@@ -1,0 +1,299 @@
+[
+  {
+    "number": 849,
+    "title": "fix(cli): never report module progress over 100%",
+    "repository": "TrenTorch/TrenTorch",
+    "mergedAt": "2026-12-14T18:18:41Z",
+    "additions": 61,
+    "deletions": 2,
+    "avatar": "https://avatars.githubusercontent.com/u/323415706?s=64&v=4"
+  },
+  {
+    "number": 848,
+    "title": "fix(cli): write completion_dates as a list when resetting progress",
+    "repository": "TrenTorch/TrenTorch",
+    "mergedAt": "2026-12-14T18:18:36Z",
+    "additions": 40,
+    "deletions": 2,
+    "avatar": "https://avatars.githubusercontent.com/u/323415706?s=64&v=4"
+  },
+  {
+    "number": 847,
+    "title": "fix(profiling): handle tuple kernel_size in Profiler.count_flops",
+    "repository": "TrenTorch/TrenTorch",
+    "mergedAt": "2026-12-14T18:18:31Z",
+    "additions": 45,
+    "deletions": 2,
+    "avatar": "https://avatars.githubusercontent.com/u/323415706?s=64&v=4"
+  },
+  {
+    "number": 838,
+    "title": "fix(autograd): correct MatmulBackward gradient for 1-D @ 1-D",
+    "repository": "TrenTorch/TrenTorch",
+    "mergedAt": "2026-12-14T18:18:25Z",
+    "additions": 63,
+    "deletions": 0,
+    "avatar": "https://avatars.githubusercontent.com/u/323415706?s=64&v=4"
+  },
+  {
+    "number": 837,
+    "title": "fix(autograd): accumulate SliceBackward gradient for repeated indices",
+    "repository": "TrenTorch/TrenTorch",
+    "mergedAt": "2026-12-14T18:18:20Z",
+    "additions": 52,
+    "deletions": 8,
+    "avatar": "https://avatars.githubusercontent.com/u/323415706?s=64&v=4"
+  },
+  {
+    "number": 1,
+    "title": "Agent runtime from first principles + HiveMind on it",
+    "repository": "TryingtobeingNikhil/HiveMind",
+    "mergedAt": "2026-12-14T16:46:13Z",
+    "additions": 16614,
+    "deletions": 44,
+    "avatar": "https://avatars.githubusercontent.com/u/159306103?s=64&u=f2b75c91e09c2573e325b303141047539d1262b4&v=4"
+  },
+  {
+    "number": 1,
+    "title": "Ship Sketchbook v0.2 with light and dark modes",
+    "repository": "TryingtobeingNikhil/SystemDesign",
+    "mergedAt": "2026-12-06T15:16:58Z",
+    "additions": 21165,
+    "deletions": 710,
+    "avatar": "https://avatars.githubusercontent.com/u/159306103?s=64&u=f2b75c91e09c2573e325b303141047539d1262b4&v=4"
+  },
+  {
+    "number": 6,
+    "title": "Polish portfolio navigation, work, and GitHub activity",
+    "repository": "TryingtobeingNikhil/Portfolio",
+    "mergedAt": "2026-12-05T22:16:06Z",
+    "additions": 804,
+    "deletions": 680,
+    "avatar": "https://avatars.githubusercontent.com/u/159306103?s=64&u=f2b75c91e09c2573e325b303141047539d1262b4&v=4"
+  },
+  {
+    "number": 12,
+    "title": "test: make the double /index test deterministic on Python 3.10",
+    "repository": "TryingtobeingNikhil/CodeLens",
+    "mergedAt": "2026-11-11T13:32:40Z",
+    "additions": 16,
+    "deletions": 3,
+    "avatar": "https://avatars.githubusercontent.com/u/159306103?s=64&u=f2b75c91e09c2573e325b303141047539d1262b4&v=4"
+  },
+  {
+    "number": 1,
+    "title": "Hybrid search on SQLite + sqlite-vec, plus 25+ bug fixes",
+    "repository": "TryingtobeingNikhil/CodeLens",
+    "mergedAt": "2026-10-16T09:03:28Z",
+    "additions": 7659,
+    "deletions": 1691,
+    "avatar": "https://avatars.githubusercontent.com/u/159306103?s=64&u=f2b75c91e09c2573e325b303141047539d1262b4&v=4"
+  },
+  {
+    "number": 5,
+    "title": "A winding garden path through Experience, and a tidier Milky Way",
+    "repository": "TryingtobeingNikhil/Portfolio",
+    "mergedAt": "2026-10-11T19:41:06Z",
+    "additions": 340,
+    "deletions": 5,
+    "avatar": "https://avatars.githubusercontent.com/u/159306103?s=64&u=f2b75c91e09c2573e325b303141047539d1262b4&v=4"
+  },
+  {
+    "number": 4,
+    "title": "A quieter hero, glass nav, and a train through the village",
+    "repository": "TryingtobeingNikhil/Portfolio",
+    "mergedAt": "2026-10-11T15:03:33Z",
+    "additions": 256,
+    "deletions": 55,
+    "avatar": "https://avatars.githubusercontent.com/u/159306103?s=64&u=f2b75c91e09c2573e325b303141047539d1262b4&v=4"
+  },
+  {
+    "number": 3,
+    "title": "Quieter and shorter, and the last of the old site",
+    "repository": "TryingtobeingNikhil/Portfolio",
+    "mergedAt": "2026-10-11T14:06:08Z",
+    "additions": 450,
+    "deletions": 260,
+    "avatar": "https://avatars.githubusercontent.com/u/159306103?s=64&u=f2b75c91e09c2573e325b303141047539d1262b4&v=4"
+  },
+  {
+    "number": 2,
+    "title": "New share card (og.png) from the hero scene",
+    "repository": "TryingtobeingNikhil/Portfolio",
+    "mergedAt": "2026-10-11T12:10:46Z",
+    "additions": 49,
+    "deletions": 3,
+    "avatar": "https://avatars.githubusercontent.com/u/159306103?s=64&u=f2b75c91e09c2573e325b303141047539d1262b4&v=4"
+  },
+  {
+    "number": 1,
+    "title": "Redesign: a walk through old Japan, dusk to night",
+    "repository": "TryingtobeingNikhil/Portfolio",
+    "mergedAt": "2026-10-11T12:05:49Z",
+    "additions": 3235,
+    "deletions": 685,
+    "avatar": "https://avatars.githubusercontent.com/u/159306103?s=64&u=f2b75c91e09c2573e325b303141047539d1262b4&v=4"
+  },
+  {
+    "number": 1,
+    "title": "GPU world: engineering-drawing pass (package view + inside one SM)",
+    "repository": "TryingtobeingNikhil/DieAtlas",
+    "mergedAt": "2026-10-06T20:28:49Z",
+    "additions": 1211,
+    "deletions": 272,
+    "avatar": "https://avatars.githubusercontent.com/u/159306103?s=64&u=f2b75c91e09c2573e325b303141047539d1262b4&v=4"
+  },
+  {
+    "number": 2,
+    "title": "feat(web): RLForge marketing + explainer site",
+    "repository": "TryingtobeingNikhil/RLForge",
+    "mergedAt": "2026-09-28T12:33:46Z",
+    "additions": 12660,
+    "deletions": 0,
+    "avatar": "https://avatars.githubusercontent.com/u/159306103?s=64&u=f2b75c91e09c2573e325b303141047539d1262b4&v=4"
+  },
+  {
+    "number": 8,
+    "title": "Site: publish verified NVIDIA T4 benchmark results",
+    "repository": "TryingtobeingNikhil/vLLM_Inference_Engine",
+    "mergedAt": "2026-09-27T19:59:34Z",
+    "additions": 5906,
+    "deletions": 60,
+    "avatar": "https://avatars.githubusercontent.com/u/159306103?s=64&u=f2b75c91e09c2573e325b303141047539d1262b4&v=4"
+  },
+  {
+    "number": 7,
+    "title": "Fair speculative-decoding benchmarks; spec-aware KV sizing",
+    "repository": "TryingtobeingNikhil/vLLM_Inference_Engine",
+    "mergedAt": "2026-09-27T18:51:11Z",
+    "additions": 62,
+    "deletions": 19,
+    "avatar": "https://avatars.githubusercontent.com/u/159306103?s=64&u=f2b75c91e09c2573e325b303141047539d1262b4&v=4"
+  },
+  {
+    "number": 5,
+    "title": "site: describe the v3 engine + \"Where it's been tested\" + GPU results data",
+    "repository": "TryingtobeingNikhil/vLLM_Inference_Engine",
+    "mergedAt": "2026-09-27T18:07:21Z",
+    "additions": 1671,
+    "deletions": 624,
+    "avatar": "https://avatars.githubusercontent.com/u/159306103?s=64&u=f2b75c91e09c2573e325b303141047539d1262b4&v=4"
+  },
+  {
+    "number": 6,
+    "title": "Fix fp16 accuracy of batched decode attention; teacher-forced GPU smoke test",
+    "repository": "TryingtobeingNikhil/vLLM_Inference_Engine",
+    "mergedAt": "2026-09-27T18:07:20Z",
+    "additions": 1816,
+    "deletions": 681,
+    "avatar": "https://avatars.githubusercontent.com/u/159306103?s=64&u=f2b75c91e09c2573e325b303141047539d1262b4&v=4"
+  },
+  {
+    "number": 4,
+    "title": "Engine: real GPU batching over the paged KV cache, prefix caching, speculative decoding, Colab benchmarks",
+    "repository": "TryingtobeingNikhil/vLLM_Inference_Engine",
+    "mergedAt": "2026-09-27T17:42:52Z",
+    "additions": 6562,
+    "deletions": 3328,
+    "avatar": "https://avatars.githubusercontent.com/u/159306103?s=64&u=f2b75c91e09c2573e325b303141047539d1262b4&v=4"
+  },
+  {
+    "number": 3,
+    "title": "feat: PageServe block logo as site favicon",
+    "repository": "TryingtobeingNikhil/vLLM_Inference_Engine",
+    "mergedAt": "2026-09-27T16:26:07Z",
+    "additions": 18,
+    "deletions": 5,
+    "avatar": "https://avatars.githubusercontent.com/u/159306103?s=64&u=f2b75c91e09c2573e325b303141047539d1262b4&v=4"
+  },
+  {
+    "number": 2,
+    "title": "redesign: premium, playful UI for the PageServe site",
+    "repository": "TryingtobeingNikhil/vLLM_Inference_Engine",
+    "mergedAt": "2026-09-27T16:18:38Z",
+    "additions": 2899,
+    "deletions": 1825,
+    "avatar": "https://avatars.githubusercontent.com/u/159306103?s=64&u=f2b75c91e09c2573e325b303141047539d1262b4&v=4"
+  },
+  {
+    "number": 7,
+    "title": "Update README.md",
+    "repository": "TryingtobeingNikhil/AttentionIsALLICode",
+    "mergedAt": "2026-04-03T19:17:30Z",
+    "additions": 1,
+    "deletions": 1,
+    "avatar": "https://avatars.githubusercontent.com/u/159306103?s=64&u=f2b75c91e09c2573e325b303141047539d1262b4&v=4"
+  },
+  {
+    "number": 6,
+    "title": "README.md",
+    "repository": "TryingtobeingNikhil/AttentionIsALLICode",
+    "mergedAt": "2026-04-03T19:05:50Z",
+    "additions": 1,
+    "deletions": 1,
+    "avatar": "https://avatars.githubusercontent.com/u/159306103?s=64&u=f2b75c91e09c2573e325b303141047539d1262b4&v=4"
+  },
+  {
+    "number": 5,
+    "title": "Update README.md",
+    "repository": "TryingtobeingNikhil/AttentionIsALLICode",
+    "mergedAt": "2026-04-03T18:59:00Z",
+    "additions": 1,
+    "deletions": 1,
+    "avatar": "https://avatars.githubusercontent.com/u/159306103?s=64&u=f2b75c91e09c2573e325b303141047539d1262b4&v=4"
+  },
+  {
+    "number": 4,
+    "title": "Update README.md",
+    "repository": "TryingtobeingNikhil/AttentionIsALLICode",
+    "mergedAt": "2026-04-03T18:54:53Z",
+    "additions": 1,
+    "deletions": 1,
+    "avatar": "https://avatars.githubusercontent.com/u/159306103?s=64&u=f2b75c91e09c2573e325b303141047539d1262b4&v=4"
+  },
+  {
+    "number": 3,
+    "title": "Update README.md",
+    "repository": "TryingtobeingNikhil/AttentionIsALLICode",
+    "mergedAt": "2026-04-03T18:54:05Z",
+    "additions": 1,
+    "deletions": 1,
+    "avatar": "https://avatars.githubusercontent.com/u/159306103?s=64&u=f2b75c91e09c2573e325b303141047539d1262b4&v=4"
+  },
+  {
+    "number": 2,
+    "title": "Update README.md",
+    "repository": "TryingtobeingNikhil/AttentionIsALLICode",
+    "mergedAt": "2026-04-03T18:32:17Z",
+    "additions": 1,
+    "deletions": 1,
+    "avatar": "https://avatars.githubusercontent.com/u/159306103?s=64&u=f2b75c91e09c2573e325b303141047539d1262b4&v=4"
+  },
+  {
+    "number": 1,
+    "title": "Update README.md",
+    "repository": "TryingtobeingNikhil/Pruned-UNet-Biomedical-Segmentation",
+    "mergedAt": "2026-04-01T19:27:29Z",
+    "additions": 1,
+    "deletions": 1,
+    "avatar": "https://avatars.githubusercontent.com/u/159306103?s=64&u=f2b75c91e09c2573e325b303141047539d1262b4&v=4"
+  },
+  {
+    "number": 1,
+    "title": "v1.0",
+    "repository": "aprv10/Global_Arbitrage",
+    "mergedAt": "2026-03-13T17:20:15Z",
+    "additions": 5163,
+    "deletions": 6106,
+    "avatar": "https://avatars.githubusercontent.com/u/68725597?s=64&v=4"
+  },
+  {
+    "number": 1,
+    "title": "Refined transformer architecture by optimizing self-attention mechani…",
+    "repository": "TryingtobeingNikhil/AttentionIsALLICode",
+    "mergedAt": "2026-03-07T14:41:02Z",
+    "additions": 40341,
+    "deletions": 0,
+    "avatar": "https://avatars.githubusercontent.com/u/159306103?s=64&u=f2b75c91e09c2573e325b303141047539d1262b4&v=4"
+  }
+]

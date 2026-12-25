@@ -1,0 +1,526 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { after, before, test } from 'node:test';
+import { chromium } from 'playwright-core';
+
+const base = process.env.PORTFOLIO_URL || 'http://127.0.0.1:5501';
+const savedPulls = JSON.parse(readFileSync(new URL('../assets/data/pull-requests.json', import.meta.url), 'utf8'));
+const calendar = Array.from({ length: 365 }, (_, index) => ({
+  date: new Date(Date.UTC(2026, 11, 24) - (364 - index) * 86400000).toISOString().slice(0, 10),
+  count: index % 5,
+  level: index % 5,
+}));
+let browser;
+before(async () => {
+  browser = await chromium.launch({ executablePath: process.env.PORTFOLIO_CHROME || undefined });
+});
+after(() => browser?.close());
+
+async function withPage(options, run) {
+  const {
+    viewport = { width: 1440, height: 960 },
+    published = null,
+    activity = true,
+    repositories = true,
+    mergedPull = null,
+    ...contextOptions
+  } = options;
+  const context = await browser.newContext({ viewport, ...contextOptions });
+  const page = await context.newPage();
+  page.setDefaultTimeout(4500);
+  const errors = [];
+  const requests = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('request', request => requests.push(new URL(request.url()).pathname));
+  await context.route('**/api/now-playing', route => route.fulfill({
+    json: { title: 'Fixture track', artist: 'Fixture artist', url: 'https://open.spotify.com/track/fixture' },
+  }));
+  await context.route('**/api/visits', route => route.fulfill({ json: { visits: 42 } }));
+  await context.route('**/api/articles*', async route => {
+    const request = route.request();
+    if (!published) return route.fulfill({ status: 503, json: { error: 'Fixture API unavailable' } });
+    const check = new URL(request.url()).searchParams.has('check');
+    if (check || request.method() !== 'GET') {
+      if (request.headers().authorization !== 'Bearer portfolio-fixture') {
+        return route.fulfill({ status: 401, json: { error: 'Wrong admin token' } });
+      }
+      if (check) return route.fulfill({ json: { ok: true } });
+      const article = request.postDataJSON();
+      if (request.method() === 'POST') published.push({ ...article, id: 'fixture-article', views: Number(article.views) });
+      else Object.assign(published.find(item => item.id === article.id), article, { views: Number(article.views) });
+    }
+    return route.fulfill({ json: { items: published } });
+  });
+  await context.route('https://github-contributions-api.jogruber.de/**', route => activity
+    ? route.fulfill({ json: { contributions: calendar } })
+    : route.fulfill({ status: 429, json: { error: 'Fixture rate limit' } }));
+  await context.route('https://api.github.com/users/TryingtobeingNikhil/repos?**', route => repositories
+    ? route.fulfill({ json: [
+      { name: 'RLForge', pushed_at: new Date(Date.now() - 7200000).toISOString(), stargazers_count: 12, language: 'C++' },
+      { name: 'vLLM_Inference_Engine', pushed_at: new Date(Date.now() - 14400000).toISOString(), stargazers_count: 108, language: 'Python' },
+    ] })
+    : route.fulfill({ status: 429, json: { message: 'Fixture rate limit' } }));
+  await context.route('https://api.github.com/search/issues?**', route => mergedPull
+    ? route.fulfill({ json: { items: [mergedPull], total_count: 1 } })
+    : route.fulfill({ status: 429, json: { message: 'Fixture rate limit' } }));
+  await context.route('https://api.github.com/repos/TrenTorch/TrenTorch/pulls/10000', route =>
+    route.fulfill({ json: { additions: 22, deletions: 3 } }));
+
+  try {
+    await run(page, requests);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+}
+
+async function noPageOverflow(page) {
+  const size = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
+  assert.ok(size[0] <= size[1], `document scrolls horizontally: ${size.join(' / ')}`);
+}
+
+for (const width of [320, 390, 768, 1440]) {
+  test(`portfolio layout and media at ${width}px`, () => withPage({
+    viewport: { width, height: 920 },
+    hasTouch: width < 600,
+  }, async (page, requests) => {
+    await page.goto(base);
+    await page.getByRole('button', { name: 'everything', pressed: true }).waitFor();
+    await page.getByRole('heading', { name: 'Nikhil Mourya' }).waitFor();
+    const portrait = page.getByRole('img', { name: 'Portrait of Nikhil Mourya' });
+    assert.equal(await portrait.getAttribute('src'), '/assets/images/profile.jpg');
+    await portrait.evaluate(img => img.decode());
+    assert.equal(await portrait.evaluate(img => getComputedStyle(img.parentElement, '::before').content), 'none');
+    assert.equal(requests.includes('/assets/images/portrait.jpg'), false);
+    await page.getByRole('heading', { name: 'Projects', exact: true }).waitFor();
+    assert.equal(await page.locator('#experience').isVisible(), true);
+    assert.equal(await page.locator('#highlights li').count(), 4);
+    assert.ok(await page.locator('[data-jaipur-time]').isVisible());
+    assert.equal(await page.locator('#pageserve').evaluate(details => details.open), false);
+    assert.equal(await page.locator('.project-grid > .project').count(), 6);
+    assert.equal(await page.locator('.project-grid').evaluate(grid => getComputedStyle(grid).gridTemplateColumns.split(' ').length), width > 600 ? 2 : 1);
+    assert.equal(await page.locator('.search-dock').evaluate(dock => getComputedStyle(dock).position), 'fixed');
+    await page.locator('#pageserve summary').click();
+    const poster = page.locator('#pageserve-video');
+    const box = await poster.boundingBox();
+    assert.equal(await poster.getAttribute('poster'), '/assets/video/pageserve-poster.jpg?v=2');
+    assert.ok(Math.abs(box.width / box.height - 900 / 510) < 0.025);
+    assert.equal(requests.some(path => path.endsWith('.mp4')), false);
+    assert.equal(requests.some(path => path.endsWith('/lab.js')), false);
+    await noPageOverflow(page);
+
+    await page.getByRole('button', { name: '30 seconds', pressed: false }).click();
+    assert.equal(await page.locator('#experience').isVisible(), true);
+    assert.equal(await page.locator('#writing').isVisible(), false);
+    await page.reload();
+    await page.getByRole('button', { name: '30 seconds', pressed: true }).waitFor();
+    await page.getByRole('button', { name: 'Show everything' }).click();
+    await page.getByRole('heading', { name: 'Work', exact: true }).waitFor();
+    await page.locator('#rlforge summary').click();
+    await page.getByRole('link', { name: 'Backward-pass demo' }).waitFor();
+    await page.locator('#contrib').evaluate(section => section.scrollIntoView({ block: 'start' }));
+    const calendarFrame = page.locator('.contrib__scroll');
+    await page.locator('[data-contrib-day]').waitFor({ timeout: 9000 });
+    assert.ok(await calendarFrame.evaluate(el => el.scrollWidth > el.clientWidth));
+    await noPageOverflow(page);
+    await page.reload();
+    await page.getByRole('button', { name: 'everything', pressed: true }).waitFor();
+  }));
+}
+
+test('Lab has a consistent card grid and expands an experiment to the full column', async () => {
+  for (const width of [1440, 390]) {
+    await withPage({ viewport: { width, height: 900 } }, async (page, requests) => {
+      await page.goto(`${base}/#lab`);
+      const grid = page.locator('.demo-list');
+      await grid.waitFor();
+      await page.evaluate(() => document.fonts.ready);
+      const cards = grid.locator('.lab-demo');
+      assert.equal(await cards.count(), 6);
+      assert.equal(await cards.locator('.demo-preview:visible').count(), 6);
+      const bounds = await cards.evaluateAll(items => items.map(item => {
+        const { width, height, x, y } = item.getBoundingClientRect();
+        return { width, height, x, y };
+      }));
+      assert.ok(bounds.every(card => Math.abs(card.width - bounds[0].width) < 1));
+      assert.ok(bounds.every(card => Math.abs(card.height - bounds[0].height) < 1));
+      if (width === 1440) {
+        assert.equal(bounds[0].y, bounds[1].y);
+        assert.ok(bounds[1].x > bounds[0].x);
+      } else {
+        assert.equal(bounds[0].x, bounds[1].x);
+        assert.ok(bounds[1].y > bounds[0].y);
+      }
+      assert.equal(requests.some(path => path.endsWith('/lab.js')), false);
+      await cards.first().locator('summary').click();
+      assert.equal(await cards.first().locator('.demo-preview').isVisible(), false);
+      assert.equal((await cards.first().boundingBox()).width, (await grid.boundingBox()).width);
+      await noPageOverflow(page);
+    });
+  }
+});
+
+test('native disclosures, project fragments, walkthrough and lazy Lab', () => withPage({
+  reducedMotion: 'reduce',
+}, async (page, requests) => {
+  await page.goto(`${base}/#rlforge`);
+  const rlforge = page.locator('#rlforge');
+  await rlforge.getByRole('link', { name: 'Backward-pass demo' }).waitFor();
+  await rlforge.locator('summary').focus();
+  await page.keyboard.press('Space');
+  assert.equal(await rlforge.evaluate(details => details.open), false);
+  await page.locator('.profile__bio').getByRole('link', { name: 'RLForge' }).click();
+  assert.equal(await rlforge.evaluate(details => details.open), true);
+  assert.equal(requests.some(path => path.endsWith('/lab.js')), false);
+
+  await page.locator('#pageserve summary').click();
+  const walkthrough = page.waitForRequest(request => request.url().includes('pageserve.mp4'));
+  await page.getByRole('button', { name: 'Play PageServe walkthrough' }).click();
+  await walkthrough;
+  assert.ok(await page.locator('#pageserve-video').evaluate(video => video.controls));
+
+  await page.getByRole('link', { name: 'KV-cache demo' }).click();
+  const step = page.getByRole('button', { name: 'Step', exact: true });
+  await step.waitFor();
+  await page.waitForFunction(() => !document.querySelector('[data-kv-step]').disabled);
+  assert.equal(await page.locator('#kv-grid .kv-cell').count(), 64);
+  await step.focus();
+  await page.keyboard.press('Enter');
+  assert.ok(requests.includes('/assets/js/lab.js'));
+
+  await page.locator('#spec summary').click();
+  await page.getByRole('button', { name: 'Run simulation' }).click();
+  await page.waitForFunction(() => Number(document.querySelector('[data-s-steps]').textContent) > 0);
+  await page.locator('#toy-temp summary').click();
+  await page.getByRole('button', { name: 'Sample', exact: true }).click();
+  assert.notEqual(await page.locator('[data-pick]').textContent(), '____');
+  await page.locator('#toy-lr summary').click();
+  await page.getByRole('button', { name: 'Run', exact: true }).click();
+  assert.match(await page.locator('[data-readout]').textContent(), /step/);
+  await page.locator('#toy-attn summary').click();
+  await page.locator('#toy-attn').getByRole('button', { name: 'model' }).click();
+  assert.match(await page.locator('[data-hint]').textContent(), /attends most/);
+  await page.locator('#toy-tok summary').click();
+  await page.getByRole('textbox', { name: 'Text to tokenize' }).fill('one two three');
+  assert.equal(await page.locator('[data-tok-n]').textContent(), '3');
+  await noPageOverflow(page);
+}));
+
+test('deep link, search shortcuts and focus, writing and optional APIs', () => withPage({
+  viewport: { width: 390, height: 860 },
+  activity: false,
+  repositories: false,
+}, async page => {
+  await page.goto(`${base}/#writing/rlforge`);
+  const filter = page.getByRole('button', { name: 'RLForge', exact: true, pressed: true });
+  await filter.waitFor();
+  const dates = await page.locator('.article-row time').evaluateAll(times => times.map(time => time.dateTime));
+  assert.ok(dates.length > 1);
+  assert.deepEqual(dates, [...dates].sort().reverse());
+  const series = await page.locator('.article-row .row__meta').allTextContents();
+  assert.ok(series.every(label => label === 'RLForge'));
+  await page.getByRole('button', { name: '30 seconds' }).click();
+  assert.equal(await page.getByRole('heading', { name: 'Writing' }).isVisible(), false);
+
+  const search = page.getByRole('button', { name: /^Search/ });
+  const input = page.getByRole('combobox', { name: 'Search the site' });
+  await search.focus();
+  await page.keyboard.press('Control+k');
+  await input.waitFor();
+  await page.keyboard.press('ArrowDown');
+  assert.equal(await input.getAttribute('aria-activedescendant'), 'cmdk-option-1');
+  await page.keyboard.press('Escape');
+  assert.equal(await search.evaluate(button => button === document.activeElement), true);
+  await page.keyboard.press('/');
+  await input.fill('github activity');
+  await page.keyboard.press('Enter');
+  await page.waitForURL('**/#contrib');
+  const calendarTitle = page.getByRole('heading', { name: 'GitHub activity' });
+  await calendarTitle.waitFor();
+  await page.getByText('Calendar temporarily unavailable.', { exact: false }).waitFor();
+  await page.locator('#contrib').getByRole('link', { name: 'View on GitHub' }).waitFor();
+
+  await search.click();
+  await input.fill('RLForge series');
+  await page.getByRole('option', { name: /RLForge series/ }).click();
+  await page.waitForURL('**/#writing/rlforge');
+  await filter.waitFor();
+  await page.getByText('Fixture track', { exact: true }).waitFor();
+  await page.getByText('42 visitors', { exact: true }).waitFor();
+  assert.equal(await page.locator('[data-last-push]').isVisible(), false);
+  await page.goto(`${base}/#open-source`);
+  await page.getByRole('list', { name: 'Merged pull requests' }).waitFor();
+  assert.equal(await page.locator('[data-pr-count]').textContent(), `/ ${savedPulls.length} merged`);
+
+  await page.goto(`${base}/#toy-tok`);
+  const tokenizer = page.getByRole('textbox', { name: 'Text to tokenize' });
+  await tokenizer.fill('slash');
+  await tokenizer.press('/');
+  assert.equal(await page.locator('#cmdk').isVisible(), false);
+  assert.equal(await tokenizer.inputValue(), 'slash/');
+}));
+
+test('Open Source shows the saved merges and expands all PRs when GitHub is rate-limited', () => withPage({
+  viewport: { width: 390, height: 900 },
+}, async page => {
+  await page.goto(`${base}/#open-source`);
+  const lastPush = page.locator('[data-last-push]');
+  await lastPush.waitFor();
+  assert.equal(await lastPush.getAttribute('href'), 'https://github.com/TryingtobeingNikhil/RLForge');
+  assert.match(await lastPush.textContent(), /last push/);
+  const recent = page.getByRole('list', { name: 'Merged pull requests' });
+  await recent.waitFor();
+  assert.equal(await recent.getByRole('link').count(), 5);
+  const first = savedPulls[0];
+  assert.equal(await recent.getByRole('link').first().getAttribute('href'), `https://github.com/${first.repository}/pull/${first.number}`);
+  await recent.getByRole('img', { name: `${first.additions} lines added, ${first.deletions} lines deleted` }).first().waitFor();
+  await recent.locator('img').first().evaluate(image => image.decode());
+  const more = page.getByRole('button', { name: `Show all ${savedPulls.length}` });
+  await more.click();
+  assert.equal(await recent.getByRole('link').count(), savedPulls.length);
+  const fewer = page.getByRole('button', { name: 'Show fewer' });
+  assert.equal(await fewer.getAttribute('aria-expanded'), 'true');
+  await fewer.click();
+  assert.equal(await recent.getByRole('link').count(), 5);
+  assert.equal(await page.locator('#open-source').getByRole('link', { name: 'Python' }).locator('img').getAttribute('src'), '/assets/images/marks/python.svg');
+  const rasen = page.locator('#rasen-ai .role__badge img');
+  await rasen.evaluate(image => image.decode());
+  assert.equal(await rasen.getAttribute('src'), '/assets/images/marks/rasen.png');
+  assert.equal(await rasen.evaluate(image => getComputedStyle(image).filter), 'none');
+  await page.locator('[data-repo-stars="vLLM_Inference_Engine"]').getByText('108').waitFor();
+  await page.locator('#open-source').getByRole('link', { name: 'C++20' }).click();
+  await page.locator('#rlforge').getByRole('link', { name: 'Live demo' }).waitFor();
+  await noPageOverflow(page);
+}));
+
+test('Open Source adds new public merges and their diff counts to the local snapshot', () => withPage({
+  mergedPull: {
+    repository_url: 'https://api.github.com/repos/TrenTorch/TrenTorch',
+    number: 10000,
+    title: 'Add a newly merged PR',
+    pull_request: { merged_at: new Date(Date.parse(savedPulls[0].mergedAt) + 86400000).toISOString() },
+  },
+}, async page => {
+  await page.goto(`${base}/#open-source`);
+  const list = page.getByRole('list', { name: 'Merged pull requests' });
+  await list.getByRole('img', { name: '22 lines added, 3 lines deleted' }).first().waitFor();
+  assert.equal(await list.getByRole('link').first().getAttribute('href'), 'https://github.com/TrenTorch/TrenTorch/pull/10000');
+  assert.equal(await page.locator('[data-pr-count]').textContent(), `/ ${savedPulls.length + 1} merged`);
+}));
+
+test('footer koi draw under reduced motion and respond to both keyboard and touch', () => withPage({
+  viewport: { width: 390, height: 860 },
+  reducedMotion: 'reduce',
+  hasTouch: true,
+}, async page => {
+  await page.goto(base);
+  const logo = page.locator('.site-name img');
+  assert.equal(await logo.getAttribute('src'), '/assets/images/logo.png?v=7');
+  await logo.evaluate(image => image.decode());
+  const canvas = page.getByRole('img', { name: 'Koi swimming in a garden stream' });
+  await canvas.scrollIntoViewIfNeeded();
+  const feed = page.getByRole('button', { name: 'Feed koi' });
+  await page.waitForFunction(() => !document.querySelector('[data-pond-feed]').disabled);
+  const still = await canvas.evaluate(element => element.toDataURL());
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  assert.equal(await canvas.evaluate(element => element.toDataURL()), still);
+  await feed.press('Enter');
+  assert.notEqual(await canvas.evaluate(element => element.toDataURL()), still);
+  const fed = await canvas.evaluate(element => element.toDataURL());
+  await canvas.tap();
+  assert.notEqual(await canvas.evaluate(element => element.toDataURL()), fed);
+  await page.getByRole('button', { name: 'Play pond' }).click();
+  await page.getByRole('button', { name: 'Pause pond' }).click();
+  await page.getByRole('button', { name: 'Play pond' }).waitFor();
+  await noPageOverflow(page);
+}));
+
+test('contributions support keyboard, touch, and cached short view', () => withPage({
+  viewport: { width: 390, height: 860 },
+  hasTouch: true,
+}, async page => {
+  await page.goto(`${base}/#contrib`);
+  const selected = page.locator('[data-day][tabindex="0"]');
+  await selected.waitFor();
+  await selected.focus();
+  await page.keyboard.press('Home');
+  assert.match(await page.locator('[data-contrib-day]').textContent(), /Dec 25, 2025/);
+  await page.keyboard.press('ArrowDown');
+  assert.match(await page.locator('[data-contrib-day]').textContent(), /1 contribution$/);
+  await page.keyboard.press('End');
+  assert.match(await page.locator('[data-contrib-day]').textContent(), /Dec 24, 2026/);
+  await page.locator('[data-day="363"]').tap();
+  assert.equal(await selected.getAttribute('data-day'), '363');
+  await page.getByRole('button', { name: '30 seconds' }).click();
+  await page.reload();
+  await page.getByRole('button', { name: '30 seconds', pressed: true }).waitFor();
+  await page.getByRole('button', { name: 'everything', exact: true }).click();
+  await page.waitForFunction(() => document.querySelector('.contrib__scroll').scrollLeft > 0);
+  await noPageOverflow(page);
+}));
+
+test('writing merges published entries and the private flow handles invalid and valid authorization', () => withPage({
+  published: [{ id: 'initial', title: 'Existing published entry', series: 'Fixture essay', date: '2026-12-15', url: 'https://example.com/existing' }],
+}, async page => {
+  await page.goto(`${base}/#writing`);
+  await page.getByRole('link', { name: 'Existing published entry' }).waitFor();
+  assert.equal(await page.locator('.article-row:visible').count(), 3);
+  await page.getByRole('button', { name: /All writing/ }).click();
+  assert.ok(await page.locator('.article-row:visible').count() > 3);
+  await page.getByRole('button', { name: /Show less/ }).click();
+  assert.equal(await page.locator('.article-row:visible').count(), 3);
+  await page.goto(`${base}/#publish`);
+  const dialog = page.getByRole('dialog', { name: 'Unlock publishing' });
+  const token = dialog.getByLabel('Admin token');
+  await token.fill('wrong-fixture');
+  await dialog.getByRole('button', { name: 'Unlock', exact: true }).click();
+  await dialog.getByText(/401|wrong admin token/i).waitFor();
+  await token.fill('portfolio-fixture');
+  await dialog.getByRole('button', { name: 'Unlock', exact: true }).click();
+
+  const add = page.getByRole('dialog', { name: 'Add an article' });
+  await add.getByLabel('Link', { exact: true }).fill('https://example.com/test-article');
+  await add.getByLabel('Headline').fill('Fixture publish headline');
+  await add.getByLabel('Series', { exact: true }).selectOption('RLForge');
+  await add.getByLabel('Date', { exact: true }).fill('2026-12-24');
+  await add.getByRole('button', { name: 'Publish', exact: true }).click();
+  await add.getByText('“Fixture publish headline” is live on the site.').waitFor();
+  await add.locator('[data-id="fixture-article"]').getByRole('button', { name: 'Edit', exact: true }).click();
+  const edit = page.getByRole('dialog', { name: 'Edit article' });
+  await edit.getByLabel('Headline').fill('Fixture edited headline');
+  await edit.getByRole('button', { name: 'Save changes' }).click();
+  await add.getByText('Saved. The site is updated.').waitFor();
+  await add.getByRole('button', { name: 'Close publishing' }).click();
+  await page.locator('.profile__bio').getByRole('link', { name: 'build notes' }).click();
+  await page.getByRole('link', { name: 'Fixture edited headline' }).waitFor();
+  await page.getByRole('link', { name: 'Existing published entry' }).waitFor();
+}));
+
+test('the profile cover has a ridgeline and a brief meteor sequence without playback controls', () => withPage({
+  viewport: { width: 390, height: 850 },
+}, async page => {
+  await page.goto(base);
+  const cover = page.locator('[data-night-cover]');
+  await page.locator('[data-night-cover][data-moving="true"]').waitFor();
+  assert.equal(await cover.locator('canvas').evaluate(canvas => canvas.getContext('2d').getImageData(200, 80, 1, 1).data[3]), 255);
+  const terrain = await cover.locator('.night-cover__terrain').boundingBox();
+  const banner = await cover.boundingBox();
+  assert.ok(terrain.height > 20 && terrain.height < banner.height / 2);
+  assert.ok(Math.abs(terrain.y + terrain.height - banner.y - banner.height) < 1);
+  assert.equal(await cover.locator('button').count(), 0);
+  await cover.locator('.night-cover__meteor--late').evaluate(async meteor => {
+    await Promise.all(meteor.getAnimations().map(animation => animation.finished));
+  });
+  assert.equal(await cover.locator('.night-cover__meteor--late').evaluate(meteor => getComputedStyle(meteor).opacity), '0');
+  await page.getByText('always maintaining the eye contact with that single block of code like we have beef', { exact: true }).waitFor();
+  await page.locator('#contact').scrollIntoViewIfNeeded();
+  await page.locator('[data-night-cover][data-moving="false"]').waitFor({ state: 'attached' });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.locator('.footer-top').click();
+  await page.waitForURL('**/#top');
+  assert.equal(await cover.getAttribute('data-moving'), 'false');
+  assert.equal(await cover.locator('.night-cover__meteor').first().evaluate(meteor => meteor.getAnimations().length), 0);
+  await noPageOverflow(page);
+}));
+
+test('the four project marks load and the cache preview opens', () => withPage({
+  viewport: { width: 390, height: 850 },
+}, async page => {
+  await page.goto(`${base}/#projects`);
+  for (const project of ['HiveMind', 'CodeLens', 'Vectorless RAG', 'PEGASUS + LoRA']) {
+    const card = page.locator('.project-grid').getByRole('link', { name: new RegExp(project.replace('+', '\\+')) });
+    await card.locator('img.project__icon').evaluate(image => image.decode());
+  }
+  const demo = page.locator('#kv-viz');
+  await demo.locator('summary').getByText('Try the paged KV cache').click();
+  assert.ok(await demo.evaluate(element => element.open));
+}));
+
+test('the short view surfaces Highlights and Community and links straight to the maintainer feature', () => withPage({
+  viewport: { width: 390, height: 850 },
+}, async page => {
+  await page.goto(base);
+  await page.getByRole('button', { name: '30 seconds' }).click();
+  const highlights = page.getByRole('region', { name: 'Highlights' });
+  await highlights.getByRole('link', { name: /PageServe.*780/ }).waitFor();
+  await highlights.getByRole('link', { name: /HireBuddy.*10,000\+/ }).waitFor();
+  const community = page.getByRole('region', { name: 'Community' });
+  const ambassador = community.getByRole('link', { name: /GMI Cloud.*Ambassador/ });
+  assert.equal(await ambassador.getAttribute('href'), 'https://x.com/gmi_cloud');
+  assert.equal(await ambassador.locator('img').getAttribute('src'), '/assets/images/marks/gmi-cloud.png');
+  await ambassador.locator('img').evaluate(image => image.decode());
+  const work = await page.locator('#experience').boundingBox();
+  assert.ok((await highlights.boundingBox()).y < work.y);
+  assert.ok((await community.boundingBox()).y < work.y);
+
+  await page.getByRole('navigation', { name: 'Profile links' }).getByRole('link', { name: 'Open source' }).click();
+  await page.waitForURL('**/#open-source');
+  const openSource = page.getByRole('region', { name: /^Open source/ });
+  const maintainer = openSource.getByText('Maintainer', { exact: true });
+  await maintainer.waitFor();
+  assert.equal(await openSource.getByRole('link', { name: 'TrenTorch website' }).getAttribute('href'), 'https://trentorch.com/');
+  assert.equal(await openSource.getByRole('link', { name: 'TrenTorch repository' }).getAttribute('href'), 'https://github.com/TrenTorch/TrenTorch');
+  assert.ok((await maintainer.boundingBox()).y < (await openSource.getByRole('list', { name: 'Merged pull requests' }).boundingBox()).y);
+  await noPageOverflow(page);
+}));
+
+test('the theme sweep grows from the toggle in both directions and respects reduced motion', () => withPage({
+  viewport: { width: 390, height: 850 },
+}, async page => {
+  await page.goto(base);
+  const theme = page.locator('[data-theme-toggle]');
+  await theme.press('Enter');
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'light' &&
+    getComputedStyle(document.documentElement, '::view-transition-new(root)').animationName === 'theme-sweep');
+  const originMatches = await theme.evaluate(button => {
+    const bounds = button.getBoundingClientRect();
+    const mask = getComputedStyle(document.documentElement, '::view-transition-new(root)').maskImage;
+    return mask.includes(`at ${bounds.left + bounds.width / 2}px ${bounds.top + bounds.height / 2}px`);
+  });
+  assert.ok(originMatches);
+  await page.waitForFunction(() => !document.documentElement.hasAttribute('data-theme-sweep'));
+  await theme.click();
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark' &&
+    getComputedStyle(document.documentElement, '::view-transition-new(root)').animationName === 'theme-sweep');
+  await page.waitForFunction(() => !document.documentElement.hasAttribute('data-theme-sweep'));
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await theme.press('Enter');
+  assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
+  assert.equal(await page.locator('html').getAttribute('data-theme-sweep'), null);
+}));
+
+test('theme persists, icon links work, copy confirms, and 404 links route home', () => withPage({
+  permissions: ['clipboard-read', 'clipboard-write'],
+}, async page => {
+  await page.goto(base);
+  const theme = page.getByRole('button', { name: 'Switch to light theme' });
+  await theme.focus();
+  assert.equal(await theme.evaluate(button => getComputedStyle(button).outlineStyle), 'solid');
+  await page.keyboard.press('Enter');
+  await page.reload();
+  await page.getByRole('button', { name: 'Switch to dark theme' }).waitFor();
+  assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
+  const contact = page.getByRole('navigation', { name: 'Contact and social links' });
+  assert.equal(await contact.getByRole('link', { name: 'DevPath' }).count(), 0);
+  const email = contact.getByRole('link', { name: 'Email Nikhil' });
+  assert.match(await email.getAttribute('href'), /^mailto:/);
+  assert.equal(await contact.getByRole('link', { name: 'Instagram' }).textContent(), '');
+  await contact.getByRole('button', { name: 'Copy email' }).click();
+  await page.getByText('Email address copied.', { exact: true }).waitFor();
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), 'tsmftxnikhil14@gmail.com');
+  await page.goto(`${base}/404.html`);
+  await page.getByRole('heading', { name: 'Page not found' }).waitFor();
+  await page.getByRole('link', { name: 'Writing', exact: true }).click();
+  await page.getByRole('heading', { name: 'Writing', exact: true }).waitFor();
+}));
+
+test('full document, direct article links, and native disclosures work with JavaScript disabled', () => withPage({
+  javaScriptEnabled: false,
+}, async page => {
+  await page.goto(base);
+  await page.getByRole('heading', { name: 'Work', exact: true }).waitFor();
+  await page.getByRole('heading', { name: 'Lab', exact: true }).waitFor();
+  assert.ok(await page.locator('.article-row, .latest__title').count() >= 20);
+  await page.locator('#rlforge summary').click();
+  await page.getByRole('link', { name: 'Backward-pass demo' }).waitFor();
+}));

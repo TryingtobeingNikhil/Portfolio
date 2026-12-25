@@ -77,7 +77,9 @@ function mount(card) {
     const size = 12, gap = 3, pitch = size + gap, left = 31, top = 22;
     const pad = new Date(days[0].time).getUTCDay();
     const weeks = Math.ceil((days.length + pad) / 7);
-    svg.setAttribute('viewBox', `0 0 ${left + weeks * pitch + 2} ${top + pitch * 7 + 2}`);
+    const width = left + weeks * pitch + 2, height = top + pitch * 7 + 2;
+    svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+    svg.style.width = `${width}px`;
     const marks = document.createDocumentFragment();
     const mark = (type, attrs, text) => {
       const el = document.createElementNS(ns, type);
@@ -106,7 +108,20 @@ function mount(card) {
     selected = -1;
     select(days.length - 1);
     body.hidden = false;
-    scroll.scrollLeft = scroll.scrollWidth; // default to recent history on narrow screens
+    const showRecent = () => {
+      scroll.scrollLeft = scroll.scrollWidth;
+      card.querySelector('.contrib__hint').hidden = scroll.scrollWidth <= scroll.clientWidth;
+    };
+    if (scroll.clientWidth) showRecent();
+    else {
+      // A cached calendar can render before Full profile is visible.
+      const layout = new ResizeObserver(() => {
+        if (!scroll.clientWidth) return;
+        layout.disconnect();
+        showRecent();
+      });
+      layout.observe(scroll);
+    }
   }
 
   const indexOf = target => target.matches('[data-day]') ? Number(target.dataset.day) : -1;

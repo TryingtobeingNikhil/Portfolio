@@ -1,591 +1,247 @@
-/* Extras: time-zone line, token hover,
-   the three lab toys, and the ⌘K command palette. */
-(() => {
-  const $ = (s, el = document) => el.querySelector(s);
-  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const css = (v, d) => getComputedStyle(document.documentElement).getPropertyValue(v).trim() || d; // palette lives in main.css :root
-  const ACC = css('--accent-rgb', '205, 176, 124'), FG = css('--fg-rgb', '236, 235, 230');
-  const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+import './writing.js?v=2';
+import './pull-requests.js?v=3';
 
-  /* ---------------- writing: assets/data/articles.js + articles added from the site ---------------- */
-  // Articles published with the private "Add article" button live in /api/articles
-  // (netlify/functions/articles.mjs) and are merged into the series here.
-  // assets/js/publish.js drives the button through window.WRITING.
-  const compact = n => (n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'K' : String(n));
-  (function articles() {
-    const host = $('[data-articles]');
-    const base = window.ARTICLES;
-    if (!host || !Array.isArray(base)) return;
-    const latestBox = $('[data-latest]');
-    const views = items => items.reduce((n, a) => n + (a.views || 0), 0);
-    const day = d => { const t = new Date(`${d}T00:00:00`); return isNaN(t) ? '' : t.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); };
-    let extra = [];
+const $ = (selector, scope = document) => scope.querySelector(selector);
+const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];
+const esc = text => String(text).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-    // static series first, then each added article joins its series (or starts a new one)
-    function merged() {
-      const data = base.map(s => ({ ...s, items: s.items.map(a => ({ ...a })) }));
-      const seen = new Set(data.flatMap(s => s.items.map(a => a.url)));
-      extra.forEach(a => {
-        if (seen.has(a.url)) return;
-        seen.add(a.url);
-        let s = data.find(x => x.series.toLowerCase() === a.series.toLowerCase());
-        if (!s) data.push(s = { series: a.series, numbered: !a.tag, items: [] });
-        s.items.push({ ...a, live: true });
-      });
-      return data;
-    }
+function mountSearch(dialog) {
+  const input = $('[data-cmdk-input]', dialog);
+  const list = $('[data-cmdk-list]', dialog);
+  const empty = $('[data-cmdk-empty]', dialog);
+  const triggers = $$('[data-cmdk]');
+  const text = (scope, selector) => $(selector, scope)?.textContent.trim() || '';
+  const go = hash => () => window.PORTFOLIO.navigate(hash);
+  const openLink = href => () => window.open(href, '_blank', 'noopener');
+  let items = [], shown = [], selected = -1, returnFocus, priorOverflow;
 
-    /* ---------- the library: one list with series chips, sort and search ---------- */
-    // Grouped by series in reading order (long series show 5 parts until opened);
-    // flat when sorted by date or views, or while searching. The series filter
-    // lives in the URL (#writing/rlforge) so a series can be shared as one link.
-    const slug = name => name.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-    const chipsBox = $('[data-lib-chips]'), qBox = $('[data-lib-q]'), sortBox = $('[data-lib-sort]');
-    // One series at a time (a tab per series), five parts showing until opened.
-    const SHOW = 5, FOLD_ABOVE = 5, FRESH_DAYS = 10;
-    const st = { series: null, sort: 'order', q: '', open: new Set() };
-    let data = [];
-    let requested = null;
-
-    const defaultSeries = () => {
-      const newest = data.flatMap(s => s.items.map(a => ({ a, s }))).reduce((b, x) => (!b || `${x.a.date}|${x.a.added || ''}` > `${b.a.date}|${b.a.added || ''}` ? x : b), null);
-      return newest ? slug(newest.s.series) : (data[0] ? slug(data[0].series) : 'all');
-    };
-    const resolveSeries = series => series === 'all' || data.some(s => slug(s.series) === series) ? series : defaultSeries();
-
-    const fromHash = () => {
-      const m = location.hash.match(/^#writing\/([a-z0-9-]+)$/);
-      return m ? m[1] : null;
-    };
-    const setHash = () => {
-      const want = `#writing/${st.series}`;
-      if (location.hash !== want) history.replaceState(history.state, '', want);
+  function collect() {
+    items = [];
+    const add = (group, label, hint, run, keywords = '') => {
+      items.push({ group, label, hint, run, haystack: `${label} ${hint} ${keywords}`.toLowerCase() });
     };
 
-    function row(a, s, i, flat, maxV, newest) {
-      const n = s.numbered ? String(i + 1).padStart(2, '0') : esc(a.tag || '');
-      const age = (Date.now() - new Date(`${a.date}T00:00:00`)) / 864e5;
-      const flag = a === newest || age < FRESH_DAYS ? '<em class="art__flag is-new">new</em>'
-        : !flat && s.numbered && i === 0 && s.items.length > 2 ? '<em class="art__flag">start here</em>' : '';
-      const w = maxV && a.views ? Math.max(0.04, a.views / maxV) : 0;
-      return `<a class="art" href="${esc(a.url)}" target="_blank" rel="noopener"${a.note ? ` title="${esc(a.note)}"` : ''}>
-        <span class="art__n">${n}</span>
-        <span class="art__t">${esc(a.title)}${flag}</span>
-        ${flat ? `<span class="art__s">${esc(s.series)}</span>` : ''}
-        <span class="art__d">${esc(day(a.date))}</span>
-        <span class="art__v" aria-label="${a.views ? a.views.toLocaleString('en-US') + ' views' : 'views not counted yet'}"><i style="--w:${w.toFixed(3)}"></i><b>${a.views ? compact(a.views) : ''}</b></span>
-        <span class="art__go" aria-hidden="true">↗</span>
-      </a>`;
-    }
-
-    function draw() {
-      const all = data.flatMap(s => s.items.map((a, i) => ({ a, s, i })));
-      const maxV = Math.max(0, ...all.map(x => x.a.views || 0));
-      const newest = all.reduce((b, x) => (!b || `${x.a.date}|${x.a.added || ''}` > `${b.a.date}|${b.a.added || ''}` ? x : b), null)?.a;
-      const inSeries = x => st.series === 'all' || slug(x.s.series) === st.series;
-      const q = st.q.toLowerCase();
-      const hit = x => !q || `${x.a.title} ${x.s.series} ${x.a.tag || ''} ${x.a.note || ''}`.toLowerCase().includes(q);
-
-      if (chipsBox) {
-        const filters = [['all', 'All series', all.length], ...data.map(s => [slug(s.series), s.series, s.items.length])];
-        const existing = new Map([...chipsBox.children].map(b => [b.dataset.ls, b]));
-        filters.forEach(([key, name, count]) => {
-          let b = existing.get(key);
-          if (!b) {
-            b = document.createElement('button');
-            b.type = 'button'; b.dataset.ls = key;
-            b.append(document.createTextNode(`${name} `), document.createElement('i'));
-            chipsBox.append(b);
-          }
-          b.lastElementChild.textContent = count;
-          b.setAttribute('aria-pressed', String(st.series === key));
-          existing.delete(key);
-        });
-        existing.forEach(b => {
-          if (document.activeElement === b) chipsBox.firstElementChild?.focus({ preventScroll: true });
-          b.remove();
-        });
-      }
-
-      if (st.sort === 'order' && !q) {
-        host.innerHTML = data.map((s, idx) => ({ s, idx })).filter(({ s }) => st.series === 'all' || slug(s.series) === st.series).map(({ s, idx }) => {
-          const key = slug(s.series), open = st.open.has(key) || s.items.length <= FOLD_ABOVE;
-          const list = open ? s.items : s.items.slice(0, SHOW);
-          const v = views(s.items);
-          return `<section class="shelf" data-shelf="${key}" aria-label="${esc(s.series)}">
-            <h4 class="shelf__h" data-num="${'一二三四五六七八九十'[idx] || idx + 1}"><span class="series__title">${esc(s.series)}</span><span class="series__meta">${s.numbered ? `${s.items.length} part${s.items.length === 1 ? '' : 's'}` : `${s.items.length} pieces`}${v ? ` · ${compact(v)} views` : ''}</span></h4>
-            ${list.map((a, i) => row(a, s, i, false, maxV, newest)).join('')}
-            ${!open ? `<button class="shelf__more" type="button" data-lib-open="${key}">Show all ${s.items.length} <span aria-hidden="true">↓</span></button>` : ''}
-          </section>`;
-        }).join('');
-      } else {
-        let list = all.filter(x => inSeries(x) && hit(x));
-        if (st.sort === 'new') list.sort((x, y) => `${y.a.date}|${y.a.added || ''}`.localeCompare(`${x.a.date}|${x.a.added || ''}`));
-        else if (st.sort === 'top') list.sort((x, y) => (y.a.views || 0) - (x.a.views || 0));
-        host.innerHTML = list.length
-          ? `<div class="shelf is-flat">${list.map(x => row(x.a, x.s, x.i, true, maxV, newest)).join('')}</div>`
-          : `<p class="lib__empty">Nothing matches “${esc(st.q)}”. Try a shorter word, or <button type="button" data-lib-clear>clear the search</button>.</p>`;
-      }
-    }
-
-    if (chipsBox) chipsBox.addEventListener('click', e => {
-      const b = e.target.closest('[data-ls]');
-      if (!b) return;
-      requested = st.series = b.dataset.ls;
-      setHash(); draw();
+    $$('.feature').forEach(project => {
+      add('Projects', text(project, '.feature__name'), text(project, '.feature__kicker'), go(`#${project.id}`));
     });
-    host.addEventListener('click', e => {
-      const more = e.target.closest('[data-lib-open]');
-      if (more) {
-        const key = more.dataset.libOpen;
-        st.open.add(key); draw();
-        $$(`[data-shelf="${key}"] .art`, host)[SHOW]?.focus();
-        return;
-      }
-      if (e.target.closest('[data-lib-clear]')) { st.q = ''; if (qBox) qBox.value = ''; draw(); qBox && qBox.focus(); }
+    $$('.wx .row').forEach(project => {
+      add('Projects', text(project, '.wx__name'), text(project, '.row__meta'), go(`#${project.id}`), project.closest('.wx').dataset.cat);
     });
-    if (qBox) qBox.addEventListener('input', () => { st.q = qBox.value.trim(); draw(); });
-    if (sortBox) sortBox.addEventListener('change', () => { st.sort = sortBox.value; draw(); });
-    const applyHash = () => {
-      if (!/^#writing(?:\/|$)/.test(location.hash)) return;
-      requested = fromHash();
-      st.series = resolveSeries(requested);
-      draw();
-      const el = document.getElementById('writing');
-      if (el) el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
-    };
-    window.addEventListener('hashchange', applyHash);
+    [
+      ['about', 'About', 'profile'], ['projects', 'Projects', 'work'], ['works', 'More projects', 'work'],
+      ['experience', 'Experience', 'jobs'], ['writing', 'Writing', 'articles'], ['contrib', 'GitHub activity', 'contributions calendar'],
+      ['highlights', 'Highlights', 'results metrics'],
+      ['community', 'Community', 'gmi cloud ambassador hackathons codeforces'],
+      ['open-source', 'Open source', 'github trentorch maintainer repositories skills tools stack'],
+      ['lab', 'Lab', 'demos experiments'], ['contact', 'Contact', 'email socials'],
+    ].forEach(([id, label, keywords]) => add('Sections', label, 'Go to section', go(`#${id}`), keywords));
+    $$('[data-lab-demo]').forEach(demo => add('Lab', text(demo, 'summary strong'), 'Open demo', go(`#${demo.id}`)));
+    (window.ARTICLES_MERGED || []).forEach(({ series, items }) => {
+      add('Writing', `${series} series`, `${items.length} articles`, go(`#writing/${window.WRITING.slug(series)}`));
+      items.forEach(article => add('Writing', article.title, series, openLink(article.url), 'article'));
+    });
+    $$('.social').forEach(link => add('Links', link.getAttribute('aria-label') || link.textContent.trim(), 'External', openLink(link.href)));
+    if (window.PUBLISH?.isAdmin()) add('Actions', 'Add article', 'Publish', () => window.PUBLISH.open());
+  }
 
-    function render() {
-      data = merged();
-      window.ARTICLES_MERGED = data;
-      const total = data.reduce((n, s) => n + s.items.length, 0);
-      const totalViews = data.reduce((n, s) => n + views(s.items), 0);
-      // open on the series that holds the newest piece, unless the URL asks for one
-      st.series = resolveSeries(requested);
-      draw();
-
-      // the newest piece gets its own row, with the note written for it (if any)
-      if (latestBox) {
-        let best = null;
-        data.forEach(s => s.items.forEach((a, i) => {
-          const key = `${a.date || ''}|${a.added || ''}`;
-          if (!best || key > best.key) best = { a, s, i, key };
-        }));
-        if (best) {
-          const { a, s, i } = best;
-          const where = s.numbered ? `${s.series}, part ${i + 1}` : `${s.series}${a.tag ? ` · ${a.tag}` : ''}`;
-          latestBox.innerHTML = `
-            <a class="latest__row" href="${esc(a.url)}" target="_blank" rel="noopener">
-              <span class="latest__k"><b>Latest</b><i aria-hidden="true"></i>${esc(day(a.date))}</span>
-              <span class="latest__main">
-                <span class="latest__t">${esc(a.title)}</span>
-                ${a.note ? `<span class="latest__note">${esc(a.note)}</span>` : ''}
-              </span>
-              <span class="latest__where">${esc(where)}</span>
-              <span class="latest__go" aria-hidden="true">↗</span>
-            </a>`;
-          latestBox.hidden = false;
-        }
-      }
-
-      $$('[data-article-count]').forEach(el => { el.textContent = total; });
-      if (totalViews) $$('[data-article-views]').forEach(el => { el.textContent = compact(totalViews); });
-      $$('[data-series-views]').forEach(el => {
-        const s = data.find(x => x.series === el.dataset.seriesViews);
-        if (s && views(s.items)) el.textContent = compact(views(s.items));
-      });
-      document.dispatchEvent(new CustomEvent('writing:render'));
+  function select(index, scroll = true) {
+    list.children[selected]?.setAttribute('aria-selected', 'false');
+    selected = index;
+    const option = list.children[selected];
+    if (option) {
+      option.setAttribute('aria-selected', 'true');
+      input.setAttribute('aria-activedescendant', option.id);
+      if (scroll) option.scrollIntoView({ block: 'nearest' });
+    } else {
+      input.removeAttribute('aria-activedescendant');
     }
+  }
 
-    window.WRITING = {
-      set(items) { extra = Array.isArray(items) ? items : []; render(); },
-      extra: () => extra,
-      series: () => merged().map(s => ({ name: s.series, numbered: !!s.numbered })),
-      // used by ⌘K: show one series and bring the library into view
-      show(series) { requested = series ? slug(series) : 'all'; st.series = resolveSeries(requested); st.q = ''; if (qBox) qBox.value = ''; setHash(); draw(); },
-      slug,
-    };
-    const first = fromHash();
-    requested = first;
+  function render() {
+    const terms = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    shown = items.filter(item => terms.every(term => item.haystack.includes(term)));
+    input.setAttribute('aria-expanded', String(!!shown.length));
+    list.hidden = !shown.length;
+    empty.hidden = !!shown.length;
+    empty.textContent = shown.length ? '' : `No matches for “${input.value}”.`;
+    list.innerHTML = shown.map(({ group, label, hint }, index) =>
+      `<li class="cmdk__item" role="option" aria-selected="false" id="cmdk-option-${index}" data-index="${index}" aria-label="${esc(label)}, ${esc(hint)}, ${esc(group)}"><span>${esc(label)}</span><small>${esc(hint)}</small></li>`
+    ).join('');
+    list.scrollTop = 0;
+    select(shown.length ? 0 : -1, false);
+  }
+
+  function show(trigger = document.activeElement) {
+    if (dialog.open || $('dialog[open]')) return;
+    returnFocus = trigger;
+    priorOverflow = document.body.style.overflow;
+    collect();
+    input.value = '';
     render();
-    if (first) requestAnimationFrame(() => document.getElementById('writing')?.scrollIntoView());
-    fetch('/api/articles', { cache: 'no-store' })
-      .then(r => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then(d => { if (d && Array.isArray(d.items) && d.items.length) window.WRITING.set(d.items); })
-      .catch(() => { /* no function locally, or storage down: the static list stands */ });
-  })();
+    document.body.style.overflow = 'hidden';
+    dialog.showModal();
+    input.focus({ preventScroll: true });
+  }
 
-  /* ---------------- quote strip, from assets/data/quotes.js ---------------- */
-  (function quotes() {
-    const box = $('[data-quote]'), bank = window.QUOTES;
-    if (!box || !Array.isArray(bank) || !bank.length) return;
-    const text = $('[data-quote-text]', box), by = $('[data-quote-by]', box);
-    const KEY = 'quote:last';
-    let cur = -1;
-    try { cur = parseInt(sessionStorage.getItem(KEY) ?? '-1', 10); } catch (_) {}
-    const pickNext = () => {
-      if (bank.length === 1) return 0;
-      let i; do { i = Math.floor(Math.random() * bank.length); } while (i === cur);
-      return i;
-    };
-    const render = i => {
-      const q = bank[i];
-      text.textContent = q.text;
-      by.innerHTML = [q.by ? esc(q.by) : '', q.mine ? '<span class="mine">a favourite</span>' : ''].filter(Boolean).join(' · ') || '&nbsp;';
-      box.title = q.source || '';
-      cur = i;
-      try { sessionStorage.setItem(KEY, String(i)); } catch (_) {}
-    };
-    render(pickNext()); // new quote on every visit, never the same twice in a row
-    $('[data-quote-next]', box).addEventListener('click', () => {
-      if (reduce) { render(pickNext()); return; }
-      box.classList.add('is-swapping');
-      setTimeout(() => { render(pickNext()); box.classList.remove('is-swapping'); }, 300);
-    });
-  })();
+  function close() {
+    dialog.close();
+    document.body.style.overflow = priorOverflow;
+    returnFocus?.focus({ preventScroll: true });
+  }
 
-  /* ---------------- spotify: now playing / last played ---------------- */
-  // Data comes from the Netlify Function in netlify/functions/now-playing.mjs.
-  // If it isn't configured (or runs locally without Netlify), the block stays hidden.
-  (function spotify() {
-    const box = $('#spotify');
-    if (!box) return;
-    const ago = iso => {
-      const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
-      if (s < 90) return 'just now';
-      const m = Math.round(s / 60); if (m < 60) return `${m} min ago`;
-      const h = Math.round(m / 60); if (h < 24) return `${h}h ago`;
-      const d = Math.round(h / 24); return `${d} day${d === 1 ? '' : 's'} ago`;
-    };
-    let timer = 0;
-    const load = () => fetch('/api/now-playing', { cache: 'no-store' })
-      .then(r => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then(t => {
-        if (!t || !t.title) throw new Error('empty');
-        $('[data-spin-heading]', box).textContent = t.playing ? 'Now playing' : 'Last played';
-        $('[data-spin-title]', box).textContent = t.title;
-        $('[data-spin-artist]', box).textContent = t.artist;
-        const art = $('[data-spin-art]', box);
-        if (t.art) { art.src = t.art; art.alt = t.album ? `${t.album} cover` : ''; }
-        const link = box.matches('[data-spin-link]') ? box : $('[data-spin-link]', box); // in "Right now" the whole cell is the link
-        if (t.url && /^https:\/\/open\.spotify\.com\//.test(t.url)) link.href = t.url;
-        $('[data-spin-status]', box).innerHTML = t.playing
-          ? '<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>listening now'
-          : esc(t.playedAt ? ago(t.playedAt) : 'paused');
-        box.classList.toggle('is-live', !!t.playing);
-        if (window.FIELD) window.FIELD.tempo(t.playing ? 2.2 : 1); // the hero gets a heartbeat while I'm listening
-        box.hidden = false;
-        box.classList.add('is-in');
-        // refresh while the tab is open: every 30s when playing, 2 min otherwise
-        clearTimeout(timer);
-        timer = setTimeout(() => { if (!document.hidden) load(); }, t.playing ? 30000 : 120000);
-      })
-      .catch(() => { /* not configured or Spotify down: keep it hidden */ });
-    load();
-    document.addEventListener('visibilitychange', () => { if (!document.hidden && !box.hidden) load(); });
-  })();
+  function choose(index) {
+    const item = shown[index];
+    if (!item) return;
+    close();
+    item.run();
+  }
 
-  /* ---------------- signature, written when it scrolls into view ---------------- */
-  (function signature() {
-    const sig = $('#signature');
-    if (!sig) return;
-    const sign = () => sig.classList.add('is-signed');
-    if (reduce) { sign(); return; }
-    const start = () => new IntersectionObserver(([en], obs) => {
-      if (en.isIntersecting) { obs.disconnect(); setTimeout(sign, 150); }
-    }, { threshold: 0.6 }).observe(sig);
-    // wait for the script font, otherwise the first strokes are drawn in a fallback face
-    (document.fonts && document.fonts.load ? document.fonts.load("66px 'Mrs Saint Delafield'") : Promise.resolve()).then(start, start);
-  })();
+  input.addEventListener('input', render);
+  input.addEventListener('keydown', event => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      choose(selected);
+    } else if (shown.length && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+      event.preventDefault();
+      const direction = event.key === 'ArrowDown' ? 1 : -1;
+      select((selected + direction + shown.length) % shown.length);
+    }
+  });
+  list.addEventListener('pointermove', event => {
+    const option = event.target.closest('[data-index]');
+    if (event.pointerType === 'mouse' && option && Number(option.dataset.index) !== selected) {
+      select(Number(option.dataset.index), false);
+    }
+  });
+  list.addEventListener('click', event => {
+    const option = event.target.closest('[data-index]');
+    if (option) choose(Number(option.dataset.index));
+  });
+  dialog.addEventListener('cancel', event => { event.preventDefault(); close(); });
+  window.addEventListener('hashchange', () => { if (dialog.open) close(); });
+  dialog.addEventListener('click', event => {
+    if (event.target === dialog || event.target.closest('[data-cmdk-close]')) close();
+  });
+  triggers.forEach(button => {
+    button.hidden = false;
+    button.addEventListener('click', () => show(button));
+  });
+  $('[data-search-dock]').hidden = false;
+  document.addEventListener('keydown', event => {
+    if (event.defaultPrevented || event.isComposing || $('dialog[open]:not(#cmdk)')) return;
+    const editing = event.target.closest?.('input, textarea, select, [role="textbox"]') || event.target.isContentEditable;
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      if (dialog.open) close(); else show();
+    } else if (event.key === '/' && !event.metaKey && !event.ctrlKey && !event.altKey && !dialog.open && !editing) {
+      event.preventDefault();
+      show();
+    }
+  });
+}
 
-  /* ---------------- visitor counter (netlify/functions/visits.mjs) ---------------- */
-  (function visits() {
-    const box = $('[data-visits]');
-    if (!box) return;
-    const KEY = 'visit:last', WINDOW = 12 * 3600 * 1000;
-    let count = true;
+const dialog = $('#cmdk');
+if (dialog && typeof dialog.showModal === 'function') mountSearch(dialog);
+
+/* Optional Spotify metadata and visits. */
+const spotify = $('#spotify');
+if (spotify) {
+  let timer, loading = false;
+  async function loadSpotify() {
+    if (loading || document.hidden) return;
+    clearTimeout(timer);
+    loading = true;
     try {
-      const last = +localStorage.getItem(KEY) || 0;
-      count = Date.now() - last > WINDOW;
-      if (count) localStorage.setItem(KEY, String(Date.now()));
-    } catch (_) { /* storage blocked: still show the total, just don't count */ count = false; }
-    if (navigator.webdriver) count = false; // bots and test runners don't count
-    fetch('/api/visits', { method: count ? 'POST' : 'GET', cache: 'no-store' })
-      .then(r => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then(d => {
-        if (!d || !(d.visits > 0)) return;
-        $('[data-visits-n]', box).textContent = d.visits.toLocaleString('en-US');
-        $('[data-visits-word]', box).textContent = d.visits === 1 ? 'visitor' : 'visitors';
-        box.hidden = false;
-      })
-      .catch(() => { /* counter unavailable: stay hidden */ });
-  })();
+      const response = await fetch('/api/now-playing', { cache: 'no-store' });
+      if (!response.ok) return;
+      const track = await response.json();
+      if (!track?.title) { spotify.hidden = true; return; }
+      $('[data-spin-heading]', spotify).textContent = track.playing ? 'Now playing' : 'Last played';
+      $('[data-spin-title]', spotify).textContent = track.title;
+      $('[data-spin-artist]', spotify).textContent = track.artist || '';
+      if (typeof track.url === 'string' && track.url.startsWith('https://open.spotify.com/')) spotify.href = track.url;
+      spotify.hidden = false;
+      timer = setTimeout(loadSpotify, track.playing ? 30000 : 120000);
+    } catch { /* keep the latest successful metadata */ }
+    finally { loading = false; }
+  }
+  loadSpotify();
+  document.addEventListener('visibilitychange', loadSpotify);
+}
 
-  /* ---------------- your time vs mine ---------------- */
-  (function tz() {
-    const IST = 330; // minutes east of UTC (Asia/Kolkata)
-    const mine = -new Date().getTimezoneOffset();
-    const diff = IST - mine;
-    const fmt = m => { const h = Math.floor(Math.abs(m) / 60), r = Math.abs(m) % 60; return `${h ? h + 'h' : ''}${h && r ? ' ' : ''}${r ? r + 'm' : ''}`; };
-    // Visitors already on IST (including me) just see the clock; everyone else gets the gap.
-    if (diff === 0) {
-      $$('[data-tzdiff], [data-tzdiff-long]').forEach(el => { el.textContent = ''; el.hidden = true; });
+async function loadRepositoryStats() {
+  const owner = 'TryingtobeingNikhil';
+  const cacheKey = 'portfolio:github-repositories:v2';
+  const lastPush = $('[data-last-push]');
+  const number = new Intl.NumberFormat('en-US');
+  const relative = new Intl.RelativeTimeFormat('en', { style: 'short' });
+  const expiration = 15 * 60 * 1000;
+
+  const repositoryUrl = name => `https://github.com/${owner}/${encodeURIComponent(name)}`;
+  function render(repositories) {
+    $$('[data-repo-stars]').forEach(label => {
+      const repo = repositories.find(({ name }) => name.toLowerCase() === label.dataset.repoStars.toLowerCase());
+      if (!Number.isSafeInteger(repo?.stargazers_count) || repo.stargazers_count < 1) return;
+      label.textContent = number.format(repo.stargazers_count);
+      label.setAttribute('aria-label', `${label.textContent} GitHub stars`);
+      label.hidden = false;
+    });
+
+    const pushed = repositories.filter(repo => !repo.fork && Number.isFinite(Date.parse(repo.pushed_at)))
+      .sort((a, b) => Date.parse(b.pushed_at) - Date.parse(a.pushed_at));
+    if (!pushed.length) return;
+
+    const [latest] = pushed;
+    const timestamp = Date.parse(latest.pushed_at);
+    const minutes = Math.max(0, Math.floor((Date.now() - timestamp) / 60000));
+    const time = $('time', lastPush);
+    time.dateTime = latest.pushed_at;
+    time.textContent = minutes >= 1440 ? relative.format(-Math.floor(minutes / 1440), 'day')
+      : minutes >= 60 ? relative.format(-Math.floor(minutes / 60), 'hour') : relative.format(-minutes, 'minute');
+    lastPush.href = repositoryUrl(latest.name);
+    lastPush.title = latest.name;
+    lastPush.hidden = false;
+
+  }
+
+  try {
+    const hit = JSON.parse(sessionStorage.getItem(cacheKey) || 'null');
+    if (hit && Date.now() - hit.savedAt < expiration && Array.isArray(hit.repositories)) {
+      render(hit.repositories);
       return;
     }
-    const short = `${fmt(diff)} ${diff > 0 ? 'ahead of' : 'behind'} you`;
-    $$('[data-tzdiff]').forEach(el => { el.textContent = short; });
-    $$('[data-tzdiff-long]').forEach(el => { el.textContent = `, ${short}`; });
-  })();
+  } catch { /* use the public feed when storage is unavailable */ }
 
-  /* ---------------- tokenizer hover ---------------- */
-  $$('.tok[data-tokens]').forEach(el => {
-    const tokens = el.dataset.tokens.split('|');
-    const plain = el.textContent;
-    const split = () => {
-      if (el.classList.contains('is-split')) return;
-      el.innerHTML = tokens.map(t => `<span class="t">${esc(t)}</span>`).join('') +
-        `<span class="tok__tip" aria-hidden="true"><b>${tokens.length}</b> tokens · ${plain.length} chars</span>`;
-      el.classList.add('is-split');
-    };
-    const join = () => { el.classList.remove('is-split'); el.textContent = plain; };
-    el.setAttribute('aria-label', plain);
-    el.addEventListener('pointerenter', split);
-    el.addEventListener('pointerleave', join);
-    el.addEventListener('focus', split);
-    el.addEventListener('blur', join);
-  });
+  try {
+    const response = await fetch(`https://api.github.com/users/${owner}/repos?sort=pushed&per_page=100`);
+    if (!response.ok) return;
+    const body = await response.json();
+    if (!Array.isArray(body)) return;
+    const repositories = body.filter(repo => typeof repo?.name === 'string' && /^[a-z0-9._-]+$/i.test(repo.name))
+      .map(({ name, pushed_at, stargazers_count, fork }) => ({ name, pushed_at, stargazers_count, fork }));
+    render(repositories);
+    try {
+      sessionStorage.setItem(cacheKey, JSON.stringify({ savedAt: Date.now(), repositories }));
+    } catch { /* rendering also works without storage */ }
+  } catch { /* static repository links are already available */ }
+}
+if ($('[data-last-push]')) loadRepositoryStats();
 
-  /* ---------------- lab: temperature ---------------- */
-  (function temperature() {
-    const root = $('#toy-temp');
-    if (!root) return;
-    const cands = [['keys and values', 3.1], ['attention', 2.2], ['past tokens', 1.9], ['activations', 1.2], ['weights', 0.7], ['gradients', 0.3]];
-    const bars = $('[data-bars]', root), slider = $('[data-t]', root), tv = $('[data-tv]', root), pick = $('[data-pick]', root);
-    bars.innerHTML = cands.map(([w]) => `<div class="bar"><span>${w}</span><div class="bar__track"><div class="bar__fill"></div></div><b>0%</b></div>`).join('');
-    const rows = $$('.bar', bars);
-    let probs = [];
-    const update = () => {
-      const T = parseFloat(slider.value);
-      tv.textContent = T.toFixed(2);
-      const ex = cands.map(([, l]) => Math.exp(l / T));
-      const sum = ex.reduce((a, b) => a + b, 0);
-      probs = ex.map(e => e / sum);
-      const max = Math.max(...probs);
-      rows.forEach((r, i) => {
-        $('.bar__fill', r).style.width = `${(probs[i] * 100).toFixed(1)}%`;
-        $('b', r).textContent = `${Math.round(probs[i] * 100)}%`;
-        r.classList.toggle('is-top', probs[i] === max);
-      });
-    };
-    slider.addEventListener('input', update);
-    $('[data-sample]', root).addEventListener('click', () => {
-      let u = Math.random(), i = 0;
-      while (i < probs.length - 1 && (u -= probs[i]) > 0) i++;
-      pick.textContent = cands[i][0];
-      rows.forEach((r, k) => r.classList.toggle('is-picked', k === i));
-    });
-    update();
-  })();
-
-  /* ---------------- lab: learning rate ---------------- */
-  (function learningRate() {
-    const root = $('#toy-lr');
-    if (!root) return;
-    const canvas = $('[data-canvas]', root), ctx = canvas.getContext('2d');
-    const slider = $('[data-lr]', root), lrv = $('[data-lrv]', root), readout = $('[data-readout]', root);
-    const A = 1, B = 12;                        // f(x, y) = ½(A x² + B y²)
-    const f = (x, y) => 0.5 * (A * x * x + B * y * y);
-    const start = [-3.6, 1.1];
-    let w = 0, h = 0, path = [], timer = 0;
-    const toPx = (x, y) => [w / 2 + x * (w / 9), h / 2 - y * (h / 3.4)];
-
-    function size() {
-      const r = canvas.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = r.width; h = r.height;
-      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    function draw() {
-      ctx.clearRect(0, 0, w, h);
-      // contours
-      for (let k = 1; k <= 7; k++) {
-        const c = 0.35 * k * k;
-        const rx = Math.sqrt((2 * c) / A) * (w / 9), ry = Math.sqrt((2 * c) / B) * (h / 3.4);
-        ctx.strokeStyle = `rgba(${FG}, ${0.12 - k * 0.012})`;
-        ctx.beginPath(); ctx.ellipse(w / 2, h / 2, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
-      }
-      ctx.fillStyle = `rgba(${ACC}, 0.9)`;
-      ctx.beginPath(); ctx.arc(w / 2, h / 2, 2.5, 0, Math.PI * 2); ctx.fill();
-      if (!path.length) return;
-      ctx.strokeStyle = `rgba(${ACC}, 0.8)`; ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      path.forEach(([x, y], i) => { const [px, py] = toPx(x, y); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); });
-      ctx.stroke();
-      path.forEach(([x, y], i) => {
-        const [px, py] = toPx(x, y);
-        ctx.fillStyle = i === path.length - 1 ? `rgb(${FG})` : `rgba(${ACC}, 0.7)`;
-        ctx.beginPath(); ctx.arc(px, py, i === path.length - 1 ? 3.5 : 1.8, 0, Math.PI * 2); ctx.fill();
-      });
-    }
-    function run() {
-      clearInterval(timer);
-      const lr = parseFloat(slider.value);
-      path = [start.slice()];
-      let step = 0;
-      const tick = () => {
-        const [x, y] = path[path.length - 1];
-        const nx = x - lr * A * x, ny = y - lr * B * y;
-        path.push([nx, ny]); step++;
-        const loss = f(nx, ny);
-        const diverged = !isFinite(loss) || Math.abs(ny) > 6;
-        readout.textContent = diverged ? `step ${step} · diverged` : `step ${step} · loss ${loss.toFixed(3)}`;
-        draw();
-        const done = diverged || step >= 40 || loss < 1e-3;
-        if (done) clearInterval(timer);
-        return done;
-      };
-      if (reduce) { while (!tick()) { /* finish without animation */ } } else timer = setInterval(tick, 90);
-    }
-    slider.addEventListener('input', () => { lrv.textContent = parseFloat(slider.value).toFixed(3).replace(/0$/, ''); });
-    $('[data-run]', root).addEventListener('click', run);
-    const redraw = () => { if (canvas.clientWidth) { size(); draw(); } };
-    new ResizeObserver(redraw).observe(canvas);
-    redraw();
-  })();
-
-  /* ---------------- lab: causal attention ---------------- */
-  (function attention() {
-    const root = $('#toy-attn');
-    if (!root) return;
-    const words = ['The', 'model', 'knows', 'when', 'it', "doesn't", 'know', 'enough'];
-    // hand-set links that a trained head might plausibly learn; everything else decays with distance
-    const links = { '4,1': 2.6, '6,2': 2.4, '5,4': 1.4, '7,6': 1.6, '2,1': 1.8, '3,2': 1.2, '7,2': 1.1 };
-    const weights = q => {
-      const s = words.map((_, k) => (k > q ? -Infinity : (links[`${q},${k}`] || 0) - 0.35 * (q - k) + (k === q ? 0.6 : 0)));
-      const ex = s.map(v => (v === -Infinity ? 0 : Math.exp(v)));
-      const z = ex.reduce((a, b) => a + b, 0);
-      return ex.map(e => e / z);
-    };
-    const sent = $('[data-sent]', root), hint = $('[data-hint]', root);
-    sent.innerHTML = words.map((wd, i) => `<button type="button" data-i="${i}">${esc(wd)}</button>`).join('');
-    const wordsEls = $$('button', sent);
-    const show = q => {
-      const w = weights(q);
-      const top = w.slice(0, q).map((v, k) => [v, k]).sort((a, b) => b[0] - a[0])[0];
-      wordsEls.forEach((sp, k) => {
-        sp.classList.toggle('is-q', k === q);
-        sp.classList.toggle('is-masked', k > q);
-        sp.style.background = k <= q ? `rgba(${ACC}, ${(w[k] * 0.85).toFixed(3)})` : '';
-        sp.style.color = k <= q && w[k] > 0.35 ? '#03140a' : '';
-      });
-      hint.textContent = top ? `Of earlier tokens, "${words[q]}" attends most to "${words[top[1]]}" (${Math.round(top[0] * 100)}%)` : `"${words[q]}" can only see itself`;
-    };
-    wordsEls.forEach((sp, i) => {
-      sp.addEventListener('pointerenter', () => show(i));
-      sp.addEventListener('focus', () => show(i));
-      sp.addEventListener('click', () => show(i));
-    });
-  })();
-
-  /* ---------------- ⌘K command palette ---------------- */
-  (function palette() {
-    const dlg = $('#cmdk');
-    if (!dlg) return;
-    const input = $('[data-cmdk-input]', dlg), list = $('[data-cmdk-list]', dlg), empty = $('[data-cmdk-empty]', dlg);
-    const email = ($('#copy-email') || {}).dataset?.email || '';
-    const txt = el => (el ? el.textContent.replace(/\s+/g, ' ').replace('↗', '').trim() : '');
-
-    // Built from the page itself (on every open) so the palette never drifts from the content.
-    let items = [];
-    const add = (group, label, hint, run, keys = '') => items.push({ group, label, hint, run, hay: `${label} ${hint} ${keys}`.toLowerCase() });
-    const go = hash => () => {
-      const el = document.querySelector(hash);
-      if (!el) return;
-      el.tabIndex = -1;
-      el.focus({ preventScroll: true });
-      el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
-    };
-    const open = href => () => window.open(href, '_blank', 'noopener');
-
-    const collect = () => {
-      items = [];
-      [['#about', 'About'], ['#projects', 'Work'], ['#experience', 'Experience'], ['#writing', 'Writing'], ['#lab', 'Lab'], ['#contact', 'Contact']]
-        .forEach(([h, l]) => add('Sections', l, 'jump', go(h), l === 'Work' ? 'section projects' : 'section'));
-      $$('.feature').forEach(f => { const a = $('[data-feature-repo]', f); if (a) add('Projects', txt($('.feature__name', f)), 'GitHub', open(a.href), txt($('.feature__kicker', f))); });
-      $$('.wx').forEach(li => add('Projects', txt($('.wx__name', li)), 'open', () => window.WORK && window.WORK.open(li), `${txt($('.wx__q', li))} ${li.dataset.cat}`));
-      [['agents', 'Agents & RAG'], ['models', 'Models'], ['tools', 'Tools'], ['research', 'Research']]
-        .forEach(([cat, label]) => add('Projects', `${label} projects`, 'filter', () => window.WORK && window.WORK.filter(cat, true), 'kind category filter'));
-      (window.ARTICLES_MERGED || []).forEach(s => {
-        add('Writing', `${s.series} series`, `${s.items.length} articles`, () => { window.WRITING.show(s.series); go('#writing')(); }, 'series articles read');
-        s.items.forEach(a => add('Writing', a.title, s.series, open(a.url), 'article'));
-      });
-      $$('.social').forEach(a => add('Links', (a.getAttribute('aria-label') || '').split(':')[0], txt($('.social__h', a)), open(a.href)));
-      if (email) add('Actions', 'Copy email', email, () => navigator.clipboard?.writeText(email), 'mail contact');
-      add('Actions', 'Back to top', 'scroll', go('#top'), 'home');
-      if (window.TERMINAL) add('Actions', 'Open terminal', 'press `', () => window.TERMINAL.open(), 'shell console command');
-      if (window.PUBLISH && window.PUBLISH.isAdmin()) add('Actions', 'Add article', 'publish', () => window.PUBLISH.open(), 'new write post');
-    };
-
-    let shown = [], sel = 0, lastFocus = null, priorOverflow = '';
-    const render = () => {
-      const q = input.value.trim().toLowerCase();
-      const terms = q.split(/\s+/).filter(Boolean);
-      shown = items.filter(it => terms.every(t => it.hay.includes(t)));
-      sel = Math.min(sel, Math.max(0, shown.length - 1));
-      input.setAttribute('aria-expanded', String(!!shown.length));
-      list.hidden = !shown.length;
-      empty.hidden = !!shown.length;
-      empty.textContent = shown.length ? '' : `No match for “${input.value}”`;
-      if (!shown.length) { list.replaceChildren(); input.removeAttribute('aria-activedescendant'); return; }
-      let html = '', g = '';
-      shown.forEach((it, i) => {
-        if (it.group !== g) { g = it.group; html += `<li class="cmdk__group" role="presentation">${g}</li>`; }
-        html += `<li class="cmdk__item" role="option" id="cmdk-${i}" data-i="${i}" aria-selected="${i === sel}"><span>${esc(it.label)}</span><small>${esc(it.hint)}</small></li>`;
-      });
-      list.innerHTML = html;
-      input.setAttribute('aria-activedescendant', `cmdk-${sel}`);
-      const cur = $(`#cmdk-${sel}`, list);
-      if (cur) cur.scrollIntoView({ block: 'nearest' });
-    };
-    const show = (trigger = document.activeElement) => {
-      const menu = $('#mobile-menu'), nav = $('#nav');
-      lastFocus = menu?.contains(trigger) ? $('.nav__toggle', nav) : trigger;
-      nav?.dispatchEvent(new Event('nav:close'));
-      collect();
-      input.value = ''; sel = 0;
-      dlg.showModal();
-      priorOverflow = document.body.style.overflow;
-      document.body.style.overflow = 'hidden';
-      input.focus({ preventScroll: true });
-      render();
-    };
-    const hide = () => {
-      dlg.close(); document.body.style.overflow = priorOverflow;
-      lastFocus?.focus({ preventScroll: true });
-    };
-    const choose = i => { const it = shown[i]; if (!it) return; hide(); it.run(); };
-
-    input.addEventListener('input', () => { sel = 0; render(); });
-    input.addEventListener('keydown', e => {
-      if (e.key === 'ArrowDown') { e.preventDefault(); sel = (sel + 1) % Math.max(1, shown.length); render(); }
-      else if (e.key === 'ArrowUp') { e.preventDefault(); sel = (sel - 1 + shown.length) % Math.max(1, shown.length); render(); }
-      else if (e.key === 'Enter') { e.preventDefault(); choose(sel); }
-    });
-    dlg.addEventListener('cancel', e => { e.preventDefault(); hide(); });
-    list.addEventListener('pointermove', e => { const li = e.target.closest('.cmdk__item'); if (li && +li.dataset.i !== sel) { sel = +li.dataset.i; render(); } });
-    list.addEventListener('click', e => { const li = e.target.closest('.cmdk__item'); if (li) choose(+li.dataset.i); });
-    $$('[data-cmdk-close]', dlg).forEach(b => b.addEventListener('click', hide));
-    $$('[data-cmdk]').forEach(b => b.addEventListener('click', () => show(b)));
-    document.addEventListener('keydown', e => {
-      const typing = /input|textarea|select/i.test(document.activeElement?.tagName || '');
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (dlg.open) hide(); else show(); }
-      else if (e.key === '/' && !dlg.open && !typing) { e.preventDefault(); show(); }
-    });
-    // Show Ctrl instead of ⌘ off Apple platforms
-    if (!/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) {
-      $$('kbd').forEach(k => { if (k.textContent === '⌘') k.textContent = 'Ctrl'; });
-    }
-  })();
-})();
+const visits = $('[data-visits]');
+if (visits) {
+  const key = 'visit:last';
+  let count = false;
+  try {
+    count = !navigator.webdriver && Date.now() - Number(localStorage.getItem(key)) > 12 * 3600000;
+    if (count) localStorage.setItem(key, Date.now());
+  } catch { /* use a read-only request when storage is unavailable */ }
+  fetch('/api/visits', { method: count ? 'POST' : 'GET', cache: 'no-store' })
+    .then(response => response.ok ? response.json() : null)
+    .then(data => {
+      if (!(data?.visits > 0)) return;
+      $('[data-visits-n]', visits).textContent = data.visits.toLocaleString('en-US');
+      $('[data-visits-word]', visits).textContent = data.visits === 1 ? 'visitor' : 'visitors';
+      visits.hidden = false;
+    })
+    .catch(() => { /* visits are optional */ });
+}

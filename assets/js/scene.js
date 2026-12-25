@@ -88,13 +88,32 @@
     return q;
   }
 
+  /* ---------------- the night walk ----------------
+     Leaving the village, the sky leans toward its night self: stars come out,
+     more windows come on, and past the halfway point the Milky Way arrives.
+     k runs 0 (you are at the gate) to 1 (deep night). */
+  function walkTune(p, k) {
+    if (!k) return p;
+    const n = tune(p, 'night');
+    const q = { ...p, moon: { ...p.moon } };
+    ['glow', 'rim', 'mist', 'far', 'mid', 'near', 'fg', 'light'].forEach(key => { q[key] = mix(p[key], n[key], k); });
+    q.sky = p.sky.map((c, i) => mix(c, n.sky[i], k));
+    q.moon.c = mix(p.moon.c, n.moon.c, k);
+    q.stars = p.stars + (n.stars - p.stars) * k;
+    const litP = p.lit ?? 0.68;
+    q.lit = litP + (0.95 - litP) * k; // everyone comes home as you walk on
+    q.day = k > 0.3 ? false : p.day;   // the moon earns its halo back
+    q.tod = k > 0.55 ? 'night' : p.tod;
+    return q;
+  }
+
   /* ---------------- one scene ---------------- */
   function makeScene(canvas, opts) {
     const host = canvas.parentElement;
     const ctx = canvas.getContext('2d');
     const M = 48; // margin painted around every layer, for parallax
     let WL = 0, moonX = 0, floats = [], reeds = [], viaY = 0, train = null, trainT = 1.5, chimneys = [], smoke = [], w = 0, h = 0, dpr = 1, ldpr = 1, nLayer = 0, pal, L = {}, stars = [], parts = [], flock = null, meteor = null, rope = null;
-    let time = 0, last = 0, raf = 0, visible = true, booted = false, tempo = 1;
+    let time = 0, last = 0, raf = 0, visible = true, booted = false, tempo = 1, walkK = 0;
     let mx = 0, my = 0, tx = 0, ty = 0, wind = 0, px = -1, py = -1, pt = 0, fade = null, tod = timeOfDay();
     if (!opts.end) document.documentElement.dataset.tod = tod;
 
@@ -276,6 +295,7 @@
     /* ---------- compose: paint every static layer for this size + season ---------- */
     function compose() {
       pal = tune(PAL[SEASON.get()], opts.end ? 'night' : tod);
+      if (!opts.end) pal = walkTune(pal, walkK); // the night walk deepens with scroll
       if (opts.river) pal = { ...pal, lit: 0.8 }; // the last scene: everyone is home
       nLayer = 0;
       const end = opts.end, wide = w > h, S = Math.min(w, h * 1.5) / 1000;
@@ -964,6 +984,24 @@
     SEASON.on(repaint);
     if (!opts.end) setInterval(() => { const t = timeOfDay(); if (t !== tod) { tod = t; document.documentElement.dataset.tod = t; repaint(); } }, 60000);
 
+    /* the night walk: scroll sets how far down the evening you are. Repaints
+       are stepped (a handful of dissolves for the whole walk), so it stays
+       cheap; the cross-fade makes each step a slow dissolve, not a cut. */
+    if (!opts.end && !reduce) {
+      let walkRaf = 0;
+      window.addEventListener('scroll', () => {
+        if (walkRaf) return;
+        walkRaf = requestAnimationFrame(() => {
+          walkRaf = 0;
+          if (!booted) return;
+          const k = Math.max(0, Math.min(1, window.scrollY / (window.innerHeight * 0.9)));
+          if (Math.abs(k - walkK) < 0.14) return;
+          walkK = k;
+          repaint();
+        });
+      }, { passive: true });
+    }
+
     // the painting uses no web fonts, so it does not wait for them
     const boot = () => { if (!resize()) { requestAnimationFrame(boot); return; } booted = true; still(); start(); };
     boot();
@@ -972,8 +1010,19 @@
 
   const hero = document.getElementById('scene');
   const heroScene = hero ? makeScene(hero, { seed: 7 }) : null;
+  // the last scene paints only when the walk is nearly over: no cost until then
   const tail = document.getElementById('scene-end');
-  if (tail) makeScene(tail, { end: true, seed: 19, poles: false, branch: false, river: true });
+  const makeTail = () => makeScene(tail, { end: true, seed: 19, poles: false, branch: false, river: true });
+  if (tail) {
+    if ('IntersectionObserver' in window) {
+      let made = false;
+      const io = new IntersectionObserver(es => {
+        if (made || !es.some(e => e.isIntersecting)) return;
+        made = true; io.disconnect(); makeTail();
+      }, { rootMargin: '600px 0px' });
+      io.observe(tail);
+    } else makeTail();
+  }
   // extras.js calls this while Spotify says I'm listening: the lanterns sway a little more
   window.FIELD = { tempo(v) { if (heroScene) heroScene.tempo(v); } };
 

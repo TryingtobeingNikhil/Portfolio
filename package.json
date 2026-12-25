@@ -2,8 +2,15 @@
   "name": "tryingtobenikhil-portfolio",
   "private": true,
   "type": "module",
-  "description": "Static site; dependencies here are only for Netlify Functions.",
+  "description": "Static engineering portfolio and Netlify Functions.",
   "dependencies": {
     "@netlify/blobs": "^11.1.1"
+  },
+  "scripts": {
+    "sync:writing": "node scripts/sync-writing-fallback.mjs",
+    "test": "node scripts/sync-writing-fallback.mjs --check && node --test tests/portfolio-smoke.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1"
   }
 }

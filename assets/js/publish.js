@@ -1,3 +1,5 @@
+import './writing.js?v=1';
+
 /* Private "Add article" button.
    Open the site with #publish once and enter the ADMIN_TOKEN set on Netlify; from then
    on this browser shows "Add article" in Writing (and in ⌘K). Articles are saved by

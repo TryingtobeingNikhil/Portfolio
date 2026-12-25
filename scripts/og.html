@@ -1,46 +1,79 @@
 <!DOCTYPE html>
-<!-- The share card (assets/images/og.png), drawn by the same code as the hero.
-     Regenerate with the site served on :5501:
-     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars \
-       --window-size=1200,630 --virtual-time-budget=8000 --screenshot=assets/images/og.png \
-       "http://localhost:5501/scripts/og.html?t=dusk" -->
-<html lang="en" data-season="autumn">
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Share card</title>
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono:wght@400&family=Shippori+Mincho:wght@500;600;700&display=block" rel="stylesheet">
+  <meta charset="utf-8">
+  <title>Portfolio share artwork</title>
+  <link rel="stylesheet" href="/assets/css/main.css?v=80">
+  <!-- Capture .share at 1200 × 630 for og.png. Capture .monogram at 192 × 192 for logo.png. -->
   <style>
-    html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: #0e1020; }
-    .card { position: relative; width: 1200px; height: 630px; overflow: hidden; }
-    #scene { position: absolute; inset: 0; width: 100%; height: 100%; }
-    .veil { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10, 11, 26, 0.72) 0%, rgba(10, 11, 26, 0.45) 40%, rgba(10, 11, 26, 0) 64%), linear-gradient(180deg, rgba(12, 14, 25, 0) 70%, rgba(12, 14, 25, 0.55) 100%); }
-    .copy { position: absolute; left: 72px; top: 92px; width: 820px; color: #f1ebdd; font-family: 'Geist', sans-serif; text-shadow: 0 2px 24px rgba(8, 9, 22, 0.6); }
-    .tag { display: flex; align-items: center; gap: 14px; font: 500 15px/1 'Shippori Mincho', serif; color: rgba(241, 235, 221, 0.7); letter-spacing: 0.12em; }
-    .seal { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 3px; background: #d4553b; color: #fbefe0; font: 700 17px/1 'Shippori Mincho', serif; letter-spacing: 0; transform: rotate(-4deg); box-shadow: inset 0 0 0 1.5px rgba(251, 239, 224, 0.5), inset 0 0 0 3px #d4553b; text-shadow: none; }
-    h1 { margin: 30px 0 0; font: 700 74px/1.04 'Shippori Mincho', serif; letter-spacing: -0.01em; }
-    h1 .line { display: block; font-size: 36px; font-weight: 600; line-height: 1.25; margin-top: 16px; white-space: nowrap; }
-    h1 b { color: #e4ad62; font-weight: 600; }
-    .sub { margin-top: 26px; font: 400 17px/1.5 'Geist', sans-serif; color: rgba(241, 235, 221, 0.82); }
-    .url { position: absolute; left: 72px; bottom: 46px; font: 400 15px/1 'Geist Mono', monospace; color: rgba(241, 235, 221, 0.75); letter-spacing: 0.02em; text-shadow: 0 1px 12px rgba(0, 0, 0, 0.8); }
-    .url i { font-style: normal; color: #e4ad62; }
-    .jp { position: absolute; right: 56px; top: 64px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
-    .kana { writing-mode: vertical-rl; font: 600 28px/1 'Shippori Mincho', serif; letter-spacing: 0.32em; color: rgba(241, 235, 221, 0.92); text-shadow: 0 0 22px rgba(10, 10, 26, 0.8); }
-    .seal--name { width: 32px; height: auto; padding: 8px 0; font-size: 14px; line-height: 1.2; transform: rotate(-3deg); }
+    .share {
+      width: 1200px;
+      height: 630px;
+      display: grid;
+      grid-template-columns: 1fr 450px;
+      grid-template-rows: 1fr auto;
+      gap: 0 35px;
+      padding: 71px 66px 47px;
+    }
+    .share__profile { align-self: center; }
+    .share__profile .profile__avatar { width: 106px; height: 106px; }
+    .share h1 { font-size: 64px; letter-spacing: -.055em; margin-top: 19px; }
+    .share__role { color: var(--muted); font-size: 25px; margin-top: 6px; }
+    .share__description { font-size: 22px; margin-top: 16px; max-width: 34ch; }
+    .share .project { min-width: 0; align-self: center; background: var(--surface); }
+    .share .project__summary { min-height: auto; }
+    .share .project__name { font-size: 24px; }
+    .share .project__subtitle { font-size: 17px; }
+    .share .project__panel { padding: 14px; }
+    .share .project__panel img { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: 7px; }
+    .share .project__panel p { margin-top: 10px; color: var(--accent); font: 550 17px var(--mono); }
+    .share__url { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; color: var(--muted); border-top: 1px solid var(--border); padding-top: 15px; font-size: 18px; }
+    .monogram {
+      position: relative;
+      width: 192px;
+      height: 192px;
+      isolation: isolate;
+      overflow: hidden;
+      background: linear-gradient(150deg, #263958, #111b31 58%, #162943);
+      border: 5px solid #425c81;
+      border-radius: 44px;
+    }
+    .mark-monitor { position: absolute; inset: 31px 14px 43px; border: 3px solid #7d9abf; border-radius: 29px; background: linear-gradient(158deg, #7194bc, #314968 63%); box-shadow: 0 5px 0 #0b172c; }
+    .mark-face { position: absolute; inset: 8px 8px 18px; border-radius: 20px; background: linear-gradient(145deg, #b7f1ff, #82b4f3 85%); box-shadow: inset 0 3px 5px #fff7; }
+    .mark-eye { position: absolute; top: 24px; width: 36px; height: 29px; border-radius: 9px; background: #162647; }
+    .mark-eye:first-child { left: 17px; }
+    .mark-eye:nth-child(2) { right: 17px; }
+    .mark-eye::after { content: ''; position: absolute; top: 7px; right: 6px; width: 12px; height: 12px; border-radius: 50%; background: #ecfaff; }
+    .mark-bridge { position: absolute; left: calc(50% - 14px); top: 33px; width: 28px; height: 6px; background: #162647; }
+    .mark-monitor::after { content: ''; position: absolute; right: 15px; bottom: 5px; width: 6px; height: 6px; border-radius: 50%; background: #f6acb7; }
+    .mark-base { position: absolute; left: 50%; bottom: 21px; width: 60px; height: 12px; border-radius: 7px 7px 5px 5px; transform: translateX(-50%); background: linear-gradient(#9cb7d4, #537097); }
+    .mark-base::before { content: ''; position: absolute; left: 18px; bottom: 12px; width: 24px; height: 12px; background: #55759d; }
+    .mark-star { position: absolute; top: 16px; right: 20px; width: 25px; height: 25px; background: #dcbbff; clip-path: polygon(50% 0, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0 50%, 36% 36%); }
   </style>
 </head>
 <body>
-  <div class="card hero">
-    <canvas id="scene"></canvas>
-    <div class="veil"></div>
-    <div class="copy">
-      <p class="tag"><span class="seal">夕</span>夕暮れの村 · a portfolio</p>
-      <h1>Nikhil Mourya.<span class="line">Reverse-engineering LLM inference and serving.<br>Driving LLMs at <b>780&nbsp;tok/s.</b></span></h1>
-      <p class="sub">ML engineer. LLM inference and multi-agent systems.<br>PageServe, a vLLM-style engine · RLForge, RL from scratch in C++.</p>
+  <div class="share">
+    <div class="share__profile">
+      <div class="profile__avatar"><img class="profile__portrait" src="/assets/images/profile.jpg" width="1083" height="1600" alt=""></div>
+      <h1>Nikhil Mourya</h1>
+      <p class="share__role">Machine learning engineer</p>
+      <p class="share__description">I build ML systems and write about how they work.</p>
     </div>
-    <p class="url"><i>›</i> tryingtobenikhil.space</p>
-    <div class="jp"><span class="kana">ニキル・マウリヤ</span><span class="seal seal--name">ニ<br>キ<br>ル</span></div>
+    <div class="project">
+      <div class="project__summary">
+        <div><p class="project__name">PageServe</p><p class="project__subtitle">LLM inference engine</p></div>
+      </div>
+      <div class="project__panel">
+        <img src="/assets/video/pageserve-poster.jpg?v=2" width="900" height="510" alt="PageServe walkthrough screenshot">
+        <p>780 tok/s in offline batching</p>
+      </div>
+    </div>
+    <p class="share__url"><img src="/assets/images/logo.png?v=7" width="25" height="25" alt="">tryingtobenikhil.space</p>
   </div>
-  <script src="../assets/js/season.js"></script>
-  <script src="../assets/js/scene.js"></script>
+  <div class="monogram" aria-hidden="true">
+    <span class="mark-base"></span>
+    <span class="mark-monitor"><span class="mark-face"><span class="mark-eye"></span><span class="mark-eye"></span><span class="mark-bridge"></span></span></span>
+    <span class="mark-star"></span>
+  </div>
 </body>
 </html>

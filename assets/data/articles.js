@@ -5,7 +5,8 @@
      1. Copy any line below and paste it into the right series.
      2. Change the title, url, date and views (views are optional; update them
         whenever you like, and the totals on the site recalculate).
-     3. Save, commit, push. Netlify redeploys in about 30 seconds.
+     3. Run npm run sync:writing to update the static HTML fallback.
+     4. Commit and push both files.
 
    Parts inside a series are listed in reading order (Part 1 first).
    To start a new series, add a new block with its own name.

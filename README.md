@@ -1,103 +1,71 @@
 # tryingtobenikhil.space
 
-Personal site of Nikhil Mourya: an evening walk through an old Japanese village, dusk to night.
-Plain HTML, CSS and JS: no framework, no build step, and no image or audio assets for the art.
-The village scenes, koi, and music are drawn or synthesised in code.
-Netlify deploys every push to `main`.
+Nikhil Mourya’s engineering portfolio. The site uses static HTML, CSS, and JavaScript, with Netlify Functions for published articles, Spotify metadata, and visits. Netlify deploys pushes to `main`.
 
-## Add a new article (from the site)
-
-The quickest way: publish straight from the site, no commit needed.
-
-1. One-time setup: in Netlify, go to Site configuration → Environment variables and add `ADMIN_TOKEN`
-   with a long random value (for example the output of `openssl rand -hex 24`). Redeploy once.
-2. Open https://tryingtobenikhil.space/#publish and paste that token. It is checked by the server and
-   remembered in that browser only.
-3. From then on, Writing shows **+ Add article** (also in ⌘K). Paste the link and headline, pick the
-   series, optionally add a line in your own words, and press Publish. It is live for everyone immediately.
-
-Articles added this way live in Netlify Blobs (`netlify/functions/articles.mjs`), are merged into the
-series from `assets/data/articles.js`, and can be edited (views too) or deleted from the same panel.
-The newest article, from either source, gets the "Latest" row with your note.
-
-## Add a new article (in code)
-
-1. Open `assets/data/articles.js`.
-2. Copy an existing line into the right series and change the `title`, `url` and `date`.
-3. Commit and push:
-
-   ```bash
-   git add assets/data/articles.js
-   git commit -m "Add article: <title>"
-   git push
-   ```
-
-The Writing section, the series counts, the article total in Highlights and ⌘K search all update from that file.
-
-## Add a quote
-
-The footer shows a random quote from `assets/data/quotes.js` on every visit. Add a line with `text`, `by` and (optionally) `source`, set `mine: true` for your own favourites, then commit and push.
-
-## Spotify "Now playing / Last played"
-
-The row in About is fed by a Netlify Function (`netlify/functions/now-playing.mjs`) at `/api/now-playing`.
-It stays hidden until these three environment variables are set in Netlify
-(Site configuration → Environment variables): `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `SPOTIFY_REFRESH_TOKEN`.
-
-1. Create an app at https://developer.spotify.com/dashboard and add the Redirect URI `http://127.0.0.1:8888/callback`.
-2. Get the refresh token (runs locally, only talks to Spotify):
-
-   ```bash
-   SPOTIFY_CLIENT_ID=xxx SPOTIFY_CLIENT_SECRET=yyy node scripts/spotify-token.mjs
-   ```
-
-3. Add the three values in Netlify and redeploy. Never commit them.
-
-## Hidden bits
-
-- **Backtick (`)** opens a terminal: `help`, `ls`, `cd writing`, `open pageserve`, `articles rlforge`, `temp 1.4`.
-- **↑↑↓↓←→←→BA** toggles debug mode: every chapter is outlined with its token count, DOM nodes and height.
-- **Writing filters are links**: `/#writing/rlforge` opens the library on one series.
-- **Seasons**: 春 夏 秋 冬 in the hero or the nav. The visitor's pick is remembered.
-- **Time of day**: the hero sky follows the time in Jaipur. `?t=dawn`, `?t=day`, `?t=dusk` or `?t=night` previews one.
-- **音** in the nav plays the original score and the village ambience.
-
-## Run it locally
+## Run locally
 
 ```bash
 python3 -m http.server 5501
 ```
 
-Then open http://localhost:5501.
+Open [localhost:5501](http://localhost:5501). Use [Netlify Dev](https://docs.netlify.com/api-and-cli-guides/cli-guides/local-development/) to exercise the functions. For local publishing, run `netlify dev --offline --no-open` with a disposable `ADMIN_TOKEN`. Netlify Dev uses a sandboxed local Blobs store.
 
-## Where things live
+## Writing
 
-| File | What it is |
+### Publish from the site
+
+1. Set `ADMIN_TOKEN` in the Netlify site environment and redeploy. Use a long random value.
+2. Open [the publishing panel](https://tryingtobenikhil.space/#publish) and enter the token. The server verifies it and the browser remembers it locally.
+3. Use **Add article** under Writing or in search to publish an HTTPS link and headline. Choose a series and optionally add a note for the Latest panel.
+
+Published entries live in Netlify Blobs and are merged with the local articles. The same panel can edit or delete entries added through it.
+
+### Add a local article
+
+Edit [assets/data/articles.js](assets/data/articles.js) with the title, URL, date, and optional note or views. Run `npm run sync:writing` to refresh the static HTML fallback, then commit both files. The writing list is newest first. Series links use fragments such as `/#writing/rlforge`.
+
+## Spotify metadata
+
+The profile shows the current or last played track when `/api/now-playing` returns one. Configure `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, and `SPOTIFY_REFRESH_TOKEN` in Netlify.
+
+1. Register a Spotify app and set its redirect URI to `http://127.0.0.1:8888/callback`.
+2. Run the local token helper with the client ID and secret in the environment.
+
+   ```bash
+   node scripts/spotify-token.mjs
+   ```
+
+3. Save the resulting refresh token to the Netlify environment and redeploy.
+
+## Open source
+
+The Open Source section shows public merged pull requests. It starts with the checked-in GitHub snapshot and checks for new merges when the section comes into view. To refresh the snapshot and its addition and deletion counts, sign in to GitHub CLI and run `node scripts/sync-pull-requests.mjs`. The script includes public repositories only.
+
+## Verify changes
+
+With the static server running, install the test dependencies and Chromium, then run the smoke tests.
+
+```bash
+npm ci
+npx playwright-core install chromium
+npm test
+```
+
+Set `PORTFOLIO_CHROME` to the path of an existing Chromium executable to use it. Set `PORTFOLIO_URL` to test another local or preview URL. The tests supply fixtures for external feeds and publish only to an in-memory fixture.
+
+## Files
+
+| File | Purpose |
 | --- | --- |
-| `index.html` | All page content |
-| `assets/css/main.css` | Styles; palette tokens at the top, season colours on `html[data-season]` |
-| `assets/js/season.js` | Seasons, and the petals, fireflies, leaves and snow they drop |
-| `assets/js/scene.js` | The hero village, the river ending, the hanging scroll's physics, the time of day |
-| `assets/js/inkwash.js` | The ink-wash landscape in the page margins |
-| `assets/images/skills.svg` | Locally served skill logos and symbols |
-| `assets/js/japan.js` | Shoji in the Lab, swinging ema and lanterns |
-| `assets/js/koi.js` | The koi stream in Contact |
-| `assets/js/ambience.js` | The score and the village sounds (Web Audio, no files) |
-| `assets/js/trail.js` | Cursor trail of whatever the season drops (desktop only) |
-| `assets/js/main.js` | Nav, reveals, KV-cache demo, GitHub stars |
-| `assets/js/showcase.js` | Speculative decoding demo (Lab) |
-| `assets/js/ask.js` | "Ask this page": BM25 search over the page with a refusal threshold |
-| `assets/js/extras.js` | Writing list, live widgets, lab toys, ⌘K palette |
+| `index.html`, `404.html` | Portfolio and missing-page fallback |
+| `assets/css/main.css` | Layout, theme tokens, and component styles |
+| `assets/js/main.js`, `extras.js` | View preferences, fragment navigation, search, and optional integrations |
+| `assets/js/writing.js`, `publish.js` | Writing and the private publishing panel |
+| `assets/js/chapters.js`, `lab.js` | Project filters and on-demand interactive demos |
 | `assets/js/activity.js` | GitHub contribution calendar and streaks |
-| `assets/js/chapters.js` | Work filters and plaques, Highlights, "Right now" strip |
-| `assets/js/fun.js` | Temperature dial, reading lanterns, terminal, Konami debug, tokenizer |
-| `assets/data/articles.js` | Article list |
-| `assets/data/quotes.js` | Quote bank |
-| `404.html` | The river at night, and the way back |
-| `scripts/og.html` | The share card; regenerate `assets/images/og.png` with the command inside |
-| `assets/js/publish.js` | Private "Add article" panel (opens with `#publish`) |
-| `netlify/functions/articles.mjs` | Articles added from the site (Netlify Blobs) |
-| `netlify/functions/now-playing.mjs` | Spotify now playing / last played API |
-| `scripts/spotify-token.mjs` | One-time Spotify token helper |
+| `assets/js/koi.js` | Interactive footer pond, drawn while on screen |
+| `assets/images/marks/` | Local project and organization marks, [SVGL](https://svgl.app/) social logos, and [Lucide](https://lucide.dev/) icons |
+| `assets/fonts/` | [Geist](https://vercel.com/font) and [Paper Mono](https://paper.design/mono), with their licenses |
+| `scripts/og.html` | Share artwork and favicon source |
 
-When you change CSS or JS, bump the `?v=` number on its `<script>`/`<link>` tag in `index.html` so browsers fetch the new file.
+Bump an asset’s `?v=` suffix in HTML and module imports when changing that asset. Netlify caches `/assets/*` for up to a week.

@@ -1,4 +1,4 @@
-/* 鯉, a garden stream across the whole width of Contact. Each koi is a
+/* 鯉, a garden stream at the end of the portfolio. Each koi is a
    flexible spine: the head steers (wander along the stream, stay off the banks,
    give the others room, chase food, drift toward a still cursor) and every
    segment follows the one before it, so the body bends and the tail flows.
@@ -12,7 +12,11 @@
   const canvas = fig && fig.querySelector('canvas');
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!ctx) return;
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const feedButton = fig.querySelector('[data-pond-feed]');
+  const pauseButton = fig.querySelector('[data-pond-pause]');
+  let paused = motion.matches;
   const TAU = Math.PI * 2;
   const R = Math.random;
 
@@ -133,7 +137,7 @@
       }
     }
     // ground cover in the season: petals, fallen maple leaves, or nothing but snow
-    const kind = window.SEASON ? window.SEASON.info().kind : 'leaf';
+    const kind = window.SEASON?.info().kind;
     if (kind === 'petal' || kind === 'leaf') {
       for (let i = 0; i < w / 14; i++) {
         const x = R() * w, side = R() < 0.5 ? -1 : 1, y = cy(x) + side * (hw(x) + 10 + R() * (h * 0.22));
@@ -338,8 +342,8 @@
       const x = w * (0.04 + R() * 0.92);
       return { x, y: cy(x) + (R() < 0.5 ? -1 : 1) * hw(x) * (0.55 + R() * 0.3), r: (11 + R() * 11) * sc, a: R() * TAU, va: (R() - 0.5) * 0.04, flower: i % 3 === 0 };
     });
-    const kind = window.SEASON ? window.SEASON.info().kind : 'leaf';
-    floaters = kind === 'snow' || kind === 'firefly' ? [] : Array.from({ length: Math.round(w / 110) }, () => {
+    const kind = window.SEASON?.info().kind;
+    floaters = !kind || kind === 'snow' || kind === 'firefly' ? [] : Array.from({ length: Math.round(w / 110) }, () => {
       const p = window.SEASON.particle.spawn(kind, w, h, { anywhere: true });
       p.x = R() * w; p.y = cy(p.x) + (R() - 0.5) * hw(p.x) * 1.4; p.flip = 0; p.size *= 1.1; p.lane = (p.y - cy(p.x)) / hw(p.x); return p;
     });
@@ -456,7 +460,7 @@
 
   function frame(now) {
     raf = 0;
-    if (!visible || document.hidden) return;
+    if (!visible || document.hidden || paused) return;
     const dt = Math.min(0.04, (now - (last || now)) / 1000); last = now;
     step(dt); draw(dt);
     raf = requestAnimationFrame(frame);
@@ -477,13 +481,16 @@
   }
 
   const point = e => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-  canvas.addEventListener('pointerdown', e => {
-    const [x, y] = point(e);
+  function feed(x, y) {
+    if (!built) return;
     ripples.push({ x, y, r: 3, a: 0.6, v: 34 }, { x, y, r: 1, a: 0.4, v: 22 });
     for (let i = 0; i < 6; i++) food.push({ x: x + (R() - 0.5) * 26, y: y + (R() - 0.5) * 26, life: 14, ph: R() * 6 });
-    if (reduce) { for (let i = 0; i < 200; i++) step(1 / 30); draw(0); }
-  });
+    if (paused) { for (let i = 0; i < 200; i++) step(1 / 30); draw(0); }
+  }
+  canvas.addEventListener('click', e => feed(...point(e)));
+  feedButton?.addEventListener('click', () => feed(w * 0.5, cy(w * 0.5)));
   canvas.addEventListener('pointermove', e => {
+    if (!built || paused || e.pointerType === 'touch') return;
     const [x, y] = point(e);
     if (Math.hypot(x - mouse.x, y - mouse.y) > 3) mouse.still = 0;
     if (mouse.on && Math.hypot(x - mouse.x, y - mouse.y) > 26) ripples.push({ x, y, r: 1, a: 0.18, v: 20 });
@@ -491,13 +498,54 @@
   });
   canvas.addEventListener('pointerleave', () => { mouse.on = false; });
 
-  const start = () => { if (!raf && visible && !reduce) { last = 0; raf = requestAnimationFrame(frame); } };
+  function syncPlayback() {
+    if (pauseButton) pauseButton.textContent = paused ? 'Play pond' : 'Pause pond';
+    if (paused || !visible || document.hidden) {
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+      mouse.on = false;
+    } else if (!raf) {
+      last = 0;
+      raf = requestAnimationFrame(frame);
+    }
+  }
+
+  if (feedButton) feedButton.disabled = true;
+  if (pauseButton) pauseButton.disabled = true;
+  fig.hidden = false;
+  syncPlayback();
+  pauseButton?.addEventListener('click', () => {
+    paused = !paused;
+    syncPlayback();
+  });
+  motion.addEventListener('change', event => {
+    paused = event.matches;
+    syncPlayback();
+  });
   new IntersectionObserver(([en]) => {
     visible = en.isIntersecting;
-    if (visible && !built && build()) { for (let i = 0; i < 60; i++) step(1 / 30); draw(0); }
-    start();
-  }, { rootMargin: '200px 0px' }).observe(canvas);
-  document.addEventListener('visibilitychange', start);
+    if (visible && !built && build()) {
+      for (let i = 0; i < 60; i++) step(1 / 30); draw(0);
+      if (feedButton) feedButton.disabled = false;
+      if (pauseButton) pauseButton.disabled = false;
+      /* the koi remember you: on a return visit they gather to say hi before
+         you have tapped anything, and the caption says so */
+      let again = false;
+      try { again = !!localStorage.getItem('koi-met'); localStorage.setItem('koi-met', '1'); } catch (_) { /* storage unavailable */ }
+      if (again) {
+        const cap = fig.querySelector('.pond__t');
+        if (cap) cap.textContent = 'They remember you. I come when you send an email.';
+        setTimeout(() => {
+          const gx = w * (0.35 + R() * 0.3), gy = cy(w * 0.5) + (R() - 0.5) * h * 0.12;
+          ripples.push({ x: gx, y: gy, r: 3, a: 0.6, v: 34 });
+          for (let i = 0; i < 7; i++) food.push({ x: gx + (R() - 0.5) * 30, y: gy + (R() - 0.5) * 30, life: 14, ph: R() * 6 });
+          if (paused) { for (let i = 0; i < 200; i++) step(1 / 30); draw(0); }
+        }, 900);
+      }
+    }
+    syncPlayback();
+  }).observe(fig);
+  document.addEventListener('visibilitychange', syncPlayback);
   let rt;
   window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (built && build()) draw(0); }, 200); });
   if (window.SEASON) window.SEASON.on(() => {
@@ -508,6 +556,6 @@
     makeSurface();
     pads = keepPads; glints = keepGlints; streaks = keepStreaks; // only what the season owns changes
     floaters.forEach(p => { p.fade = 0; });
-    if (reduce) { oldRim = null; oldFloaters = []; floaters.forEach(p => { p.fade = 1; }); draw(0); }
+    if (paused) { oldRim = null; oldFloaters = []; floaters.forEach(p => { p.fade = 1; }); draw(0); }
   });
 })();
