@@ -1,66 +1,21 @@
-import './writing.js?v=4';
+import './writing.js?v=8';
 import './pull-requests.js?v=4';
+import { loadPortfolioPage } from './portfolio-pages.js?v=1';
 
 const $ = (selector, scope = document) => scope.querySelector(selector);
 const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];
 const esc = text => String(text).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-
-function mountDockHint(dock) {
-  const label = $('[data-search-hint]', dock);
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  if (!label || motion.matches || document.hidden) return () => {};
-
-  const restingText = label.textContent;
-  const prompts = ['Find PageServe', 'Explore the lab'];
-  const listeners = new AbortController();
-  const listenerOptions = { signal: listeners.signal };
-  let timer, promptIndex = 0, length = 0;
-
-  function stop() {
-    clearTimeout(timer);
-    listeners.abort();
-    delete label.dataset.typing;
-    label.textContent = restingText;
-  }
-
-  function typeNext() {
-    const prompt = prompts[promptIndex];
-    if (!prompt) {
-      stop();
-      return;
-    }
-    label.dataset.typing = '';
-    label.textContent = prompt.slice(0, ++length);
-    if (length < prompt.length) {
-      timer = setTimeout(typeNext, 42);
-    } else {
-      timer = setTimeout(() => {
-        promptIndex++;
-        length = 0;
-        typeNext();
-      }, 1000);
-    }
-  }
-
-  dock.addEventListener('pointerenter', stop, listenerOptions);
-  dock.addEventListener('focusin', stop, listenerOptions);
-  document.addEventListener('visibilitychange', stop, listenerOptions);
-  motion.addEventListener('change', stop, listenerOptions);
-  timer = setTimeout(typeNext, 740);
-  return stop;
-}
 
 function mountSearch(dialog) {
   const input = $('[data-cmdk-input]', dialog);
   const list = $('[data-cmdk-list]', dialog);
   const empty = $('[data-cmdk-empty]', dialog);
   const triggers = $$('[data-cmdk]');
-  const dock = $('[data-search-dock]');
-  const stopDockHint = mountDockHint(dock);
   const text = (scope, selector) => $(selector, scope)?.textContent.trim() || '';
   const go = hash => () => window.PORTFOLIO.navigate(hash);
   const openLink = href => () => window.open(href, '_blank', 'noopener');
   let items = [], shown = [], selected = -1, returnFocus, priorOverflow;
+  let homePage, projectPage, labPage, workPage;
 
   function collect() {
     items = [];
@@ -68,11 +23,11 @@ function mountSearch(dialog) {
       items.push({ group, label, hint, run, haystack: `${label} ${hint} ${keywords}`.toLowerCase() });
     };
 
-    $$('.feature').forEach(project => {
-      add('Projects', text(project, '.feature__name'), text(project, '.feature__kicker'), go(`#${project.id}`));
+    $$('.feature', projectPage || document).forEach(project => {
+      add('Projects', text(project, '.feature__name'), text(project, '.feature__kicker'), go(project.dataset.projectPath || `/projects/#${project.id}`));
     });
-    $$('.wx .row').forEach(project => {
-      add('Projects', text(project, '.wx__name'), text(project, '.row__meta'), go(`#${project.id}`), project.closest('.wx').dataset.cat);
+    $$('.wx .row', projectPage || document).forEach(project => {
+      add('Projects', text(project, '.wx__name'), text(project, '.row__meta'), go(`/projects/#${project.id}`), project.closest('.wx').dataset.cat);
     });
     [
       ['about', 'About', 'profile'], ['projects', 'Projects', 'work'], ['works', 'More projects', 'work'],
@@ -83,13 +38,23 @@ function mountSearch(dialog) {
       ['open-source', 'Open source', 'github trentorch maintainer latest push repositories skills tools stack'],
       ['lab', 'Lab', 'demos experiments'], ['contact', 'Contact', 'email socials'],
     ].forEach(([id, label, keywords]) => add('Sections', label, 'Go to section', go(`#${id}`), keywords));
-    $$('[data-lab-demo]').forEach(demo => add('Lab', text(demo, 'summary strong'), 'Open demo', go(`#${demo.id}`)));
+    $$('[data-lab-demo]', labPage || document).forEach(demo => add('Lab', text(demo, 'summary strong'), 'Open demo', go(`/lab/#${demo.id}`)));
+    $$('#experience .role', workPage || document).forEach(role => {
+      add('Work', text(role, '.role__name'), text(role, '.role__title'), go(`/work/#${role.id}`));
+    });
     (window.ARTICLES_MERGED || []).forEach(({ series, items }) => {
       add('Writing', `${series} series`, `${items.length} articles`, go(`#writing/${window.WRITING.slug(series)}`));
       items.forEach(article => add('Writing', article.title, series, openLink(article.url), 'article'));
     });
-    $$('.social').forEach(link => add('Links', link.getAttribute('aria-label') || link.textContent.trim(), 'External', openLink(link.href)));
+    const profileLinks = $$('.site-footer .social, .profile__social', homePage || document);
+    const links = new Map(profileLinks.map(link => [link.href, link]));
+    links.forEach(link => add('Links', link.getAttribute('aria-label') || link.textContent.trim(), 'External', openLink(link.href)));
     if (window.PUBLISH?.isAdmin()) add('Actions', 'Add article', 'Publish', () => window.PUBLISH.open());
+    else if (!window.PUBLISH) {
+      try {
+        if (localStorage.getItem('publish:token')) add('Actions', 'Add article', 'Publish', go('#publish'));
+      } catch { /* Publishing is still available from the Writing page. */ }
+    }
   }
 
   function select(index, scroll = true) {
@@ -121,7 +86,6 @@ function mountSearch(dialog) {
 
   function show(trigger = document.activeElement) {
     if (dialog.open || $('dialog[open]')) return;
-    stopDockHint();
     returnFocus = trigger;
     priorOverflow = document.body.style.overflow;
     collect();
@@ -130,6 +94,15 @@ function mountSearch(dialog) {
     document.body.style.overflow = 'hidden';
     dialog.showModal();
     input.focus({ preventScroll: true });
+    if (!(homePage && projectPage && labPage && workPage)) {
+      const searches = ['/', '/projects/', '/lab/', '/work/'].map(loadPortfolioPage);
+      Promise.all(searches).then(pages => {
+        [homePage, projectPage, labPage, workPage] = pages;
+        if (!dialog.open) return;
+        collect();
+        render();
+      });
+    }
   }
 
   function close() {
@@ -146,6 +119,12 @@ function mountSearch(dialog) {
   }
 
   input.addEventListener('input', render);
+  document.addEventListener('writing:render', () => {
+    if (dialog.open) {
+      collect();
+      render();
+    }
+  });
   input.addEventListener('keydown', event => {
     if (event.key === 'Enter') {
       event.preventDefault();
@@ -175,7 +154,6 @@ function mountSearch(dialog) {
     button.hidden = false;
     button.addEventListener('click', () => show(button));
   });
-  dock.hidden = false;
   document.addEventListener('keydown', event => {
     if (event.defaultPrevented || event.isComposing || $('dialog[open]:not(#cmdk)')) return;
     const editing = event.target.closest?.('input, textarea, select, [role="textbox"]') || event.target.isContentEditable;
@@ -256,7 +234,7 @@ async function loadRepositoryStats() {
 
     const pushed = repositories.filter(repo => !repo.fork && Number.isFinite(Date.parse(repo.pushed_at)))
       .sort((a, b) => Date.parse(b.pushed_at) - Date.parse(a.pushed_at));
-    if (!pushed.length) return;
+    if (!pushed.length || !lastPush) return;
 
     const [latest] = pushed;
     const timestamp = Date.parse(latest.pushed_at);
@@ -292,7 +270,7 @@ async function loadRepositoryStats() {
     } catch { /* rendering also works without storage */ }
   } catch { /* static repository links are already available */ }
 }
-if ($('[data-last-push]')) loadRepositoryStats();
+if ($('[data-last-push], [data-repo-stars]')) loadRepositoryStats();
 
 const visits = $('[data-visits]');
 if (visits) {

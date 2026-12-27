@@ -1,0 +1,322 @@
+<!-- Shared page start -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab | Nikhil Mourya</title>
+  <meta name="description" content="Interactive ML demos for paged KV caching, backpropagation, speculative decoding, and more.">
+  <meta name="author" content="Nikhil Mourya">
+  <meta name="theme-color" content="#171717">
+  <link rel="canonical" href="https://tryingtobenikhil.space/lab/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://tryingtobenikhil.space/lab/">
+  <meta property="og:title" content="Lab | Nikhil Mourya">
+  <meta property="og:description" content="Interactive ML demos for paged KV caching, backpropagation, speculative decoding, and more.">
+  <meta property="og:image" content="https://tryingtobenikhil.space/assets/images/og.png?v=12">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Nikhil Mourya’s name and apricot mascot printed on crumpled charcoal paper above painted koi, ripples, and cherry blossoms.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://tryingtobenikhil.space/assets/images/og.png?v=12">
+  <meta name="twitter:image:alt" content="Nikhil Mourya’s name and apricot mascot on charcoal paper above painted koi and cherry blossoms.">
+  <link rel="icon" href="/assets/images/paper/sorbet-mascot.webp?v=2" type="image/webp">
+  <link rel="apple-touch-icon" href="/assets/images/paper/sorbet-mascot.png?v=2">
+  <link rel="preload" href="/assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/css/main.css?v=108">
+  <link rel="preload" href="/assets/fonts/folio-caption-regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/folio-text-regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/css/paper.css?v=10">
+  <script>
+    try {
+      if (localStorage.getItem('portfolio:theme') === 'light') document.documentElement.dataset.theme = 'light';
+    } catch {}
+  </script>
+</head>
+<body class="portfolio-archive archive--lab" id="top">
+  <a class="skip-link" href="#archive-main">Skip to content</a>
+  <header class="site-header column" aria-label="Site header">
+    <a class="site-name" href="/"><span class="mascot-frame" aria-hidden="true"><img class="site-mark site-mascot" src="/assets/images/paper/sorbet-mascot.webp?v=2" width="36" height="36" alt=""><img class="mascot-wink" src="/assets/images/paper/sorbet-wink.webp?v=1" width="36" height="36" alt=""></span>tryingtobenikhil</a>
+    <nav class="site-nav" aria-label="Portfolio">
+      <a href="/">Home</a>
+      <a href="/work/">Work</a>
+      <a href="/projects/">Projects</a>
+      <a href="/writing/">Writing</a>
+      <a href="/lab/" aria-current="page">Lab</a>
+    </nav>
+    <div class="site-tools">
+      <button class="control index-search" type="button" data-cmdk aria-label="Search the site" hidden>
+        <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><span>Find</span><kbd aria-hidden="true">/</kbd>
+      </button>
+      <button class="theme-trigger control" type="button" data-theme-toggle aria-label="Switch to light theme" hidden>
+        <svg viewBox="0 0 24 24" class="icon theme-sun" aria-hidden="true"><use href="/assets/images/marks/lucide.svg#sun"/></svg>
+        <svg viewBox="0 0 24 24" class="icon theme-moon" aria-hidden="true"><path d="M20.5 14a8.8 8.8 0 0 1-10.5-10.5A8.7 8.7 0 1 0 20.5 14Z"/></svg>
+      </button>
+    </div>
+  </header>
+<!-- End Shared page start -->
+  <main class="column archive-main" id="archive-main">
+    <header class="archive-intro">
+      <h1>Lab</h1>
+      <p class="archive-intro__lede">Allocate cache blocks, follow gradients through a graph, and test how models generate tokens.</p>
+      <nav class="archive-jumps" aria-label="On this page">
+        <a href="#kv-viz">Paged KV cache</a><a href="#backward-pass">Backward pass</a><a href="#spec">Speculative decoding</a>
+      </nav>
+    </header>
+
+    <section class="portfolio-section" id="lab" aria-labelledby="lab-title">
+      <h2 id="lab-title">Experiments</h2>
+      <noscript><p class="section-intro">Enable JavaScript to run the simulations.</p></noscript>
+      <details class="row lab-demo project-demo" id="kv-viz" data-lab-demo>
+        <summary class="disclosure-summary">
+          <span class="project-demo__cover" aria-hidden="true">
+            <span class="project-demo__stage"><span class="project-demo__cells project-demo__tokens"><i>A</i><i>B</i><i>C</i><i>D</i></span><span>Prompt tokens</span></span>
+            <svg viewBox="0 0 24 24" class="icon"><path d="M4 12h15m-5-5 5 5-5 5"/></svg>
+            <span class="project-demo__stage"><span class="project-demo__cells project-demo__blocks"><i>A</i><i>B</i><i></i><i>C</i><i>D</i><i></i></span><span>Cache blocks</span></span>
+          </span>
+          <span class="project-demo__caption"><strong>Try the paged KV cache</strong><span>Step through memory allocation in a small PageServe simulation.</span></span>
+          <span class="disclosure-label" aria-hidden="true"><span class="expand-label">Expand</span><span class="collapse-label">Collapse</span><i></i></span>
+        </summary>
+        <div class="row__body">
+          <p class="section-intro" data-lab-status role="status" hidden></p>
+          <p class="viz__label">64 blocks × 16 tokens</p>
+          <div class="kv-mini">
+            <div class="kv-grid" id="kv-grid" role="img" aria-label="Paged KV cache simulation. Sequences grow by allocating non-contiguous 16-token blocks and free them when finished."></div>
+            <div class="kv-status">
+              <span>Running <b data-k="run">0</b></span>
+              <span>Blocks <b data-k="used">0</b>/64</span>
+              <span>Swapped <b data-k="swap">0</b></span>
+              <p>Blocks can go anywhere in the pool. When GPU memory runs short, a sequence can move to the CPU.</p>
+            </div>
+          </div>
+          <div class="kv-actions">
+            <button class="control" type="button" data-kv-step disabled>Step</button>
+            <button class="control" type="button" data-kv-play hidden disabled>Play simulation</button>
+          </div>
+          <p class="lab-source">Used in <a href="/projects/#pageserve">PageServe</a> · <a href="/writing/#writing/inference-engine">Read the build notes</a></p>
+        </div>
+      </details>
+      <div class="demo-list">
+        <details class="row lab-demo" id="backward-pass" data-lab-demo>
+          <summary class="disclosure-summary">
+            <span class="demo-preview demo-preview--graph" aria-hidden="true">
+              <svg viewBox="20 10 240 196">
+                <path d="M140 42 62 110l78 68 78-68-78-68Z"/>
+                <rect x="118" y="23" width="44" height="38" rx="8"/><rect x="40" y="91" width="44" height="38" rx="8"/><rect x="196" y="91" width="44" height="38" rx="8"/><rect x="118" y="159" width="44" height="38" rx="8"/>
+                <text x="140" y="44">x</text><text x="62" y="112">2x</text><text x="218" y="112">3x</text><text x="140" y="180">+</text>
+              </svg>
+            </span>
+            <strong>Backward pass</strong>
+            <span class="demo-caption">Trace two gradients back to a shared input.</span>
+            <span class="disclosure-label" aria-hidden="true"><span class="expand-label">Expand</span><span class="collapse-label">Collapse</span><i></i></span>
+          </summary>
+          <div class="row__body">
+            <p class="section-intro" data-lab-status role="status" hidden></p>
+            <p class="feature__text">Two branches contribute a gradient to the same input. RLForge adds both contributions instead of letting one overwrite the other.</p>
+            <svg class="graph" viewBox="0 0 360 300" role="img" aria-label="Computation graph: x feeds a = 2x and b = 3x, which reconverge at c = a + b, then loss = mean(c). Gradient pulses flow backward and accumulate at x instead of overwriting.">
+            <path id="grad-lc" class="edge" d="M180 246 V204"/>
+            <path id="grad-ca" class="edge" d="M180 166 C180 146 100 146 100 126"/>
+            <path id="grad-cb" class="edge" d="M180 166 C180 146 260 146 260 126"/>
+            <path id="grad-ax" class="edge" d="M100 88 C100 68 180 68 180 48"/>
+            <path id="grad-bx" class="edge" d="M260 88 C260 68 180 68 180 48"/>
+
+            <g class="node node--x"><rect x="140" y="12" width="80" height="36" rx="10"/><text x="180" y="35" text-anchor="middle">x</text></g>
+            <g class="node"><rect x="60" y="88" width="80" height="38" rx="10"/><text x="100" y="106" text-anchor="middle">a</text><text class="op" x="100" y="119" text-anchor="middle">x · 2</text></g>
+            <g class="node"><rect x="220" y="88" width="80" height="38" rx="10"/><text x="260" y="106" text-anchor="middle">b</text><text class="op" x="260" y="119" text-anchor="middle">x · 3</text></g>
+            <g class="node"><rect x="140" y="166" width="80" height="38" rx="10"/><text x="180" y="184" text-anchor="middle">c</text><text class="op" x="180" y="197" text-anchor="middle">a + b</text></g>
+            <g class="node"><rect x="130" y="246" width="100" height="38" rx="10"/><text x="180" y="264" text-anchor="middle">loss</text><text class="op" x="180" y="277" text-anchor="middle">mean(c)</text></g>
+
+            <text class="side" x="10" y="276">forward ↑</text>
+            <text class="side" x="10" y="30">grad ↓</text>
+
+            <g>
+            <circle class="grad" opacity="0" r="4"><animateMotion begin="indefinite" dur="4s" repeatCount="indefinite" keyPoints="1;1;0;0" keyTimes="0;0.02;0.22;1" calcMode="linear"><mpath href="#grad-lc"/></animateMotion><animate begin="indefinite" attributeName="opacity" dur="4s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.02;0.22;0.24;1"/></circle>
+            <circle class="grad" opacity="0" r="4"><animateMotion begin="indefinite" dur="4s" repeatCount="indefinite" keyPoints="1;1;0;0" keyTimes="0;0.24;0.46;1" calcMode="linear"><mpath href="#grad-ca"/></animateMotion><animate begin="indefinite" attributeName="opacity" dur="4s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.23;0.24;0.46;0.48;1"/></circle>
+            <circle class="grad" opacity="0" r="4"><animateMotion begin="indefinite" dur="4s" repeatCount="indefinite" keyPoints="1;1;0;0" keyTimes="0;0.24;0.46;1" calcMode="linear"><mpath href="#grad-cb"/></animateMotion><animate begin="indefinite" attributeName="opacity" dur="4s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.23;0.24;0.46;0.48;1"/></circle>
+            <circle class="grad" opacity="0" r="4"><animateMotion begin="indefinite" dur="4s" repeatCount="indefinite" keyPoints="1;1;0;0" keyTimes="0;0.48;0.66;1" calcMode="linear"><mpath href="#grad-ax"/></animateMotion><animate begin="indefinite" attributeName="opacity" dur="4s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.47;0.48;0.66;0.68;1"/></circle>
+            <circle class="grad" opacity="0" r="4"><animateMotion begin="indefinite" dur="4s" repeatCount="indefinite" keyPoints="1;1;0;0" keyTimes="0;0.56;0.76;1" calcMode="linear"><mpath href="#grad-bx"/></animateMotion><animate begin="indefinite" attributeName="opacity" dur="4s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.55;0.56;0.76;0.78;1"/></circle>
+            </g>
+
+            <text class="acc" x="230" y="26" opacity="0">∂x += 2/n<animate begin="indefinite" attributeName="opacity" dur="4s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.66;0.67;0.76;0.77;1"/></text>
+            <text class="acc" x="230" y="26" opacity="0">∂x += 3/n → 5/n ✓<animate begin="indefinite" attributeName="opacity" dur="4s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;0.76;0.77;0.97;1"/></text>
+            </svg>
+            <p class="lab-source">Used in <a href="/projects/#rlforge">RLForge</a> · <a href="/writing/#writing/rlforge">Read the build notes</a></p>
+          </div>
+        </details>
+        <details class="row lab-demo" id="spec" data-lab-demo>
+          <summary class="disclosure-summary">
+            <span class="demo-preview demo-preview--tokens" aria-hidden="true"><i>the</i><i>next</i><i>token</i></span>
+            <strong>Speculative decoding</strong>
+            <span class="demo-caption">Draft tokens, then verify them in a single pass.</span>
+            <span class="disclosure-label" aria-hidden="true"><span class="expand-label">Expand</span><span class="collapse-label">Collapse</span><i></i></span>
+          </summary>
+          <div class="row__body">
+            <p class="section-intro" data-lab-status role="status" hidden></p>
+            <div class="spec__head">
+              <div>
+                <p>A small model drafts <b data-k-label>4</b> tokens; the big one checks them in one pass and keeps what matches.</p>
+              </div>
+              <button disabled class="control" type="button" data-spec-run>Run simulation</button>
+            </div>
+            <div class="spec__out" data-spec-out aria-hidden="true">Run the simulation to see the draft tokens.</div>
+            <div class="spec__bottom">
+              <div class="spec__ctrl">
+                <label>draft length k <b data-kv>4</b><input disabled type="range" min="1" max="8" step="1" value="4" data-spec-k aria-label="Draft length k"></label>
+                <label>draft acceptance α <b data-av>0.75</b><input disabled type="range" min="0.3" max="0.95" step="0.05" value="0.75" data-spec-a aria-label="Draft acceptance rate alpha"></label>
+              </div>
+              <dl class="spec__stats">
+                <div><dt>target passes</dt><dd data-s-steps>…</dd></div>
+                <div><dt>tokens / pass</dt><dd data-s-tpp>…</dd></div>
+                <div><dt>expected (1−α<sup>k+1</sup>)/(1−α)</dt><dd data-s-exp>…</dd></div>
+                <div><dt>vs one token per pass</dt><dd data-s-speed>…</dd></div>
+              </dl>
+            </div>
+            <p class="spec__legend" aria-hidden="true"><span class="k-draft">drafted</span><span class="k-ok">accepted for free</span><span class="k-bad">rejected</span><span class="k-fix">from the target model</span></p>
+          </div>
+        </details>
+        <details class="row lab-demo" id="toy-temp" data-lab-demo>
+          <summary class="disclosure-summary">
+            <span class="demo-preview demo-preview--bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <strong>Sampling temperature</strong>
+            <span class="demo-caption">Tune how random token sampling is.</span>
+            <span class="disclosure-label" aria-hidden="true"><span class="expand-label">Expand</span><span class="collapse-label">Collapse</span><i></i></span>
+          </summary>
+          <div class="row__body">
+            <p class="section-intro" data-lab-status role="status" hidden></p>
+              <div class="toy__stage">
+                <p class="toy__prompt">The KV cache stores the <span class="toy__blank" data-pick>____</span></p>
+                <div class="toy__bars" data-bars></div>
+              </div>
+              <div class="toy__ctrl">
+                <label>temperature <b data-tv>1.0</b><input disabled type="range" min="0.1" max="2" step="0.05" value="1" data-t aria-label="Sampling temperature"></label>
+                <button disabled class="control" type="button" data-sample>Sample</button>
+              </div>
+              <p>Low sharpens, high flattens. Drag, then sample.</p>
+          </div>
+        </details>
+        <details class="row lab-demo" id="toy-lr" data-lab-demo>
+          <summary class="disclosure-summary">
+            <span class="demo-preview demo-preview--loss" aria-hidden="true">
+              <svg viewBox="0 0 120 64">
+                <path class="demo-axis" d="M8 8v47h104"/>
+                <path d="M15 11c6 13 21 23 35 29 16 7 36 8 61 8"/>
+                <circle cx="30" cy="29" r="3"/><circle cx="53" cy="41.5" r="3"/><circle cx="82" cy="47" r="3"/>
+              </svg>
+            </span>
+            <strong>Learning rate</strong>
+            <span class="demo-caption">Tune step size in gradient descent.</span>
+            <span class="disclosure-label" aria-hidden="true"><span class="expand-label">Expand</span><span class="collapse-label">Collapse</span><i></i></span>
+          </summary>
+          <div class="row__body">
+            <p class="section-intro" data-lab-status role="status" hidden></p>
+              <div class="toy__stage toy__stage--canvas"><canvas data-canvas aria-label="Gradient descent on an elongated quadratic loss" role="img"></canvas><span class="toy__readout" data-readout>loss …</span></div>
+              <div class="toy__ctrl">
+                <label>learning rate <b data-lrv>0.10</b><input disabled type="range" min="0.01" max="0.19" step="0.005" value="0.1" data-lr aria-label="Learning rate"></label>
+                <button disabled class="control" type="button" data-run>Run</button>
+              </div>
+              <p>Too small crawls. Past 0.167 it diverges.</p>
+          </div>
+        </details>
+        <details class="row lab-demo" id="toy-attn" data-lab-demo>
+          <summary class="disclosure-summary">
+            <span class="demo-preview demo-preview--attention" aria-hidden="true">
+              <svg viewBox="0 0 64 64">
+                <g class="demo-axis">
+                  <rect x="17" y="2" width="12" height="12" rx="2"/><rect x="32" y="2" width="12" height="12" rx="2"/><rect x="47" y="2" width="12" height="12" rx="2"/>
+                  <rect x="32" y="17" width="12" height="12" rx="2"/><rect x="47" y="17" width="12" height="12" rx="2"/><rect x="47" y="32" width="12" height="12" rx="2"/>
+                </g>
+                <g>
+                  <rect x="2" y="2" width="12" height="12" rx="2"/>
+                  <rect x="2" y="17" width="12" height="12" rx="2"/><rect x="17" y="17" width="12" height="12" rx="2"/>
+                  <rect x="2" y="32" width="12" height="12" rx="2"/><rect x="17" y="32" width="12" height="12" rx="2"/><rect x="32" y="32" width="12" height="12" rx="2"/>
+                  <rect x="2" y="47" width="12" height="12" rx="2"/><rect x="17" y="47" width="12" height="12" rx="2"/><rect x="32" y="47" width="12" height="12" rx="2"/><rect x="47" y="47" width="12" height="12" rx="2"/>
+                </g>
+              </svg>
+            </span>
+            <strong>Causal attention</strong>
+            <span class="demo-caption">Explore which tokens each word can attend to.</span>
+            <span class="disclosure-label" aria-hidden="true"><span class="expand-label">Expand</span><span class="collapse-label">Collapse</span><i></i></span>
+          </summary>
+          <div class="row__body">
+            <p class="section-intro" data-lab-status role="status" hidden></p>
+              <div class="toy__stage">
+                <p class="toy__sent" data-sent></p>
+                <p class="toy__hint" data-hint>Select a token</p>
+              </div>
+              <div class="toy__ctrl toy__ctrl--static"><span>causal mask · illustrative weights</span></div>
+              <p>Each word can attend only to itself and earlier words. Select one to see how.</p>
+          </div>
+        </details>
+        <details class="row lab-demo" id="toy-tok" data-lab-demo>
+          <summary class="disclosure-summary">
+            <span class="demo-preview demo-preview--tokens demo-preview--split" aria-hidden="true"><i>hello</i><i>␣world</i><i>!</i></span>
+            <strong>GPT-2 tokenizer</strong>
+            <span class="demo-caption">See how GPT-2 splits text before encoding.</span>
+            <span class="disclosure-label" aria-hidden="true"><span class="expand-label">Expand</span><span class="collapse-label">Collapse</span><i></i></span>
+          </summary>
+          <div class="row__body">
+            <p class="section-intro" data-lab-status role="status" hidden></p>
+            <p>See how GPT-2 splits text before byte-pair encoding.</p>
+            <label class="tokz__in"><span aria-hidden="true">›</span><input disabled type="text" value="Driving LLMs at 780 tok/s." aria-label="Text to tokenize" spellcheck="false" autocomplete="off" data-tok-in></label>
+            <p class="tokz__out" data-tok-out aria-hidden="true"></p>
+            <p class="tokz__stats" aria-live="polite"><span><b data-tok-n>0</b> pre-tokens</span><span><b data-tok-c>0</b> characters</span><span><b data-tok-r>0</b> characters per token</span></p>
+          </div>
+        </details>
+      </div>
+      <details class="row ask" id="ask" hidden>
+        <summary class="disclosure-summary">
+          <strong>Ask this page</strong>
+          <span class="disclosure-label" aria-hidden="true"><span class="expand-label">Expand</span><span class="collapse-label">Collapse</span><i></i></span>
+        </summary>
+        <div class="row__body">
+          <p class="section-intro">Searches the portfolio text in your browser.</p>
+          <form class="ask__form" data-ask-form role="search">
+            <input type="text" placeholder="Ask about projects, work, or writing…" aria-label="Ask a question about this page" autocomplete="off" spellcheck="false" data-ask-input>
+            <button class="control project__primary" type="submit">Ask</button>
+          </form>
+          <div class="ask__chips">
+            <button type="button" data-ask-q="What is PageServe?">What is PageServe?</button>
+            <button type="button" data-ask-q="Where has he worked?">Where has he worked?</button>
+            <button type="button" data-ask-q="What's the diamond dependency bug?">What's the diamond bug?</button>
+            <button type="button" data-ask-q="What is RLForge?">What is RLForge?</button>
+          </div>
+          <div class="ask__out" data-ask-out aria-live="polite" hidden>
+            <p class="ask__answer" data-ask-answer></p>
+            <p class="ask__src" data-ask-src></p>
+            <div class="ask__why">
+              <div class="ask__meter"><div class="ask__track"><i data-ask-fill></i><span class="ask__mark" aria-hidden="true"></span></div><p data-ask-verdict></p></div>
+              <ol class="ask__hits" data-ask-hits></ol>
+            </div>
+          </div>
+        </div>
+      </details>
+      <figure class="lab-quote">
+        <blockquote>What I cannot create, I do not understand.</blockquote>
+        <figcaption>Richard Feynman</figcaption>
+      </figure>
+    </section>
+  </main>
+<!-- Shared page end -->
+  <footer class="archive-footer column">
+    <a href="/">← Back to the overview</a><span class="journal-flourish" aria-hidden="true"><i></i><b></b></span><a class="support-note" href="https://buymeacoffee.com/nikhil14">Buy me a coffee <span aria-hidden="true">↗</span></a><a href="/#contact">Contact <span aria-hidden="true">↗</span></a>
+  </footer>
+  <a class="top-control" href="#top" aria-label="Back to top" title="Back to top" data-top-control hidden><span><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="/assets/images/marks/lucide.svg?v=2#sparkles"/></svg></span></a>
+
+  <dialog class="cmdk" id="cmdk" aria-label="Search the site">
+    <div class="cmdk__panel">
+      <div class="cmdk__input"><input type="text" placeholder="Search projects and writing…" aria-label="Search the site" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="cmdk-results" autofocus data-cmdk-input><button class="cmdk__close" type="button" data-cmdk-close aria-label="Close search">×</button></div>
+      <ul class="cmdk__list" id="cmdk-results" role="listbox" aria-label="Search results" data-cmdk-list></ul>
+      <p class="cmdk__empty" role="status" data-cmdk-empty hidden></p>
+      <div class="cmdk__foot"><span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span><span><kbd>Enter</kbd> Open</span></div>
+    </div>
+  </dialog>
+  <script src="/assets/js/main.js?v=40" defer></script>
+  <script src="/assets/data/articles.js?v=12" defer></script>
+  <script src="/assets/js/chapters.js?v=7" defer></script>
+  <script type="module" src="/assets/js/journal-details.js?v=1"></script>
+  <script type="module" src="/assets/js/extras.js?v=45"></script>
+<!-- End Shared page end -->
+  <script type="module" src="/assets/js/ask.js?v=11"></script>
+</body>
+</html>

@@ -1,0 +1,129 @@
+<!-- Shared page start -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PageServe | Nikhil Mourya</title>
+  <meta name="description" content="PageServe inference engine: continuous batching, paged KV caching, benchmarks and walkthrough.">
+  <meta name="author" content="Nikhil Mourya">
+  <meta name="theme-color" content="#171717">
+  <link rel="canonical" href="https://tryingtobenikhil.space/projects/pageserve/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://tryingtobenikhil.space/projects/pageserve/">
+  <meta property="og:title" content="PageServe | Nikhil Mourya">
+  <meta property="og:description" content="PageServe inference engine: continuous batching, paged KV caching, benchmarks and walkthrough.">
+  <meta property="og:image" content="https://tryingtobenikhil.space/assets/images/og.png?v=12">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Nikhil Mourya’s name and apricot mascot printed on crumpled charcoal paper above painted koi, ripples, and cherry blossoms.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://tryingtobenikhil.space/assets/images/og.png?v=12">
+  <meta name="twitter:image:alt" content="Nikhil Mourya’s name and apricot mascot on charcoal paper above painted koi and cherry blossoms.">
+  <link rel="icon" href="/assets/images/paper/sorbet-mascot.webp?v=2" type="image/webp">
+  <link rel="apple-touch-icon" href="/assets/images/paper/sorbet-mascot.png?v=2">
+  <link rel="preload" href="/assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/css/main.css?v=108">
+  <link rel="preload" href="/assets/fonts/folio-caption-regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/folio-text-regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/css/paper.css?v=10">
+  <script>
+    try {
+      if (localStorage.getItem('portfolio:theme') === 'light') document.documentElement.dataset.theme = 'light';
+    } catch {}
+  </script>
+</head>
+<body class="portfolio-archive archive--projects-pageserve" id="top">
+  <a class="skip-link" href="#archive-main">Skip to content</a>
+  <header class="site-header column" aria-label="Site header">
+    <a class="site-name" href="/"><span class="mascot-frame" aria-hidden="true"><img class="site-mark site-mascot" src="/assets/images/paper/sorbet-mascot.webp?v=2" width="36" height="36" alt=""><img class="mascot-wink" src="/assets/images/paper/sorbet-wink.webp?v=1" width="36" height="36" alt=""></span>tryingtobenikhil</a>
+    <nav class="site-nav" aria-label="Portfolio">
+      <a href="/">Home</a>
+      <a href="/work/">Work</a>
+      <a href="/projects/" aria-current="page">Projects</a>
+      <a href="/writing/">Writing</a>
+      <a href="/lab/">Lab</a>
+    </nav>
+    <div class="site-tools">
+      <button class="control index-search" type="button" data-cmdk aria-label="Search the site" hidden>
+        <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><span>Find</span><kbd aria-hidden="true">/</kbd>
+      </button>
+      <button class="theme-trigger control" type="button" data-theme-toggle aria-label="Switch to light theme" hidden>
+        <svg viewBox="0 0 24 24" class="icon theme-sun" aria-hidden="true"><use href="/assets/images/marks/lucide.svg#sun"/></svg>
+        <svg viewBox="0 0 24 24" class="icon theme-moon" aria-hidden="true"><path d="M20.5 14a8.8 8.8 0 0 1-10.5-10.5A8.7 8.7 0 1 0 20.5 14Z"/></svg>
+      </button>
+    </div>
+  </header>
+<!-- End Shared page start -->
+  <main class="column archive-main case-study" id="archive-main">
+    <header class="archive-intro">
+      <a class="case-back" href="/projects/#pageserve">← Projects</a>
+      <h1>PageServe</h1>
+      <p class="case-subtitle">LLM inference engine</p>
+      <p class="archive-intro__lede">A vLLM-style engine built in 11 phases, with continuous batching, a paged KV cache, and CPU swap.</p>
+    </header>
+    <section class="portfolio-section project project--inference" aria-label="PageServe results and walkthrough">
+      <h2>Results &amp; walkthrough</h2>
+      <div class="project__panel">
+          <div class="project__evidence">
+            <dl class="benchmarks">
+              <div>
+                <dt>Offline batching</dt>
+                <dd><strong>780 <small>tok/s</small></strong><span>Qwen2.5-1.5B-Instruct, FP16<br>NVIDIA T4</span></dd>
+              </div>
+              <div>
+                <dt>Time to first token</dt>
+                <dd><strong>1,418 → 20.9 <small>ms</small></strong><span>Four concurrent requests</span></dd>
+              </div>
+            </dl>
+            <figure class="walkthrough">
+              <video id="pageserve-video" controls muted playsinline preload="none" width="900" height="510" poster="/assets/video/pageserve-poster.jpg?v=2" aria-label="PageServe walkthrough showing the scheduler, KV cache, and benchmarks">
+                <source src="/assets/video/pageserve.mp4?v=2" type="video/mp4">
+              </video>
+              <button class="walkthrough__play" type="button" data-demo-play aria-controls="pageserve-video" aria-label="Play PageServe walkthrough" hidden>▶</button>
+              <figcaption>PageServe walkthrough</figcaption>
+            </figure>
+          </div>
+          <div class="project__actions">
+            <a class="control project__primary" href="https://pageserve-phi.vercel.app">Live demo <span aria-hidden="true">↗</span></a>
+            <a class="control" href="https://github.com/TryingtobeingNikhil/vLLM_Inference_Engine" data-feature-repo>GitHub <span aria-hidden="true">↗</span></a>
+            <a class="control" href="/writing/#writing/inference-engine">Build notes</a>
+            <a class="control project__lab" href="/lab/#kv-viz">KV-cache demo</a>
+          </div>
+      </div>
+    </section>
+    <section class="portfolio-section case-reading" aria-labelledby="case-reading-title">
+      <header class="section-heading">
+        <h2 id="case-reading-title">Follow the build</h2>
+        <a href="/writing/#writing/inference-engine">Full series <span aria-hidden="true">↗</span></a>
+      </header>
+      <ul class="case-reading__list">
+        <li><a href="https://x.com/i/article/2076614881672069120">Why the naive way breaks</a></li>
+        <li><a href="https://x.com/i/article/2077328696772640768">Continuous batching</a></li>
+        <li><a href="https://x.com/i/article/2082060121384050688">Block allocator / paged KV</a></li>
+      </ul>
+    </section>
+  </main>
+<!-- Shared page end -->
+  <footer class="archive-footer column">
+    <a href="/">← Back to the overview</a><span class="journal-flourish" aria-hidden="true"><i></i><b></b></span><a class="support-note" href="https://buymeacoffee.com/nikhil14">Buy me a coffee <span aria-hidden="true">↗</span></a><a href="/#contact">Contact <span aria-hidden="true">↗</span></a>
+  </footer>
+  <a class="top-control" href="#top" aria-label="Back to top" title="Back to top" data-top-control hidden><span><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="/assets/images/marks/lucide.svg?v=2#sparkles"/></svg></span></a>
+
+  <dialog class="cmdk" id="cmdk" aria-label="Search the site">
+    <div class="cmdk__panel">
+      <div class="cmdk__input"><input type="text" placeholder="Search projects and writing…" aria-label="Search the site" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="cmdk-results" autofocus data-cmdk-input><button class="cmdk__close" type="button" data-cmdk-close aria-label="Close search">×</button></div>
+      <ul class="cmdk__list" id="cmdk-results" role="listbox" aria-label="Search results" data-cmdk-list></ul>
+      <p class="cmdk__empty" role="status" data-cmdk-empty hidden></p>
+      <div class="cmdk__foot"><span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span><span><kbd>Enter</kbd> Open</span></div>
+    </div>
+  </dialog>
+  <script src="/assets/js/main.js?v=40" defer></script>
+  <script src="/assets/data/articles.js?v=12" defer></script>
+  <script src="/assets/js/chapters.js?v=7" defer></script>
+  <script type="module" src="/assets/js/journal-details.js?v=1"></script>
+  <script type="module" src="/assets/js/extras.js?v=45"></script>
+<!-- End Shared page end -->
+</body>
+</html>

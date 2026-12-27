@@ -25,6 +25,9 @@ dist/
 !assets/images/logo.ico
 !assets/images/og.png
 !assets/images/skills.svg
+!assets/images/margin-grain.png
+!assets/images/paper/*.webp
+!assets/images/paper/sorbet-mascot.png
 !assets/images/marks/*.svg
 !assets/images/marks/*.png
 !assets/images/marks/*.webp

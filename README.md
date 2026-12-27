@@ -1,6 +1,6 @@
 # tryingtobenikhil.space
 
-Nikhil Mourya’s engineering portfolio. The site uses static HTML, CSS, and JavaScript, with Netlify Functions for published articles, Spotify metadata, and visits. Netlify deploys pushes to `main`.
+Nikhil Mourya’s personal portfolio. The site uses static HTML, CSS, and JavaScript, with Netlify Functions for published articles, Spotify metadata, and visits. Netlify deploys pushes to `main`.
 
 ## Run locally
 
@@ -15,14 +15,14 @@ Open [localhost:5501](http://localhost:5501). Use [Netlify Dev](https://docs.net
 ### Publish from the site
 
 1. Set `ADMIN_TOKEN` in the Netlify site environment and redeploy. Use a long random value.
-2. Open [the publishing panel](https://tryingtobenikhil.space/#publish) and enter the token. The server verifies it and the browser remembers it locally.
+2. Open [the publishing panel](https://tryingtobenikhil.space/writing/#publish) and enter the token. The server verifies it and the browser remembers it locally.
 3. Use **Add article** under Writing or in search to publish an HTTPS link and headline. Choose a series and optionally add a note for the Latest panel.
 
 Published entries live in Netlify Blobs and are merged with the local articles. The same panel can edit or delete entries added through it.
 
 ### Add a local article
 
-Edit [assets/data/articles.js](assets/data/articles.js) with the title, URL, date, and optional note or views. Run `npm run sync:writing` to refresh the static HTML fallback, then commit both files. The writing list is newest first. Series links use fragments such as `/#writing/rlforge`.
+Edit [assets/data/articles.js](assets/data/articles.js) with the title, URL, date, and optional note or views. Run `npm run sync:writing` to refresh the homepage feature and the writing archive. Series links use fragments such as `/writing/#writing/rlforge`.
 
 ## Spotify metadata
 
@@ -58,14 +58,39 @@ Set `PORTFOLIO_CHROME` to the path of an existing Chromium executable to use it.
 | File | Purpose |
 | --- | --- |
 | `index.html`, `404.html` | Portfolio and missing-page fallback |
-| `assets/css/main.css` | Layout, theme tokens, and component styles |
+| `projects/`, `writing/`, `lab/`, `work/` | Dedicated sections linked from the homepage |
+| `assets/css/main.css` | Shared layout, theme tokens, and component styles |
+| `assets/css/paper.css` | Shared crumpled-paper surfaces, printed portrait, ink typography, bookmark index, and reading paths |
+| `assets/css/home.css` | Homepage profile, overview, listening activity, quotes, and footer |
 | `assets/js/main.js`, `extras.js` | View preferences, fragment navigation, search, and optional integrations |
 | `assets/js/writing.js`, `publish.js` | Writing and the private publishing panel |
 | `assets/js/chapters.js`, `lab.js` | Project filters and on-demand interactive demos |
 | `assets/js/activity.js` | GitHub contribution calendar and streaks |
 | `assets/js/koi.js` | Interactive footer pond, drawn while on screen |
 | `assets/images/marks/` | Local project and organization marks, [SVGL](https://svgl.app/) social logos, and [Lucide](https://lucide.dev/) icons |
-| `assets/fonts/` | [Geist](https://vercel.com/font) and [Paper Mono](https://paper.design/mono), with their licenses |
-| `scripts/og.html` | Share artwork and favicon source |
+| `assets/fonts/` | Instrument Sans, Folio Text and Folio Caption (renamed PT Serif text/optical caption subsets), and [Paper Mono](https://paper.design/mono), with their licenses |
+| `scripts/og.html` | Source for the 1200 × 630 pond-themed social share artwork |
 
-Bump an asset’s `?v=` suffix in HTML and module imports when changing that asset. Netlify caches `/assets/*` for up to a week.
+Bump an asset’s `?v=` suffix in HTML and module imports when changing that asset. Netlify caches `/assets/*` for up to a week. Run `npm run sync:pages` after editing the shared index, Find dialog, or script links in `index.html`.
+
+
+## Living Paper design
+
+The two background stocks were generated as original photorealistic paper textures using the built-in image generation tool, then encoded as WebP for the website:
+- `assets/images/paper/matte-black.webp` — matte black dyed-through, crumpled and unfolded paper with broad asymmetrical creases, fine fibers, diffuse light, and no objects, writing or vignette.
+- `assets/images/paper/white-stock.webp` — clean off-white uncoated stock, crumpled and unfolded, with pale gray folds, subtle fibers, diffuse light, and no objects, writing or vignette.
+
+Both prompts requested neutral, calm, vertically repeatable textures suitable for readable text. The original portrait file remains unchanged; its faded color print is a reversible CSS treatment. Folio Text and Folio Caption are locally subsetted and renamed conversions of the PT Serif text and optical caption styles by ParaType; the license is in `assets/fonts/ParaType-Free-Font-License.txt`. Headings use the wider book serif, while small text uses the caption face. Ink grain masks let the underlying stock show through selected text; the original portrait has a non-destructive irregular photographic-paper backing and the current chapter is marked by a muted red pencil stroke.
+
+The shared index marks the active chapter. The two flagship builds have permanent pages at `/projects/pageserve/` and `/projects/rlforge/`; original project fragments continue to point to the overview. The Writing page uses the article file’s original numbered reading order.
+
+Run `npm run test:static` for source, link, asset, evidence-parity and reading-order checks without a browser.
+
+The living illustrations are original generated artwork, encoded locally as WebP:
+- `assets/images/paper/night-engraving.webp`: antique monochrome wood engraving, panoramic star-filled sky above layered mountain silhouettes, fine etched cloud strokes, worn ink margins, without typography or modern effects. A transparent canvas adds live twinkles and the existing meteor animation.
+- `assets/images/paper/pond-ink.webp`: transparent ink-and-watercolor illustration of an antique Japanese garden stream, brush-drawn rocks, grasses, reeds and lotus leaves around an open center, no fish, paper, colored water or borders.
+- `assets/images/paper/koi-paintings.webp`: transparent atlas of three painted koi, red/ivory kohaku, black/red/ivory sanke and showa. Overhead illustration, detailed scales and translucent fins, three separate straight horizontal rows, heads facing right, no background. Their original watercolor bodies are rendered on connected curved texture meshes, with shorter proportions, independent fin flex, a travelling tail beat and fading wakes sampled from the swimming path. The pond swims continuously while visible, pauses when offscreen or the tab is hidden, and respects reduced-motion preferences. Four sparse pink blossom clusters, drifting petals, and sage leaves are painted in the canvas alongside the existing garden illustration.
+
+The three illustrations were created using built-in image generation. They are new interpretations of the editorial references, not copies of the reference artwork. The existing Spotify metadata integration supplies the real album artwork to the CSS record sleeve when available.
+
+The link preview reuses the same charcoal stock, local book typefaces, apricot mascot, moon flourish and live koi illustration. Capture `scripts/og.html` at 1200 × 630 into `assets/images/og.png`, then bump the image URL version in the shared head.

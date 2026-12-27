@@ -84,6 +84,158 @@ async function noPageOverflow(page) {
   assert.ok(size[0] <= size[1], `document scrolls horizontally: ${size.join(' / ')}`);
 }
 
+test('the single printed index links to all portfolio pages', async () => {
+  for (const width of [320, 390, 1440]) {
+    await withPage({ viewport: { width, height: 844 } }, async page => {
+      await page.goto(base);
+      const navigation = page.getByRole('navigation', { name: 'Portfolio' });
+      const home = navigation.getByRole('link', { name: 'Home', exact: true });
+      assert.deepEqual(await navigation.getByRole('link').allTextContents(), ['Home', 'Work', 'Projects', 'Writing', 'Lab']);
+      assert.equal(await home.getAttribute('aria-current'), 'page');
+      assert.equal(await page.locator('.desktop-shortcuts, .search-dock').count(), 0);
+      assert.equal(await navigation.getByRole('link', { name: 'Lab' }).count(), 1);
+      const overview = page.getByRole('region', { name: 'Explore the portfolio' });
+      assert.deepEqual(await overview.getByRole('heading', { level: 3 }).allTextContents(), ['Work', 'Projects', 'Writing']);
+      await overview.getByRole('region', { name: 'Work', exact: true }).getByRole('link', { name: /Rasen AI.*2.5 s/ }).waitFor();
+      await overview.getByRole('region', { name: 'Projects', exact: true }).getByRole('link', { name: /PageServe.*780 tokens/ }).waitFor();
+      await overview.getByRole('region', { name: 'Writing', exact: true }).getByRole('link', { name: /The echo problem.*autograd/ }).waitFor();
+      const positions = await overview.getByRole('heading', { level: 3 }).evaluateAll(headings =>
+        headings.map(heading => [heading.offsetLeft, heading.getBoundingClientRect().top]));
+      if (width === 1440) {
+        assert.ok(positions.every(([x, y], i) => y === positions[0][1] && (!i || x > positions[i - 1][0])));
+      } else {
+        assert.ok(positions.every(([x, y], i) => x === positions[0][0] && (!i || y > positions[i - 1][1])));
+      }
+      for (const [label, path] of [['Work', 'work'], ['Projects', 'projects'], ['Writing', 'writing']]) {
+        const link = navigation.getByRole('link', { name: label, exact: true });
+        await link.waitFor();
+        const bounds = await link.boundingBox();
+        assert.ok(bounds.y + bounds.height < 180);
+        assert.ok(bounds.height >= 40);
+        await link.click();
+        await page.waitForURL(`**/${path}/`);
+        assert.equal(await link.getAttribute('aria-current'), 'page');
+        assert.equal(await home.getAttribute('aria-current'), null);
+        await page.goBack();
+        await page.waitForURL(url => url.pathname === '/');
+      }
+      await page.goForward();
+      await page.waitForURL('**/writing/');
+      assert.equal(await page.locator('link[href*="/assets/css/home.css"]').count(), 0);
+      await navigation.getByRole('link', { name: 'Lab' }).click();
+      await page.waitForURL('**/lab/');
+      assert.equal(await navigation.getByRole('link', { name: 'Lab' }).getAttribute('aria-current'), 'page');
+      assert.equal(await home.getAttribute('aria-current'), null);
+      const linkTops = await navigation.getByRole('link').evaluateAll(links =>
+        links.map(link => link.getBoundingClientRect().top));
+      assert.ok(linkTops.every(top => top === linkTops[0]));
+      await noPageOverflow(page);
+      await home.click();
+      await page.waitForURL(url => url.pathname === '/' && !url.hash);
+      assert.equal(await home.getAttribute('aria-current'), 'page');
+    });
+  }
+});
+
+test('the homepage gives readers a short overview and links to the full portfolio', () => withPage({
+  viewport: { width: 390, height: 844 },
+}, async page => {
+  await page.goto(base);
+  assert.equal(await page.locator('.guide-projects img[src*="/assets/video/"]').count(), 0);
+  await page.locator('.profile-pick--building').click();
+  await page.waitForURL('**/projects/#pageserve');
+  assert.ok(await page.locator('#pageserve .benchmarks').isVisible());
+  await page.goto(base);
+  assert.equal(await page.locator('#experience, #writing, #lab, #contrib').count(), 0);
+  assert.ok(await page.locator('#contact').evaluate(el => el.offsetTop / innerHeight) < 3.5);
+}));
+
+test('the restored homepage keeps its spacing at desktop and phone widths', async () => {
+  for (const theme of ['dark', 'light']) {
+    await withPage({ reducedMotion: 'reduce' }, async page => {
+      await page.addInitScript(value => localStorage.setItem('portfolio:theme', value), theme);
+      await page.goto(base);
+      await page.evaluate(async () => { await document.fonts.ready; });
+      for (const width of [320, 390, 768, 1000, 1180, 1440, 1720]) {
+        await page.setViewportSize({ width, height: 960 });
+        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        const layout = await page.evaluate(() => {
+          const rect = selector => document.querySelector(selector).getBoundingClientRect();
+          const headings = [...document.querySelectorAll('.guide-head h3')];
+          const bodyStyle = getComputedStyle(document.body);
+          return {
+            background: bodyStyle.backgroundImage,
+            grain: getComputedStyle(document.body, '::before').backgroundImage,
+            headings: headings.map(h => [h.getBoundingClientRect().left, h.getBoundingClientRect().top]),
+            firstEntryGap: rect('.guide-row strong').top - rect('.guide-head h3').bottom,
+            sectionLinks: [...document.querySelectorAll('.guide-all')].map(a => a.getBoundingClientRect().height),
+            nowGap: rect('#now').top - rect('#highlights').bottom,
+            contactGap: rect('#contact').top - rect('#now').bottom,
+          };
+        });
+        await noPageOverflow(page);
+        assert.ok(layout.firstEntryGap >= (width >= 1180 ? 24 : 18));
+        assert.ok(layout.sectionLinks.every(height => height >= 44));
+        assert.ok(layout.nowGap >= 56);
+        assert.ok(layout.contactGap >= 84);
+        if (width >= 1180) {
+          assert.ok(layout.headings.every(([x, y], index) =>
+            y === layout.headings[0][1] && (!index || x > layout.headings[index - 1][0])));
+        }
+        assert.equal(layout.grain, 'none');
+        assert.match(layout.background, theme === 'light' ? /white-stock\.webp/ : /matte-black\.webp/);
+        if (width <= 390) {
+          assert.ok(layout.headings.every(([x, y], index) =>
+            x === layout.headings[0][0] && (!index || y > layout.headings[index - 1][1])));
+        }
+      }
+      await page.emulateMedia({ forcedColors: 'active' });
+      assert.equal(await page.locator('body').evaluate(body => getComputedStyle(body, '::before').backgroundImage), 'none');
+    });
+  }
+});
+
+test('navigation and preview links show keyboard focus and respect reduced motion', () => withPage({}, async page => {
+  await page.goto(base);
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  const work = page.getByRole('navigation', { name: 'Portfolio' }).getByRole('link', { name: 'Work' });
+  assert.equal(await work.evaluate(link => link === document.activeElement && getComputedStyle(link).outlineStyle === 'solid'), true);
+  await page.keyboard.press('Enter');
+  await page.waitForURL('**/work/');
+  await page.goBack();
+
+  const preview = page.locator('.guide-row.profile-pick--writing');
+  await preview.hover();
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('.profile-pick--writing .guide-arrow')).transform === 'matrix(1, 0, 0, 1, 3, -2)');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('.profile-pick--writing .guide-arrow')).transform === 'none');
+}));
+
+test('the archive pages use the correct paper stock in each theme', async () => {
+  for (const theme of ['dark', 'light']) {
+    await withPage({ viewport: { width: 1440, height: 960 }, reducedMotion: 'reduce' }, async page => {
+      await page.addInitScript(value => localStorage.setItem('portfolio:theme', value), theme);
+      for (const path of ['work/', 'projects/', 'writing/', 'lab/', 'projects/pageserve/', 'projects/rlforge/']) {
+        await page.goto(`${base}/${path}`);
+        const style = await page.evaluate(() => ({
+          paper: getComputedStyle(document.documentElement).getPropertyValue('--canvas').trim(),
+          browserColor: document.querySelector('meta[name="theme-color"]').content,
+          grain: getComputedStyle(document.body, '::after').backgroundImage,
+          background: getComputedStyle(document.body).backgroundImage,
+        }));
+        assert.equal(style.paper, theme === 'light' ? '#f4f3ef' : '#171717');
+        assert.equal(style.browserColor, style.paper);
+        assert.match(style.grain, theme === 'light' ? /white-stock\.webp/ : /matte-black\.webp/);
+        assert.match(style.background, theme === 'light' ? /white-stock\.webp/ : /matte-black\.webp/);
+        await noPageOverflow(page);
+      }
+    });
+  }
+});
+
 for (const width of [320, 390, 768, 1000, 1440]) {
   test(`portfolio layout and media at ${width}px`, () => withPage({
     viewport: { width, height: 920 },
@@ -99,14 +251,14 @@ for (const width of [320, 390, 768, 1000, 1440]) {
     assert.ok(await portrait.evaluate(img => {
       const { width, height } = img.getBoundingClientRect();
       const style = getComputedStyle(img);
-      return style.objectFit === 'cover' && parseFloat(style.scale) > 1 && Math.abs(width - height) < 1;
+      return style.objectFit === 'cover' && parseFloat(style.scale) > 1 && width / height > .9 && width / height < 1.2;
     }));
     const frame = await portrait.evaluate(img => {
-      const border = img.closest('.profile__avatar');
+      const border = img.closest('.profile__photo');
       const { width, height } = border.getBoundingClientRect();
-      return { width, height, radius: parseFloat(getComputedStyle(border).borderTopLeftRadius) };
+      return { width, height, clip: getComputedStyle(border).clipPath };
     });
-    assert.ok(Math.abs(frame.width - frame.height) < 1 && frame.radius > 0 && frame.radius < frame.width / 2);
+    assert.ok(frame.width / frame.height > .9 && frame.width / frame.height < 1.2 && frame.clip.startsWith('polygon('));
     assert.equal(requests.includes('/assets/images/portrait.jpg'), false);
     const banner = await page.locator('.night-cover').boundingBox();
     const avatar = await page.locator('.profile__avatar').boundingBox();
@@ -114,23 +266,17 @@ for (const width of [320, 390, 768, 1000, 1440]) {
     const role = await page.locator('.profile__role').boundingBox();
     const overview = await page.locator('#now').boundingBox();
     const highlights = await page.locator('#highlights').boundingBox();
-    const shortcuts = page.getByRole('navigation', { name: 'Desktop shortcuts' });
     const bio = await page.locator('.profile__bio').boundingBox();
-    const columnWidth = Math.min(width - 40, width >= 1000 ? 720 : 640);
+    const columnWidth = Math.min(width - 40, width >= 1180 ? 920 : width >= 1000 ? 720 : 640);
     assert.ok(Math.abs(banner.width - columnWidth) < 1);
     assert.ok(Math.abs(banner.x + banner.width / 2 - width / 2) < 1);
     assert.equal(highlights.x, overview.x);
-    assert.ok(highlights.y >= overview.y + overview.height);
+    assert.ok(overview.y >= highlights.y + highlights.height);
     if (width >= 1000) {
-      const edge = await shortcuts.boundingBox();
-      assert.ok(edge && edge.x <= 40 && edge.x + edge.width < banner.x);
-      assert.ok(Math.abs(edge.y + edge.height / 2 - 460) < 1);
       assert.ok(Math.abs(banner.height - 214) < 1);
       assert.ok(avatar.y - banner.y - banner.height >= 24);
-      const picks = await page.getByRole('navigation', { name: 'Featured links' }).boundingBox();
-      assert.ok(overview.y - picks.y - picks.height >= 42);
-    } else {
-      assert.equal(await shortcuts.isVisible(), false);
+      const profile = await page.locator('#about').boundingBox();
+      assert.ok(highlights.y - profile.y - profile.height >= 30);
     }
     assert.ok(Math.abs(avatar.x - banner.x) < 1);
     assert.ok(avatar.y - banner.y - banner.height >= 12);
@@ -145,23 +291,36 @@ for (const width of [320, 390, 768, 1000, 1440]) {
       (await page.locator('.now__card').all()).map(card => card.boundingBox())
     );
     assert.ok(Math.abs(moodCard.width - spotifyCard.width) < 1);
-    assert.ok(Math.abs(moodCard.height - spotifyCard.height) < 1);
-    await page.getByRole('heading', { name: 'Projects', exact: true }).waitFor();
-    assert.equal(await page.locator('#experience').isVisible(), true);
-    assert.equal(await page.locator('#highlights li').count(), 4);
+    assert.ok(moodCard.height > 0 && spotifyCard.height > 0);
+    assert.ok(await page.locator('.now__vinyl').isVisible());
+    assert.ok(await page.locator('.now__sleeve').isVisible());
+    assert.equal(await page.locator('#highlights h3').count(), 3);
     assert.ok(await page.locator('[data-jaipur-time]').isVisible());
-    assert.equal(await page.locator('#pageserve').evaluate(details => details.open), false);
-    assert.equal(await page.locator('.project-grid > .project').count(), 6);
+    const search = page.getByRole('button', { name: 'Search the site' });
+    assert.ok(await search.isVisible());
+    assert.equal(await page.locator('.search-dock, .desktop-shortcuts').count(), 0);
+    await noPageOverflow(page);
+
+    await page.getByRole('button', { name: '30 seconds', pressed: false }).click();
+    assert.equal(await page.locator('.profile__bio > [data-quick-profile]').isVisible(), true);
+    assert.equal(await page.locator('.profile__bio > [data-full-profile]:visible').count(), 0);
+    await page.reload();
+    await page.getByRole('button', { name: '30 seconds', pressed: true }).waitFor();
+    await page.getByRole('button', { name: 'everything', exact: true }).click();
+    assert.equal(await page.locator('.profile__bio > [data-quick-profile]').isVisible(), false);
+    assert.equal(await page.locator('.profile__bio > [data-full-profile]:visible').count(), 2);
+
+    await page.getByRole('navigation', { name: 'Portfolio' }).getByRole('link', { name: 'Projects' }).click();
+    await page.waitForURL('**/projects/');
+    assert.ok(await page.locator('#pageserve .benchmarks').isVisible());
+    assert.equal(await page.locator('.project-grid > .project').count(), 2);
     const expectedProjectsPerRow = width > 600 ? 2 : 1;
     assert.equal(await page.locator('.project-grid').evaluate(grid => getComputedStyle(grid).gridTemplateColumns.split(' ').length), expectedProjectsPerRow);
-    const dock = page.locator('.search-dock');
-    assert.equal(await dock.evaluate(element => getComputedStyle(element).position), 'fixed');
-    const dockBox = await dock.boundingBox();
-    assert.ok(Math.abs(dockBox.x + dockBox.width / 2 - banner.x - banner.width / 2) < 1);
-    await page.locator('#pageserve summary').click();
     const grid = await page.locator('.project-grid').boundingBox();
     const project = await page.locator('#pageserve').boundingBox();
     assert.ok(Math.abs(project.width - grid.width) < 1);
+    await page.locator('#pageserve > .project__summary').click();
+    await page.waitForURL('**/projects/pageserve/');
     const poster = page.locator('#pageserve-video');
     const box = await poster.boundingBox();
     assert.equal(await poster.getAttribute('poster'), '/assets/video/pageserve-poster.jpg?v=2');
@@ -170,72 +329,42 @@ for (const width of [320, 390, 768, 1000, 1440]) {
     assert.equal(requests.some(path => path.endsWith('/lab.js')), false);
     await noPageOverflow(page);
 
-    await page.getByRole('button', { name: '30 seconds', pressed: false }).click();
-    assert.equal(await page.locator('#experience').isVisible(), true);
-    assert.equal(await page.locator('#writing').isVisible(), false);
-    assert.equal(await page.locator('.profile__bio > [data-quick-profile]').isVisible(), true);
-    assert.equal(await page.locator('.profile__bio > [data-full-profile]:visible').count(), 0);
-    assert.equal(await page.locator('.project-grid > .project:visible').count(), 2);
-    await page.reload();
-    await page.getByRole('button', { name: '30 seconds', pressed: true }).waitFor();
-    await page.getByRole('button', { name: 'Show everything' }).click();
-    assert.equal(await page.locator('.profile__bio > [data-quick-profile]').isVisible(), false);
-    assert.equal(await page.locator('.profile__bio > [data-full-profile]:visible').count(), 2);
-    assert.equal(await page.locator('.project-grid > .project:visible').count(), 6);
-    await page.getByRole('heading', { name: 'Work', exact: true }).waitFor();
-    await page.locator('#rlforge summary').click();
+    await page.goto(`${base}/projects/rlforge/`);
     await page.getByRole('link', { name: 'Backward-pass demo' }).waitFor();
+    await page.getByRole('navigation', { name: 'Portfolio' }).getByRole('link', { name: 'Work', exact: true }).click();
+    await page.waitForURL('**/work/');
     await page.locator('#contrib').evaluate(section => section.scrollIntoView({ block: 'start' }));
     const calendarFrame = page.locator('.contrib__scroll');
     await page.locator('[data-contrib-day]').waitFor({ timeout: 9000 });
-    assert.ok(await calendarFrame.evaluate(el => el.scrollWidth > el.clientWidth));
+    assert.equal(await calendarFrame.evaluate(el => el.scrollWidth > el.clientWidth), width < 1180);
     await noPageOverflow(page);
-    await page.reload();
+    await page.goto(base);
     await page.getByRole('button', { name: 'everything', pressed: true }).waitFor();
   }));
 }
 
-test('desktop shortcuts highlight the current section and open it by keyboard', () => withPage({
+test('the book index identifies the active chapter, works by keyboard and has no duplicate menus', () => withPage({
   reducedMotion: 'reduce',
 }, async page => {
   await page.goto(base);
-  const shortcuts = page.getByRole('navigation', { name: 'Desktop shortcuts' });
-  await shortcuts.waitFor();
-  const start = await shortcuts.boundingBox();
-  const current = shortcuts.locator('[aria-current="location"]');
-  await current.and(shortcuts.getByRole('link', { name: 'Home', exact: true })).waitFor();
-  await page.locator('#projects').evaluate(section => section.scrollIntoView());
-  await current.and(shortcuts.getByRole('link', { name: 'Projects', exact: true })).waitFor();
-  await page.getByRole('button', { name: '30 seconds', exact: true }).click();
-  const writing = shortcuts.getByRole('link', { name: 'Writing', exact: true });
-  await writing.press('Enter');
-  await page.waitForURL('**/#writing');
-  await page.getByRole('button', { name: 'everything', pressed: true }).waitFor();
-  await page.waitForFunction(() => document.activeElement.id === 'writing-title');
-  assert.equal(await page.locator('#writing').evaluate(section => getComputedStyle(section).outlineStyle), 'none');
-  assert.equal(await page.locator('#writing-title').evaluate(heading => getComputedStyle(heading).outlineStyle), 'none');
-  await current.and(writing).waitFor();
-  await page.locator('#lab').evaluate(section => section.scrollIntoView());
-  await current.and(shortcuts.getByRole('link', { name: 'Lab', exact: true })).waitFor();
-  assert.equal(await current.count(), 1);
-  assert.equal(new URL(page.url()).hash, '#writing');
-  await writing.click();
-  await current.and(writing).waitFor();
-  await page.locator('#open-source').evaluate(section => section.scrollIntoView());
-  await current.waitFor({ state: 'detached' });
-  const contact = shortcuts.getByRole('link', { name: 'Contact', exact: true });
-  await contact.click();
-  await page.waitForURL('**/#contact');
-  await current.and(contact).waitFor();
-  await shortcuts.getByRole('link', { name: 'Home', exact: true }).press('Enter');
-  await page.waitForURL('**/#top');
-  await page.waitForFunction(() => scrollY === 0);
-  await current.and(shortcuts.getByRole('link', { name: 'Home', exact: true })).waitFor();
-  assert.deepEqual(await shortcuts.boundingBox(), start);
+  const index = page.getByRole('navigation', { name: 'Portfolio' });
+  await index.getByRole('link', { name: 'Home', exact: true }).waitFor();
+  assert.equal(await index.locator('[aria-current]').count(), 1);
+  assert.equal(await index.locator('[aria-current]').textContent(), 'Home');
+  assert.match(await index.locator('[aria-current]').evaluate(link => getComputedStyle(link, '::before').clipPath), /polygon/);
+  await index.getByRole('link', { name: 'Writing' }).press('Enter');
+  await page.waitForURL('**/writing/');
+  assert.equal(await index.locator('[aria-current]').textContent(), 'Writing');
+  await index.getByRole('link', { name: 'Lab' }).press('Enter');
+  await page.waitForURL('**/lab/');
+  assert.equal(await index.locator('[aria-current]').textContent(), 'Lab');
+  assert.equal(await page.locator('.desktop-shortcuts, .search-dock').count(), 0);
+  await page.goto(`${base}/projects/pageserve/`);
+  assert.equal(await index.locator('[aria-current]').textContent(), 'Projects');
   await noPageOverflow(page);
 }));
 
-test('Lab has a consistent card grid and expands an experiment to the full column', async () => {
+test('Lab lists compact experiments and expands an experiment to the full column', async () => {
   for (const width of [1440, 390]) {
     await withPage({ viewport: { width, height: 900 } }, async (page, requests) => {
       await page.goto(`${base}/#lab`);
@@ -250,14 +379,8 @@ test('Lab has a consistent card grid and expands an experiment to the full colum
         return { width, height, x, y };
       }));
       assert.ok(bounds.every(card => Math.abs(card.width - bounds[0].width) < 1));
-      assert.ok(bounds.every(card => Math.abs(card.height - bounds[0].height) < 1));
-      if (width === 1440) {
-        assert.equal(bounds[0].y, bounds[1].y);
-        assert.ok(bounds[1].x > bounds[0].x && bounds[2].y > bounds[0].y);
-      } else {
-        assert.equal(bounds[0].x, bounds[1].x);
-        assert.ok(bounds[1].y > bounds[0].y);
-      }
+      assert.ok(bounds.every(card => card.x === bounds[0].x));
+      assert.ok(bounds.slice(1).every((card, index) => card.y >= bounds[index].y + bounds[index].height));
       assert.equal(requests.some(path => path.endsWith('/lab.js')), false);
       await cards.first().locator('summary').click();
       assert.equal(await cards.first().locator('.demo-preview').isVisible(), false);
@@ -273,20 +396,23 @@ test('native disclosures, project fragments, walkthrough and lazy Lab', () => wi
   await page.goto(`${base}/#rlforge`);
   const rlforge = page.locator('#rlforge');
   await rlforge.getByRole('link', { name: 'Backward-pass demo' }).waitFor();
-  await rlforge.locator('summary').focus();
-  await page.keyboard.press('Space');
-  assert.equal(await rlforge.evaluate(details => details.open), false);
+  assert.ok(await rlforge.locator('.benchmarks').isVisible());
+  await rlforge.locator('.project__summary').press('Enter');
+  await page.waitForURL('**/projects/rlforge/');
+  await page.goto(base);
   await page.locator('.profile__bio').getByRole('link', { name: 'RLForge' }).click();
-  assert.equal(await rlforge.evaluate(details => details.open), true);
+  await rlforge.getByRole('link', { name: 'Backward-pass demo' }).waitFor();
   assert.equal(requests.some(path => path.endsWith('/lab.js')), false);
 
-  await page.locator('#pageserve summary').click();
+  await page.locator('#pageserve > .project__summary').click();
+  await page.waitForURL('**/projects/pageserve/');
   const walkthrough = page.waitForRequest(request => request.url().includes('pageserve.mp4'));
   await page.getByRole('button', { name: 'Play PageServe walkthrough' }).click();
   await walkthrough;
   assert.ok(await page.locator('#pageserve-video').evaluate(video => video.controls));
 
   await page.getByRole('link', { name: 'KV-cache demo' }).click();
+  await page.waitForURL('**/lab/#kv-viz');
   const step = page.getByRole('button', { name: 'Step', exact: true });
   await step.waitFor();
   await page.waitForFunction(() => !document.querySelector('[data-kv-step]').disabled);
@@ -323,11 +449,12 @@ test('deep link, search shortcuts and focus, writing and optional APIs', () => w
   await filter.waitFor();
   const dates = await page.locator('.article-row time').evaluateAll(times => times.map(time => time.dateTime));
   assert.ok(dates.length > 1);
-  assert.deepEqual(dates, [...dates].sort().reverse());
-  const series = await page.locator('.article-row .row__meta').allTextContents();
-  assert.ok(series.every(label => label === 'RLForge'));
-  await page.getByRole('button', { name: '30 seconds' }).click();
-  assert.equal(await page.getByRole('heading', { name: 'Writing' }).isVisible(), false);
+  assert.deepEqual(dates, [...dates].sort());
+  assert.equal(await page.locator('.reading-series h3').allTextContents().then(x => x.join(',')), 'RLForge');
+  await page.waitForURL('**/writing/#writing/rlforge');
+  assert.equal(await page.locator('[data-series-companions] a:visible').count(), 2);
+  await page.waitForFunction(() => document.activeElement.id === 'writing-title');
+  assert.equal(await page.locator('#writing').evaluate(section => getComputedStyle(section).outlineStyle), 'none');
 
   const search = page.getByRole('button', { name: /^Search/ });
   const input = page.getByRole('combobox', { name: 'Search the site' });
@@ -352,6 +479,7 @@ test('deep link, search shortcuts and focus, writing and optional APIs', () => w
   await page.getByRole('option', { name: /RLForge series/ }).click();
   await page.waitForURL('**/#writing/rlforge');
   await filter.waitFor();
+  await page.goto(base);
   await page.getByText('Fixture track', { exact: true }).waitFor();
   await page.getByText('42 visitors', { exact: true }).waitFor();
   assert.equal(await page.locator('[data-last-push]').isVisible(), false);
@@ -394,9 +522,10 @@ test('Open Source shows the saved merges and expands all PRs when GitHub is rate
   await rasen.evaluate(image => image.decode());
   assert.equal(await rasen.getAttribute('src'), '/assets/images/marks/rasen.png');
   assert.equal(await rasen.evaluate(image => getComputedStyle(image).filter), 'none');
-  await page.locator('[data-repo-stars="vLLM_Inference_Engine"]').getByText('108').waitFor();
   await page.locator('#open-source').getByRole('link', { name: 'C++20' }).click();
+  await page.waitForURL('**/projects/#rlforge');
   await page.locator('#rlforge').getByRole('link', { name: 'Live demo' }).waitFor();
+  await page.locator('[data-repo-stars="vLLM_Inference_Engine"]').getByText('108').waitFor();
   await noPageOverflow(page);
 }));
 
@@ -421,13 +550,14 @@ test('footer koi draw under reduced motion and respond to both keyboard and touc
   hasTouch: true,
 }, async page => {
   await page.goto(base);
-  const logo = page.locator('.site-name img');
-  assert.equal(await logo.getAttribute('src'), '/assets/images/logo.svg?v=8');
+  const logo = page.locator('.site-name .site-mascot');
+  assert.equal(await logo.getAttribute('src'), '/assets/images/paper/sorbet-mascot.webp?v=2');
   await logo.evaluate(image => image.decode());
   const canvas = page.getByRole('img', { name: 'Koi swimming in a garden stream' });
   await canvas.scrollIntoViewIfNeeded();
   const feed = page.getByRole('button', { name: 'Feed koi' });
-  await page.waitForFunction(() => !document.querySelector('[data-pond-feed]').disabled);
+  await page.waitForFunction(() => !document.querySelector('[data-pond-feed]').disabled &&
+    document.querySelector('[data-pond]').dataset.koiArtwork === 'painted');
   const still = await canvas.evaluate(element => element.toDataURL());
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   assert.equal(await canvas.evaluate(element => element.toDataURL()), still);
@@ -440,25 +570,80 @@ test('footer koi draw under reduced motion and respond to both keyboard and touc
   await noPageOverflow(page);
 }));
 
-test('the koi pond settles after a brief swim and feeding wakes it up', () => withPage({}, async page => {
+test('the koi pond keeps swimming indefinitely while visible and can still be fed', () => withPage({}, async page => {
   await page.clock.install();
   await page.goto(base);
   const water = page.locator('[data-pond] canvas');
   await water.scrollIntoViewIfNeeded();
-  await page.waitForFunction(() => !document.querySelector('[data-pond-feed]').disabled);
+  await page.waitForFunction(() => !document.querySelector('[data-pond-feed]').disabled &&
+    document.querySelector('[data-pond]').dataset.koiArtwork === 'painted');
   const before = await water.evaluate(canvas => canvas.toDataURL());
   await page.clock.runFor(150);
   assert.ok(await water.evaluate((canvas, previous) => canvas.toDataURL() !== previous, before));
-  await page.clock.fastForward(5000);
-  const settled = await water.evaluate(canvas => canvas.toDataURL());
+  await page.clock.fastForward(15000);
+  const afterTimeout = await water.evaluate(canvas => canvas.toDataURL());
   await page.clock.runFor(150);
-  assert.ok(await water.evaluate((canvas, previous) => canvas.toDataURL() === previous, settled));
+  assert.notEqual(await water.evaluate(canvas => canvas.toDataURL()), afterTimeout);
+  assert.equal(await page.locator('[data-pond]').getAttribute('data-pond-motion'), 'swimming');
+  const beforeFeed = await water.evaluate(canvas => canvas.toDataURL());
   await page.getByRole('button', { name: 'Feed koi' }).press('Enter');
   await page.clock.runFor(150);
-  assert.ok(await water.evaluate((canvas, previous) => canvas.toDataURL() !== previous, settled));
+  assert.notEqual(await water.evaluate(canvas => canvas.toDataURL()), beforeFeed);
+  await page.locator('.site-header').scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => document.querySelector('[data-pond]').dataset.pondMotion === 'paused');
+  const paused = await water.evaluate(canvas => canvas.toDataURL());
+  await page.clock.runFor(150);
+  assert.equal(await water.evaluate(canvas => canvas.toDataURL()), paused);
+  await water.scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => document.querySelector('[data-pond]').dataset.pondMotion === 'swimming');
+  await page.clock.runFor(150);
+  assert.notEqual(await water.evaluate(canvas => canvas.toDataURL()), paused);
 }));
 
-test('contributions support keyboard, touch, and cached short view', () => withPage({
+test('the settled pond repaints for light and dark themes', () => withPage({
+  reducedMotion: 'reduce',
+}, async page => {
+  await page.goto(base);
+  const pond = page.locator('[data-pond] canvas');
+  await pond.scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => !document.querySelector('[data-pond-feed]').disabled &&
+    document.querySelector('[data-pond]').dataset.koiArtwork === 'painted');
+  const sample = canvas => {
+    const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+    let transparent = 0, painted = 0;
+    for (let i = 3; i < pixels.length; i += 4) {
+      if (pixels[i] === 0) transparent++;
+      else painted++;
+    }
+    return { transparent, painted, image: canvas.toDataURL() };
+  };
+  const dark = await pond.evaluate(sample);
+  assert.ok(dark.transparent > dark.painted && dark.painted > 0);
+  await page.getByRole('button', { name: 'Switch to light theme' }).click();
+  const light = await pond.evaluate(sample);
+  assert.ok(light.transparent > light.painted && light.painted > 0);
+  assert.notEqual(light.image, dark.image);
+  await page.getByRole('button', { name: 'Switch to dark theme' }).click();
+  assert.equal((await pond.evaluate(sample)).image, dark.image);
+}));
+
+test('a quote below Spotify can be shuffled without repeating the current quote', () => withPage({
+  viewport: { width: 390, height: 844 },
+}, async page => {
+  await page.goto(base);
+  const quote = page.getByRole('complementary', { name: 'Random quote' });
+  const shuffle = quote.getByRole('button', { name: 'Shuffle quote' });
+  await shuffle.waitFor();
+  const { y } = await quote.boundingBox();
+  const spotify = await page.locator('#spotify').boundingBox();
+  assert.ok(y >= spotify.y + spotify.height);
+  const previous = await quote.locator('blockquote').innerText();
+  await shuffle.press('Enter');
+  assert.notEqual(await quote.locator('blockquote').innerText(), previous);
+  await noPageOverflow(page);
+}));
+
+test('contributions support keyboard, touch, and cached data', () => withPage({
   viewport: { width: 390, height: 860 },
   hasTouch: true,
 }, async page => {
@@ -474,60 +659,63 @@ test('contributions support keyboard, touch, and cached short view', () => withP
   assert.match(await page.locator('[data-contrib-day]').textContent(), /Dec 24, 2026/);
   await page.locator('[data-day="363"]').tap();
   assert.equal(await selected.getAttribute('data-day'), '363');
-  await page.getByRole('button', { name: '30 seconds' }).click();
   await page.reload();
-  await page.getByRole('button', { name: '30 seconds', pressed: true }).waitFor();
-  await page.getByRole('button', { name: 'everything', exact: true }).click();
+  await selected.waitFor();
   await page.waitForFunction(() => document.querySelector('.contrib__scroll').scrollLeft > 0);
   await noPageOverflow(page);
 }));
 
-test('featured links open Building, Writing, and Lab from the intro', () => withPage({
+test('featured links open Building and Writing from the intro', () => withPage({
   viewport: { width: 390, height: 850 },
 }, async page => {
   await page.goto(base);
-  const featured = page.getByRole('navigation', { name: 'Featured links' });
-  await featured.getByRole('link', { name: /Building.*PageServe/ }).click();
-  await page.waitForURL('**/#pageserve');
-  await page.locator('#pageserve[open]').waitFor();
-  await featured.getByRole('link', { name: /Lab.*Paged KV cache/ }).click();
-  await page.waitForURL('**/#kv-viz');
-  await page.locator('#kv-viz[open]').waitFor();
-  await page.getByRole('button', { name: '30 seconds', exact: true }).click();
-  await featured.getByRole('link', { name: /Writing.*The echo problem/ }).click();
-  await page.waitForURL('**/#writing');
-  await page.locator('#writing .latest__title').waitFor();
-  const picks = await featured.boundingBox();
-  const now = await page.locator('#now').boundingBox();
+  const featured = page.getByRole('region', { name: 'Explore the portfolio' });
+  const profile = await page.locator('#about').boundingBox();
   const highlights = await page.locator('#highlights').boundingBox();
-  assert.ok(picks.y < now.y && now.y < highlights.y);
+  const now = await page.locator('#now').boundingBox();
+  assert.ok(profile.y < highlights.y && highlights.y < now.y);
+  await featured.getByRole('link', { name: /^PageServe/ }).click();
+  await page.waitForURL('**/projects/#pageserve');
+  await page.locator('#pageserve .benchmarks').waitFor();
+  await page.goto(base);
+  await page.getByRole('button', { name: '30 seconds', exact: true }).click();
+  await featured.getByRole('link', { name: /^The echo problem/ }).click();
+  await page.waitForURL('**/writing/#writing/rlforge');
+  await page.locator('#series-rlforge .article-row').first().waitFor();
   await noPageOverflow(page);
 }));
 
-test('Writing leads with the latest series note and keeps the compact archive', () => withPage({}, async page => {
-  await page.goto(`${base}/#writing`);
+test('Writing leads with the latest note and keeps a directly browsable archive', () => withPage({}, async page => {
+  await page.goto(`${base}/writing/`);
   const latest = page.locator('[data-latest]');
   await latest.getByRole('link', { name: 'The echo problem' }).waitFor();
   await latest.getByText('RLForge', { exact: true }).waitFor();
   await latest.getByText(/Part 6 of the RLForge build-along/).waitFor();
-  assert.equal(await page.locator('#writing-list .article-row:visible').count(), 3);
-  await page.getByRole('button', { name: /All writing/ }).click();
-  assert.ok(await page.locator('#writing-list .article-row:visible').count() > 3);
+  const archive = page.locator('#writing-list .article-row:visible');
+  const total = await archive.count();
+  assert.ok(total >= 19);
+  await page.getByRole('button', { name: 'Inference engine', exact: true }).click();
+  await page.waitForURL('**/writing/#writing/inference-engine');
+  assert.ok((await archive.count()) < total);
+  await page.locator('#series-inference-engine').waitFor();
+  assert.equal(await latest.isVisible(), false);
+  assert.equal(await archive.first().locator('strong').textContent(), 'Why the naive way breaks');
+  await page.goBack();
+  await latest.getByRole('link', { name: 'The echo problem' }).waitFor();
+  assert.equal(await archive.count(), total);
 }));
 
 test('writing merges published entries and the private flow handles invalid and valid authorization', () => withPage({
   published: [{ id: 'initial', title: 'Existing published entry', series: 'Fixture essay', date: '2026-12-15', url: 'https://example.com/existing' }],
 }, async page => {
-  await page.goto(`${base}/#writing`);
+  await page.goto(base);
   const writing = page.locator('#writing');
-  const featuredWriting = page.getByRole('navigation', { name: 'Featured links' });
+  const featuredWriting = page.getByRole('region', { name: 'Explore the portfolio' });
+  await featuredWriting.getByRole('link', { name: /^Existing published entry/ }).click();
+  await page.waitForURL('**/writing/#writing/fixture-essay');
   await writing.getByRole('link', { name: 'Existing published entry' }).waitFor();
-  await featuredWriting.getByRole('link', { name: /Writing.*Existing published entry/ }).waitFor();
-  assert.equal(await page.locator('.article-row:visible').count(), 3);
-  await page.getByRole('button', { name: /All writing/ }).click();
+  await page.getByRole('button', { name: 'All series' }).click();
   assert.ok(await page.locator('.article-row:visible').count() > 3);
-  await page.getByRole('button', { name: /Show less/ }).click();
-  assert.equal(await page.locator('.article-row:visible').count(), 3);
   await page.goto(`${base}/#publish`);
   const dialog = page.getByRole('dialog', { name: 'Unlock publishing' });
   const token = dialog.getByLabel('Admin token');
@@ -550,10 +738,37 @@ test('writing merges published entries and the private flow handles invalid and 
   await edit.getByRole('button', { name: 'Save changes' }).click();
   await add.getByText('Saved. The site is updated.').waitFor();
   await add.getByRole('button', { name: 'Close publishing' }).click();
-  await page.locator('.profile__bio').getByRole('link', { name: 'build notes' }).click();
   await writing.getByRole('link', { name: 'Fixture edited headline' }).waitFor();
-  await writing.getByRole('link', { name: 'Existing published entry' }).waitFor();
-  await featuredWriting.getByRole('link', { name: /Writing.*Fixture edited headline/ }).waitFor();
+  await page.goto(base);
+  await featuredWriting.getByRole('link', { name: /^Fixture edited headline/ }).waitFor();
+}));
+
+test('projects, build notes, and lab demos link back to each other', () => withPage({}, async page => {
+  await page.goto(`${base}/projects/#pageserve`);
+  await page.locator('#pageserve').getByRole('link', { name: 'Build notes' }).click();
+  await page.waitForURL('**/writing/#writing/inference-engine');
+  await page.getByRole('link', { name: 'Try the KV cache' }).click();
+  await page.waitForURL('**/lab/#kv-viz');
+  const demo = page.locator('#kv-viz');
+  await demo.getByRole('button', { name: 'Step', exact: true }).waitFor();
+  await demo.getByRole('link', { name: 'PageServe' }).click();
+  await page.waitForURL('**/projects/#pageserve');
+  await page.locator('#pageserve').getByRole('link', { name: 'Build notes' }).waitFor();
+}));
+
+test('site-wide search and the Lab assistant can reach content on other pages', () => withPage({}, async page => {
+  await page.goto(`${base}/writing/`);
+  await page.keyboard.press('/');
+  await page.getByRole('combobox', { name: 'Search the site' }).fill('CodeLens');
+  await page.getByRole('option', { name: /^CodeLens,/ }).click();
+  await page.waitForURL('**/projects/#wx-codelens');
+  assert.equal(await page.locator('#wx-codelens').evaluate(details => details.open), true);
+
+  await page.goto(`${base}/lab/#ask`);
+  await page.getByRole('button', { name: 'Where has he worked?' }).click();
+  await page.locator('[data-ask-answer]').getByText(/Rasen AI.*HireBuddy/).waitFor();
+  await page.getByRole('button', { name: 'Experience ↗' }).click();
+  await page.waitForURL('**/work/#experience');
 }));
 
 test('the profile cover has a ridgeline and recurring meteors without playback controls', () => withPage({
@@ -562,11 +777,16 @@ test('the profile cover has a ridgeline and recurring meteors without playback c
   await page.goto(base);
   const cover = page.locator('[data-night-cover]');
   await page.locator('[data-night-cover][data-moving="true"]').waitFor();
-  assert.equal(await cover.locator('canvas').evaluate(canvas => canvas.getContext('2d').getImageData(200, 80, 1, 1).data[3]), 255);
-  const terrain = await cover.locator('.night-cover__terrain').boundingBox();
+  const engraving = cover.locator('.night-cover__engraving');
+  await engraving.evaluate(image => image.decode());
+  assert.ok(await engraving.evaluate(image => image.naturalWidth > 1000));
+  const illustration = await engraving.boundingBox();
   const banner = await cover.boundingBox();
-  assert.ok(terrain.height > 20 && terrain.height < banner.height / 2);
-  assert.ok(Math.abs(terrain.y + terrain.height - banner.y - banner.height) < 1);
+  assert.ok(Math.abs(illustration.height - banner.height) < 1);
+  assert.ok(await cover.locator('canvas').evaluate(canvas => {
+    const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+    return data.some((value, i) => i % 4 === 3 && value === 0);
+  }));
   assert.equal(await cover.locator('button').count(), 0);
   const cycles = await cover.locator('.night-cover__meteor').evaluateAll(async meteors => {
     return Promise.all(meteors.map(async meteor => {
@@ -608,33 +828,34 @@ test('the four project marks load and the cache preview opens', () => withPage({
 }, async page => {
   await page.goto(`${base}/#projects`);
   for (const project of ['HiveMind', 'CodeLens', 'Vectorless RAG', 'PEGASUS + LoRA']) {
-    const card = page.locator('.project-grid').getByRole('link', { name: new RegExp(project.replace('+', '\\+')) });
-    await card.locator('img.project__icon').evaluate(image => image.decode());
+    const card = page.locator('#works').locator('summary').filter({ hasText: project });
+    await card.locator('img.archive-mark').evaluate(image => image.decode());
   }
+  await page.goto(`${base}/lab/`);
   const demo = page.locator('#kv-viz');
   await demo.locator('summary').getByText('Try the paged KV cache').click();
   assert.ok(await demo.evaluate(element => element.open));
 }));
 
-test('the short view surfaces Highlights and Community and links straight to the maintainer feature', () => withPage({
+test('the short view leads to the work highlights, ambassador role, and maintainer feature', () => withPage({
   viewport: { width: 390, height: 850 },
 }, async page => {
   await page.goto(base);
   await page.getByRole('button', { name: '30 seconds' }).click();
-  const highlights = page.getByRole('region', { name: 'Highlights' });
-  await highlights.getByRole('link', { name: /PageServe.*780/ }).waitFor();
-  await highlights.getByRole('link', { name: /HireBuddy.*10,000\+/ }).waitFor();
+  const highlights = page.getByRole('region', { name: 'Explore the portfolio' });
+  await highlights.getByRole('link', { name: /780 tokens/ }).waitFor();
+  await highlights.getByRole('link', { name: /148 cases/ }).waitFor();
+  await highlights.getByRole('link', { name: 'GMI Cloud ambassador' }).click();
+  await page.waitForURL('**/work/#community');
   const community = page.getByRole('region', { name: 'Community' });
   const ambassador = community.getByRole('link', { name: /GMI Cloud.*Ambassador/ });
   assert.equal(await ambassador.getAttribute('href'), 'https://x.com/gmi_cloud');
   assert.equal(await ambassador.locator('img').getAttribute('src'), '/assets/images/marks/gmi-cloud.png');
   await ambassador.locator('img').evaluate(image => image.decode());
-  const work = await page.locator('#experience').boundingBox();
-  assert.ok((await highlights.boundingBox()).y < work.y);
-  assert.ok((await community.boundingBox()).y < work.y);
 
-  await page.getByRole('navigation', { name: 'Profile links' }).getByRole('link', { name: 'Open source' }).click();
-  await page.waitForURL('**/#open-source');
+  await page.goBack();
+  await highlights.getByRole('link', { name: 'TrenTorch maintainer' }).click();
+  await page.waitForURL('**/work/#open-source');
   const openSource = page.getByRole('region', { name: /^Open source/ });
   const maintainer = openSource.getByText('Maintainer', { exact: true });
   await maintainer.waitFor();
@@ -648,7 +869,7 @@ test('TrenTorch program details open from Work and the Open Source card', () => 
   viewport: { width: 320, height: 850 },
 }, async page => {
   await page.goto(`${base}/#experience`);
-  const work = page.getByRole('region', { name: 'Work' });
+  const work = page.getByRole('region', { name: 'Experience' });
   const programs = work.locator('details').filter({ hasText: 'Vercel × Sarvam AI × TrenTorch.com' });
   const summary = programs.locator('summary');
   assert.match(await summary.textContent(), /Maintainer/);
@@ -714,19 +935,38 @@ test('Right now stays visible when Spotify is unavailable', () => withPage({
 }));
 
 test('section rules draw once and the project highlight follows a pointer', () => withPage({}, async page => {
-  await page.goto(base);
+  await page.goto(`${base}/projects/`);
   const projects = page.locator('#projects');
   await projects.evaluate(section => section.scrollIntoView());
+  assert.ok(await projects.evaluate(async section => {
+    const heading = section.querySelector('h2');
+    const fonts = await document.fonts.load('400 38px "Instrument Serif"');
+    return getComputedStyle(heading).fontFamily.includes('Instrument Serif') && fonts.some(font => font.status === 'loaded');
+  }));
+  const folios = projects.locator('.feature > .project__summary');
+  assert.equal(await folios.locator('img[src*="/assets/video/"]').count(), 0);
+  assert.deepEqual(await folios.locator('.feature__fact strong').allTextContents(), ['780 tokens/s', '148 tests']);
+  const first = await folios.first().boundingBox();
+  const second = await folios.last().boundingBox();
+  assert.ok(second.y >= first.y + first.height);
   await page.locator('#projects[data-section-entered]').waitFor();
   assert.equal(await projects.evaluate(section => getComputedStyle(section, '::before').animationName), 'chapter-line');
-  const card = projects.locator('#pageserve summary');
+  const card = projects.locator('#pageserve > .project__summary');
   await card.hover({ position: { x: 40, y: 36 } });
-  await page.waitForFunction(() => document.querySelector('#pageserve summary').style.getPropertyValue('--spot-x') === '40px');
+  await page.waitForFunction(() => document.querySelector('#pageserve > .project__summary').style.getPropertyValue('--spot-x') === '40px');
   await card.hover({ position: { x: 101, y: 57 } });
-  await page.waitForFunction(() => document.querySelector('#pageserve summary').style.getPropertyValue('--spot-x') === '101px');
+  await page.waitForFunction(() => document.querySelector('#pageserve > .project__summary').style.getPropertyValue('--spot-x') === '101px');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   assert.equal(await projects.evaluate(section => getComputedStyle(section, '::before').animationName), 'none');
   assert.equal(await card.evaluate(summary => getComputedStyle(summary, '::after').content), 'none');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto(`${base}/lab/`);
+  const cache = page.locator('#kv-viz summary');
+  const token = cache.locator('.project-demo__tokens i').first();
+  await cache.hover();
+  assert.equal(await token.evaluate(element => getComputedStyle(element).animationName), 'cache-send');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  assert.equal(await token.evaluate(element => getComputedStyle(element).animationName), 'none');
 }));
 
 test('the profile switch moves its indicator with keyboard selection and respects reduced motion', () => withPage({}, async page => {
@@ -749,33 +989,35 @@ test('the profile switch moves its indicator with keyboard selection and respect
   assert.ok(await group.evaluate(element => parseFloat(getComputedStyle(element, '::before').transitionDuration) < .01));
 }));
 
-test('dock hints type once, stop on interaction, and stay static in reduced motion', () => withPage({
-  viewport: { width: 320, height: 850 },
+test('the printed Find control supports mouse, keyboard shortcuts and escape focus return', () => withPage({
+  viewport: { width: 768, height: 850 },
 }, async page => {
-  await page.clock.install();
   await page.goto(base);
-  const hint = page.locator('[data-search-hint]');
-  await hint.waitFor();
-  await page.clock.runFor(1600);
-  assert.equal(await hint.textContent(), 'Find PageServe');
-  await page.clock.runFor(1800);
-  assert.equal(await hint.textContent(), 'Explore the lab');
-  await page.clock.runFor(1300);
-  assert.equal(await hint.textContent(), 'Search, or say hi…');
-  await page.reload();
-  await hint.waitFor();
-  await page.clock.runFor(1100);
-  assert.notEqual(await hint.textContent(), 'Search, or say hi…');
-  await page.keyboard.press('/');
+  const search = page.getByRole('button', { name: 'Search the site' });
+  await search.waitFor();
+  assert.equal(await page.locator('header [data-cmdk]').count(), 1);
+  await search.click();
   const input = page.getByRole('combobox', { name: 'Search the site' });
   await input.fill('PageServe');
-  await page.getByRole('option', { name: /PageServe/ }).first().waitFor();
-  assert.equal(await hint.textContent(), 'Search, or say hi…');
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.reload();
-  await page.clock.runFor(4700);
-  assert.equal(await hint.textContent(), 'Search, or say hi…');
+  await page.getByRole('option', { name: /^PageServe,/ }).waitFor();
+  await page.keyboard.press('Escape');
+  assert.ok(await search.evaluate(button => button === document.activeElement));
+  await page.keyboard.press('/');
+  await input.fill('PageServe');
+  await page.getByRole('option', { name: /^PageServe,/ }).click();
+  await page.waitForURL('**/projects/pageserve/');
   await noPageOverflow(page);
+}));
+
+test('the mobile search button opens search without the animated hint', () => withPage({
+  viewport: { width: 390, height: 850 },
+}, async page => {
+  await page.goto(base);
+  const button = page.getByRole('button', { name: 'Search the site' });
+  await button.waitFor();
+  assert.equal(await page.locator('[data-search-hint]').isVisible(), false);
+  await button.click();
+  await page.getByRole('combobox', { name: 'Search the site' }).waitFor();
 }));
 
 test('the share preview has descriptive metadata and a matching local image', () => withPage({
@@ -785,7 +1027,7 @@ test('the share preview has descriptive metadata and a matching local image', ()
   const image = new URL(await page.locator('meta[property="og:image"]').getAttribute('content'));
   assert.equal(image.protocol, 'https:');
   assert.equal(image.pathname, '/assets/images/og.png');
-  assert.match(await page.locator('meta[property="og:image:alt"]').getAttribute('content'), /Nikhil Mourya.*illuminated arches/);
+  assert.match(await page.locator('meta[property="og:image:alt"]').getAttribute('content'), /Nikhil Mourya.*painted koi.*cherry blossoms/);
   assert.equal(await page.locator('meta[name="twitter:card"]').getAttribute('content'), 'summary_large_image');
   await page.goto(new URL(image.pathname + image.search, base).href);
   assert.deepEqual(await page.locator('img').evaluate(img => [img.naturalWidth, img.naturalHeight]), [1200, 630]);
@@ -841,17 +1083,20 @@ test('theme persists, icon links work, copy confirms, and 404 links route home',
   await page.getByRole('heading', { name: 'Writing', exact: true }).waitFor();
 }));
 
-test('full document, direct article links, and native disclosures work with JavaScript disabled', () => withPage({
+test('archive pages, article links, and native disclosures work with JavaScript disabled', () => withPage({
   javaScriptEnabled: false,
 }, async page => {
   await page.goto(base);
-  await page.getByRole('heading', { name: 'Work', exact: true }).waitFor();
-  await page.getByRole('heading', { name: 'Lab', exact: true }).waitFor();
-  const featured = page.getByRole('navigation', { name: 'Featured links' });
-  await featured.getByRole('link', { name: /Writing.*The echo problem.*RLForge/ }).click();
-  await page.waitForURL('**/#writing');
+  const featured = page.getByRole('region', { name: 'Explore the portfolio' });
+  await featured.getByRole('link', { name: /The echo problem.*RLForge/ }).click();
+  await page.waitForURL('**/writing/#writing/rlforge');
   await page.locator('#writing .latest__title').waitFor();
   assert.ok(await page.locator('.article-row, .latest__title').count() >= 20);
-  await page.locator('#rlforge summary').click();
-  await page.getByRole('link', { name: 'Backward-pass demo' }).waitFor();
+  await page.getByRole('navigation', { name: 'Portfolio' }).getByRole('link', { name: 'Projects' }).click();
+  await page.locator('#rlforge > .project__summary').click();
+  await page.getByRole('link', { name: 'Backward-pass demo' }).click();
+  await page.waitForURL('**/lab/#backward-pass');
+  await page.locator('#backward-pass summary').waitFor();
+  await page.getByRole('navigation', { name: 'Portfolio' }).getByRole('link', { name: 'Work' }).click();
+  await page.getByRole('heading', { name: 'Work', exact: true }).waitFor();
 }));

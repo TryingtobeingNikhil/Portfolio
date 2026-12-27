@@ -1,7 +1,7 @@
-import './writing.js?v=1';
+import './writing.js?v=8';
 
 /* Private "Add article" button.
-   Open the site with #publish once and enter the ADMIN_TOKEN set on Netlify; from then
+   Open /writing/#publish once and enter the ADMIN_TOKEN set on Netlify; from then
    on this browser shows "Add article" in Writing (and in ⌘K). Articles are saved by
    netlify/functions/articles.mjs and appear for every visitor straight away: no
    commit, no redeploy. Visitors never see any of this. */

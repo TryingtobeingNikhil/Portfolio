@@ -2,47 +2,67 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=1200">
   <title>Portfolio share artwork</title>
-  <link rel="stylesheet" href="/assets/css/main.css?v=92">
-  <!-- Capture .share at 1200 × 630 for og.png. Rasterize assets/images/logo.svg for the PNG and ICO icons. -->
+  <link rel="stylesheet" href="/assets/css/main.css?v=108">
+  <link rel="stylesheet" href="/assets/css/home.css?v=6">
+  <link rel="stylesheet" href="/assets/css/paper.css?v=10">
+  <!-- Capture .share at 1200 × 630; keep the source and all art local. -->
   <style>
+    html, body { margin: 0; width: 1200px; height: 630px; min-height: 0; overflow: hidden; }
+    body { background: #161514; }
+    body::before, body::after { display: none; }
     .share {
-      width: 1200px;
-      height: 630px;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 440px;
-      align-items: center;
-      gap: 48px;
-      padding: 65px 90px;
-      color: #f4f1eb;
-      background:
-        radial-gradient(ellipse at 88% 42%, #18324e 0%, transparent 60%),
-        linear-gradient(120deg, #0a0a0a 44%, #101827);
+      position: relative; isolation: isolate;
+      width: 1200px; height: 630px; overflow: hidden;
+      color: #e3d9c7;
+      background: linear-gradient(#14141325, #14141325), url('/assets/images/paper/matte-black.webp') center / cover;
     }
-    .share__profile { min-width: 0; }
-    .share__mark { display: block; width: 68px; height: 68px; }
-    .share h1 { margin-top: 34px; font: 400 79px/1.02 Georgia, serif; letter-spacing: -.06em; }
-    .share__description { max-width: 18ch; margin-top: 17px; color: #c7cfdb; font: 400 31px/1.25 var(--sans); }
-    .share__url { width: fit-content; margin-top: 38px; padding-top: 13px; border-top: 1px solid #66748a6b; color: #c7cfdb; font: 400 19px/1.4 var(--mono); }
-    .share .profile__avatar {
-      width: 100%;
-      padding: 6px 6px 6px 14px;
-      border: 1px solid #8aa1bd77;
-      border-radius: 26px 26px 17px 17px;
-      background: #0d1520;
-      box-shadow: 0 18px 54px #0007;
+    .share__pond {
+      position: absolute; z-index: 0;
+      left: 36px; bottom: 22px;
+      width: 1128px; height: 302px;
+      margin: 0;
     }
+    .share__pond .pond__print { height: 100%; width: 100%; margin: 0; }
+    .share__pond .pond__art { opacity: .98; filter: grayscale(1) invert(1) brightness(1.14); }
+    .share__pond canvas { pointer-events: none; }
+    .share__moon {
+      position: absolute; right: 87px; top: 89px;
+      color: #d6cbb3; transform: scale(1.8) rotate(-6deg); opacity: .7;
+    }
+    .share__identity {
+      position: absolute; z-index: 1;
+      top: 40px; left: 78px; width: 742px;
+      background: none;
+    }
+    .share__signature { display: flex; align-items: center; gap: 13px; font: italic 30px/1.15 var(--reading); color: #d3c5ad; }
+    .share__mark { display: block; width: 52px; height: 52px; object-fit: contain; }
+    .share h1 {
+      margin: 23px 0 9px;
+      font: 700 76px/1.03 var(--chapter-display); letter-spacing: -.048em;
+      color: #e3d9c7; text-shadow: 0 1px 0 #29241d;
+    }
+    .share__description { color: #cfc3ad; font: italic 32px/1.3 var(--reading); }
+    .share__url { margin-top: 13px; font: 400 24px/1.3 var(--reading); color: #b6cbd0; text-decoration: underline; text-underline-offset: 7px; text-decoration-color: #94a8a999; }
   </style>
 </head>
 <body>
-  <div class="share">
-    <div class="share__profile">
-      <img class="share__mark" src="/assets/images/logo.svg?v=8" width="68" height="68" alt="">
+  <main class="share" aria-label="Nikhil Mourya’s portfolio share card">
+    <figure class="pond share__pond" data-pond>
+      <div class="pond__print">
+        <img class="pond__art" src="/assets/images/paper/pond-ink.webp" width="1620" height="540" alt="">
+        <canvas width="1128" height="302" role="img" aria-label="Painted koi in a garden stream"></canvas>
+      </div>
+    </figure>
+    <span class="journal-flourish share__moon" aria-hidden="true"><i></i><b></b></span>
+    <div class="share__identity">
+      <div class="share__signature"><img class="share__mark" src="/assets/images/paper/sorbet-mascot.webp?v=2" width="52" height="52" alt="">tryingtobenikhil</div>
       <h1>Nikhil Mourya</h1>
-      <p class="share__description">ML infrastructure, from first principles.</p>
+      <p class="share__description">Projects, writing &amp; little experiments.</p>
       <p class="share__url">tryingtobenikhil.space</p>
     </div>
-    <div class="profile__avatar"><img class="profile__portrait" src="/assets/images/profile.jpg?v=3" width="1280" height="827" alt="Nikhil Mourya in a red hoodie beside illuminated arches"></div>
-  </div>
+  </main>
+  <script type="module" src="/assets/js/koi.js?v=16"></script>
 </body>
 </html>

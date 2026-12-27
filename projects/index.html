@@ -1,0 +1,286 @@
+<!-- Shared page start -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Projects | Nikhil Mourya</title>
+  <meta name="description" content="PageServe, RLForge, and smaller projects in ML infrastructure and applied machine learning.">
+  <meta name="author" content="Nikhil Mourya">
+  <meta name="theme-color" content="#171717">
+  <link rel="canonical" href="https://tryingtobenikhil.space/projects/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://tryingtobenikhil.space/projects/">
+  <meta property="og:title" content="Projects | Nikhil Mourya">
+  <meta property="og:description" content="PageServe, RLForge, and smaller projects in ML infrastructure and applied machine learning.">
+  <meta property="og:image" content="https://tryingtobenikhil.space/assets/images/og.png?v=12">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Nikhil Mourya’s name and apricot mascot printed on crumpled charcoal paper above painted koi, ripples, and cherry blossoms.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://tryingtobenikhil.space/assets/images/og.png?v=12">
+  <meta name="twitter:image:alt" content="Nikhil Mourya’s name and apricot mascot on charcoal paper above painted koi and cherry blossoms.">
+  <link rel="icon" href="/assets/images/paper/sorbet-mascot.webp?v=2" type="image/webp">
+  <link rel="apple-touch-icon" href="/assets/images/paper/sorbet-mascot.png?v=2">
+  <link rel="preload" href="/assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/css/main.css?v=108">
+  <link rel="preload" href="/assets/fonts/folio-caption-regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/folio-text-regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/css/paper.css?v=10">
+  <script>
+    try {
+      if (localStorage.getItem('portfolio:theme') === 'light') document.documentElement.dataset.theme = 'light';
+    } catch {}
+  </script>
+</head>
+<body class="portfolio-archive archive--projects" id="top">
+  <a class="skip-link" href="#archive-main">Skip to content</a>
+  <header class="site-header column" aria-label="Site header">
+    <a class="site-name" href="/"><span class="mascot-frame" aria-hidden="true"><img class="site-mark site-mascot" src="/assets/images/paper/sorbet-mascot.webp?v=2" width="36" height="36" alt=""><img class="mascot-wink" src="/assets/images/paper/sorbet-wink.webp?v=1" width="36" height="36" alt=""></span>tryingtobenikhil</a>
+    <nav class="site-nav" aria-label="Portfolio">
+      <a href="/">Home</a>
+      <a href="/work/">Work</a>
+      <a href="/projects/" aria-current="page">Projects</a>
+      <a href="/writing/">Writing</a>
+      <a href="/lab/">Lab</a>
+    </nav>
+    <div class="site-tools">
+      <button class="control index-search" type="button" data-cmdk aria-label="Search the site" hidden>
+        <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><span>Find</span><kbd aria-hidden="true">/</kbd>
+      </button>
+      <button class="theme-trigger control" type="button" data-theme-toggle aria-label="Switch to light theme" hidden>
+        <svg viewBox="0 0 24 24" class="icon theme-sun" aria-hidden="true"><use href="/assets/images/marks/lucide.svg#sun"/></svg>
+        <svg viewBox="0 0 24 24" class="icon theme-moon" aria-hidden="true"><path d="M20.5 14a8.8 8.8 0 0 1-10.5-10.5A8.7 8.7 0 1 0 20.5 14Z"/></svg>
+      </button>
+    </div>
+  </header>
+<!-- End Shared page start -->
+  <main class="column archive-main" id="archive-main">
+    <header class="archive-intro">
+      <h1>Projects</h1>
+      <p class="archive-intro__lede">In-depth looks at PageServe and RLForge, plus smaller builds in retrieval, agents, and applied ML.</p>
+    </header>
+
+    <section class="portfolio-section projects" id="projects" aria-labelledby="projects-title">
+      <header class="section-heading">
+        <h2 id="projects-title">Featured builds</h2>
+        <a href="#works">Project archive <span aria-hidden="true">↓</span></a>
+      </header>
+      <div class="project-grid">
+      <article class="project feature project--inference project-preview" id="pageserve" data-project-path="/projects/pageserve/">
+        <a class="project__summary" href="/projects/pageserve/">
+          <img class="project__icon project__icon--brand" src="/assets/images/marks/pageserve.svg" width="40" height="40" alt="">
+          <span class="feature__caption"><span class="project__name feature__name">PageServe</span><span class="project__subtitle feature__kicker">LLM inference engine</span></span>
+          <span class="feature__fact"><strong>780 tokens/s</strong><span>Continuous batching on a T4</span></span>
+          <span class="project__marker"><span class="project__stars" data-repo-stars="vLLM_Inference_Engine" hidden></span><span aria-hidden="true">↗</span></span>
+        </a>
+        <div class="project__panel">
+          <p class="project__intro feature__tagline">A vLLM-style engine built in 11 phases, with continuous batching, a paged KV cache, and CPU swap.</p>
+          <div class="project__evidence"><dl class="benchmarks">
+              <div>
+                <dt>Offline batching</dt>
+                <dd><strong>780 <small>tok/s</small></strong><span>Qwen2.5-1.5B-Instruct, FP16<br>NVIDIA T4</span></dd>
+              </div>
+              <div>
+                <dt>Time to first token</dt>
+                <dd><strong>1,418 → 20.9 <small>ms</small></strong><span>Four concurrent requests</span></dd>
+              </div>
+            </dl>
+            <figure class="folio-plate folio-plate--cache">
+              <div class="plate-art" role="img" aria-label="Illustration of paged key-value caching: logical blocks zero, one and two map to noncontiguous physical slots five, two and seven. No contiguous allocation is required.">
+                <div class="plate-label">Logical sequence</div>
+                <div class="cache-sequence"><span>0</span><i>→</i><span>1</span><i>→</i><span>2</span></div>
+                <div class="cache-mapping"><span>0 ↘ 5</span><span>1 ↓ 2</span><span>2 ↘ 7</span></div>
+                <div class="plate-label">Physical KV cache</div>
+                <div class="cache-slots"><span>0</span><span>1</span><span class="cache-filled">2</span><span>3</span><span>4</span><span class="cache-filled">5</span><span>6</span><span class="cache-filled">7</span></div>
+              </div>
+              <figcaption>Paged attention · a sequence lives in noncontiguous memory blocks.</figcaption>
+            </figure>
+          </div>
+          <div class="project__actions"><a class="control project__primary" href="/projects/pageserve/">Read the build &amp; watch the walkthrough <span aria-hidden="true">→</span></a>
+            <a class="control" href="https://pageserve-phi.vercel.app">Live demo <span aria-hidden="true">↗</span></a>
+            <a class="control" href="https://github.com/TryingtobeingNikhil/vLLM_Inference_Engine" data-feature-repo>GitHub <span aria-hidden="true">↗</span></a>
+            <a class="control" href="/writing/#writing/inference-engine">Build notes</a>
+            <a class="control project__lab" href="/lab/#kv-viz">KV-cache demo</a>
+          </div>
+        </div>
+      </article>
+      <article class="project feature project--rl project-preview" id="rlforge" data-project-path="/projects/rlforge/">
+        <a class="project__summary" href="/projects/rlforge/">
+          <img class="project__icon project__icon--brand" src="/assets/images/marks/rlforge.svg" width="40" height="40" alt="">
+          <span class="feature__caption"><span class="project__name feature__name">RLForge</span><span class="project__subtitle feature__kicker">Reinforcement learning in C++20</span></span>
+          <span class="feature__fact"><strong>148 tests</strong><span>From tensors to PPO</span></span>
+          <span class="project__marker"><span class="project__stars" data-repo-stars="RLForge" hidden></span><span aria-hidden="true">↗</span></span>
+        </a>
+        <div class="project__panel">
+          <p class="project__intro feature__tagline">A dependency-free C++20 library with its own tensors and automatic differentiation, plus DQN and PPO.</p>
+          <div class="project__evidence"><dl class="benchmarks">
+              <div>
+                <dt>Test suite</dt>
+                <dd><strong>148 <small>cases</small></strong><span>Catch2, build with warnings treated as errors</span></dd>
+              </div>
+              <div>
+                <dt>GridWorld greedy return</dt>
+                <dd><strong>−100 → 3</strong><span>5×5 grid, 20,000 training steps</span></dd>
+              </div>
+            </dl>
+            <figure class="folio-plate folio-plate--grad">
+              <div class="plate-art" role="img" aria-label="Illustration of automatic differentiation: input x and parameter w flow into an operation, then a loss. Gradients propagate backward through the operation to the inputs.">
+                <div class="plate-label">Forward pass</div>
+                <div class="grad-flow"><span class="grad-inputs"><span>x</span><span>w</span></span><span class="grad-join" aria-hidden="true"></span><span class="grad-node grad-op">z = xw</span><span class="grad-arrow">⟶</span><span class="grad-node grad-loss">L</span></div>
+                <div class="grad-back"><span>∂L / ∂w</span><span>⟵</span><span>∂L / ∂z</span><span>⟵</span><span>1</span></div>
+                <div class="plate-label grad-label">Backward pass</div>
+              </div>
+              <figcaption>Reverse-mode autodiff · gradients trace the computation in reverse.</figcaption>
+            </figure>
+          </div>
+          <p class="project__credit feature__credit">PPO, threaded rollouts, and the CUDA and CBLAS backends co-built with <a href="https://github.com/aprv10">aprv10</a>.</p>
+          <div class="project__actions"><a class="control project__primary" href="/projects/rlforge/">Read the build &amp; watch the walkthrough <span aria-hidden="true">→</span></a>
+            <a class="control" href="https://rl-forge.vercel.app">Live demo <span aria-hidden="true">↗</span></a>
+            <a class="control" href="https://github.com/TryingtobeingNikhil/RLForge" data-feature-repo>GitHub <span aria-hidden="true">↗</span></a>
+            <a class="control" href="/writing/#writing/rlforge">Build notes</a>
+            <a class="control project__lab" href="/lab/#backward-pass">Backward-pass demo</a>
+          </div>
+        </div>
+      </article>
+      </div>
+
+      <details class="works" id="works" open>
+        <summary class="archive-summary">Project archive <span aria-hidden="true">↓</span></summary>
+        <div class="chips" role="group" aria-label="Filter projects" data-wf-chips hidden><button type="button" data-wf="all" aria-pressed="true">All </button><button type="button" data-wf="agents" aria-pressed="false">Agents &amp; RAG </button><button type="button" data-wf="models" aria-pressed="false">Models </button><button type="button" data-wf="tools" aria-pressed="false">Tools </button><button type="button" data-wf="research" aria-pressed="false">Research </button></div>
+        <ul class="row-list" data-wx-list>
+          <li class="wx" data-cat="agents">
+            <details class="row" id="wx-hivemind">
+              <summary class="disclosure-summary">
+                <img class="archive-mark" src="/assets/images/marks/hivemind.svg" width="28" height="28" alt="">
+                <span><strong class="wx__name">HiveMind</strong><span class="row__meta">Multi-agent research</span></span>
+                <span class="disclosure-label" aria-hidden="true"><span class="expand-label">Expand</span><span class="collapse-label">Collapse</span><i></i></span>
+              </summary>
+              <div class="row__body">
+                <p class="wx__text">A 5-agent pipeline (Planner → Researcher → Critic → Writer → Evaluator) that loops until a deterministic confidence threshold is met, computed from mean retrieval score, not the LLM's self-report.</p>
+                <p class="wx__meta"><span class="wx__cat">Agents &amp; RAG</span><span class="wx__stack">FastAPI · Redis · ChromaDB · OpenTelemetry · Docker</span></p>
+                <p class="wx__links"><a class="textlink" href="https://github.com/TryingtobeingNikhil/HiveMind" target="_blank" rel="noopener">GitHub ↗</a></p>
+              </div>
+            </details>
+          </li>
+          <li class="wx" data-cat="tools">
+            <details class="row" id="wx-codelens">
+              <summary class="disclosure-summary">
+                <img class="archive-mark" src="/assets/images/marks/codelens.svg" width="28" height="28" alt="">
+                <span><strong class="wx__name">CodeLens</strong><span class="row__meta">Offline code search</span></span>
+                <span class="disclosure-label" aria-hidden="true"><span class="expand-label">Expand</span><span class="collapse-label">Collapse</span><i></i></span>
+              </summary>
+              <div class="row__body">
+                <p class="wx__text">A VS Code extension that chunks code by AST with tree-sitter, embeds it locally through Ollama, and jumps you to the exact line from a plain-English query. No internet, no API keys. It reindexes on save and beat plain grep on every query in a 50-query test.</p>
+                <p class="wx__meta"><span class="wx__cat">Tools</span><span class="wx__stack">TypeScript · tree-sitter · Ollama · VS Code API</span></p>
+                <p class="wx__links"><a class="textlink" href="https://youtu.be/d2I2omkHVLE" target="_blank" rel="noopener">Demo ↗</a><a class="textlink" href="https://github.com/TryingtobeingNikhil/CodeLens" target="_blank" rel="noopener">GitHub ↗</a></p>
+              </div>
+            </details>
+          </li>
+          <li class="wx" data-cat="agents">
+            <details class="row" id="wx-vectorless">
+              <summary class="disclosure-summary">
+                <img class="archive-mark" src="/assets/images/marks/vectorless.svg" width="28" height="28" alt="">
+                <span><strong class="wx__name">Vectorless RAG</strong><span class="row__meta">Tree-based retrieval</span></span>
+                <span class="disclosure-label" aria-hidden="true"><span class="expand-label">Expand</span><span class="collapse-label">Collapse</span><i></i></span>
+              </summary>
+              <div class="row__body">
+                <p class="wx__text">Retrieval by LLM-guided tree traversal instead of embeddings. I wanted to know whether the vector-DB default was actually necessary, so I built the version without one.</p>
+                <p class="wx__meta"><span class="wx__cat">Agents &amp; RAG</span></p>
+                <p class="wx__links"><a class="textlink" href="https://github.com/TryingtobeingNikhil/Vectorless-RAGs" target="_blank" rel="noopener">GitHub ↗</a></p>
+              </div>
+            </details>
+          </li>
+          <li class="wx" data-cat="models">
+            <details class="row" id="wx-pegasus">
+              <summary class="disclosure-summary">
+                <img class="archive-mark" src="/assets/images/marks/pegasus.svg" width="28" height="28" alt="">
+                <span><strong class="wx__name">PEGASUS + LoRA</strong><span class="row__meta">Efficient summarization</span></span>
+                <span class="disclosure-label" aria-hidden="true"><span class="expand-label">Expand</span><span class="collapse-label">Collapse</span><i></i></span>
+              </summary>
+              <div class="row__body">
+                <p class="wx__text">Fine-tuned a 767M summariser with 1.57M trainable params. Full fine-tuning fell apart on unseen domains; LoRA didn't.</p>
+                <p class="wx__meta"><span class="wx__cat">Models</span><span class="wx__stack">PyTorch · HuggingFace · PEFT</span></p>
+                <p class="wx__links"><a class="textlink" href="https://github.com/TryingtobeingNikhil/pegasus-lora-efficient-summarization" target="_blank" rel="noopener">GitHub ↗</a></p>
+              </div>
+            </details>
+          </li>
+          <li class="wx" data-cat="research">
+            <details class="row" id="wx-unet">
+              <summary class="disclosure-summary">
+                <span><strong class="wx__name">Pruned U-Net</strong><span class="row__meta">Model compression</span></span>
+                <span class="disclosure-label" aria-hidden="true"><span class="expand-label">Expand</span><span class="collapse-label">Collapse</span><i></i></span>
+              </summary>
+              <div class="row__body">
+                <p class="wx__text">Research collaboration with IIT Kharagpur. Structured pruning of U-Net for biomedical segmentation: 97.3% fewer parameters, 92% fewer FLOPs, IoU still above 0.95 on MoNuSeg.</p>
+                <p class="wx__meta"><span class="wx__cat">Research</span></p>
+                <p class="wx__links"><a class="textlink" href="https://github.com/TryingtobeingNikhil/Pruned-UNet-Biomedical-Segmentation" target="_blank" rel="noopener">GitHub ↗</a></p>
+              </div>
+            </details>
+          </li>
+          <li class="wx" data-cat="models">
+            <details class="row" id="wx-attention">
+              <summary class="disclosure-summary">
+                <span><strong class="wx__name">AttentionIsALLICode</strong><span class="row__meta">Transformer implementation</span></span>
+                <span class="disclosure-label" aria-hidden="true"><span class="expand-label">Expand</span><span class="collapse-label">Collapse</span><i></i></span>
+              </summary>
+              <div class="row__body">
+                <p class="wx__text">The full Transformer from the paper, multi-head attention to training loop.</p>
+                <p class="wx__meta"><span class="wx__cat">Models</span><span class="wx__stack">PyTorch</span></p>
+                <p class="wx__links"><a class="textlink" href="https://github.com/TryingtobeingNikhil/AttentionIsALLICode" target="_blank" rel="noopener">GitHub ↗</a></p>
+              </div>
+            </details>
+          </li>
+          <li class="wx" data-cat="models">
+            <details class="row" id="wx-dermavision">
+              <summary class="disclosure-summary">
+                <span><strong class="wx__name">DermaVision</strong><span class="row__meta">Skin-lesion classifier</span></span>
+                <span class="disclosure-label" aria-hidden="true"><span class="expand-label">Expand</span><span class="collapse-label">Collapse</span><i></i></span>
+              </summary>
+              <div class="row__body">
+                <p class="wx__text">Skin-lesion classification across 7 classes with a 57:1 imbalance. Focal loss so the rare classes count, Grad-CAM so you can see what it looked at, ONNX export so it runs anywhere.</p>
+                <p class="wx__meta"><span class="wx__cat">Models</span></p>
+                <p class="wx__links"><a class="textlink" href="https://github.com/TryingtobeingNikhil/dermavision" target="_blank" rel="noopener">GitHub ↗</a></p>
+              </div>
+            </details>
+          </li>
+          <li class="wx" data-cat="tools">
+            <details class="row" id="wx-sbd">
+              <summary class="disclosure-summary">
+                <span><strong class="wx__name">Second Brain Debugger</strong><span class="row__meta">Multimodal pipeline</span></span>
+                <span class="disclosure-label" aria-hidden="true"><span class="expand-label">Expand</span><span class="collapse-label">Collapse</span><i></i></span>
+              </summary>
+              <div class="row__body">
+                <p class="wx__text">A six-stage multimodal pipeline that gives structured feedback on recorded thoughts.</p>
+                <p class="wx__meta"><span class="wx__cat">Tools</span></p>
+                <p class="wx__links"><a class="textlink" href="https://github.com/TryingtobeingNikhil/Second-Brain-Debugger" target="_blank" rel="noopener">GitHub ↗</a></p>
+              </div>
+            </details>
+          </li>
+        </ul>
+      </details>
+    </section>
+  </main>
+<!-- Shared page end -->
+  <footer class="archive-footer column">
+    <a href="/">← Back to the overview</a><span class="journal-flourish" aria-hidden="true"><i></i><b></b></span><a class="support-note" href="https://buymeacoffee.com/nikhil14">Buy me a coffee <span aria-hidden="true">↗</span></a><a href="/#contact">Contact <span aria-hidden="true">↗</span></a>
+  </footer>
+  <a class="top-control" href="#top" aria-label="Back to top" title="Back to top" data-top-control hidden><span><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="/assets/images/marks/lucide.svg?v=2#sparkles"/></svg></span></a>
+
+  <dialog class="cmdk" id="cmdk" aria-label="Search the site">
+    <div class="cmdk__panel">
+      <div class="cmdk__input"><input type="text" placeholder="Search projects and writing…" aria-label="Search the site" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="cmdk-results" autofocus data-cmdk-input><button class="cmdk__close" type="button" data-cmdk-close aria-label="Close search">×</button></div>
+      <ul class="cmdk__list" id="cmdk-results" role="listbox" aria-label="Search results" data-cmdk-list></ul>
+      <p class="cmdk__empty" role="status" data-cmdk-empty hidden></p>
+      <div class="cmdk__foot"><span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span><span><kbd>Enter</kbd> Open</span></div>
+    </div>
+  </dialog>
+  <script src="/assets/js/main.js?v=40" defer></script>
+  <script src="/assets/data/articles.js?v=12" defer></script>
+  <script src="/assets/js/chapters.js?v=7" defer></script>
+  <script type="module" src="/assets/js/journal-details.js?v=1"></script>
+  <script type="module" src="/assets/js/extras.js?v=45"></script>
+<!-- End Shared page end -->
+</body>
+</html>

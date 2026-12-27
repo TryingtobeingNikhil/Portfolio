@@ -8,7 +8,9 @@
   },
   "scripts": {
     "sync:writing": "node scripts/sync-writing-fallback.mjs",
-    "test": "node scripts/sync-writing-fallback.mjs --check && node --test tests/portfolio-smoke.mjs"
+    "test": "npm run test:static && node --test tests/portfolio-smoke.mjs",
+    "sync:pages": "node scripts/sync-portfolio-shell.mjs",
+    "test:static": "node scripts/sync-portfolio-shell.mjs --check && node scripts/sync-writing-fallback.mjs --check && node --test tests/paper-static.mjs tests/koi-motion.mjs"
   },
   "devDependencies": {
     "playwright-core": "^1.66.1"

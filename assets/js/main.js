@@ -19,7 +19,7 @@
       const light = root.dataset.theme === 'light';
       theme.title = light ? 'Switch to dark theme' : 'Switch to light theme';
       theme.setAttribute('aria-label', theme.title);
-      $('meta[name="theme-color"]').content = light ? '#fafafa' : '#0a0a0a';
+      $('meta[name="theme-color"]').content = light ? '#f4f3ef' : '#171717';
     };
     syncTheme();
     theme.hidden = false;
@@ -61,12 +61,10 @@
   const views = $$('[data-view]');
   const fullSections = $$('[data-full-profile]');
   const quickIntro = $('[data-quick-profile]');
-  const expand = $('[data-profile-expand]');
   function setView(view) {
     fullSections.forEach(section => { section.hidden = view === 'quick'; });
     if (quickIntro) quickIntro.hidden = view !== 'quick';
     views.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.view === view)));
-    if (expand) expand.hidden = view !== 'quick';
   }
 
   function reveal(target, focus = false) {
@@ -89,21 +87,34 @@
     else target.scrollIntoView({ block: 'start' });
   }
 
-  function fragmentTarget(hash) {
-    if (!hash || hash === '#publish') return null;
+  function fragmentId(hash) {
     try {
-      return document.getElementById(decodeURIComponent(hash.slice(1)).split('/')[0]);
-    } catch { return null; }
+      return decodeURIComponent(hash.slice(1)).split('/')[0];
+    } catch { return ''; }
+  }
+
+  function fragmentTarget(hash) {
+    const id = fragmentId(hash);
+    return id === 'publish' ? null : document.getElementById(id);
+  }
+
+  const fragmentRoutes = {
+    '/': ['top', 'about', 'now', 'spotify', 'contact'],
+    '/projects/': ['projects', 'pageserve', 'rlforge', 'works'],
+    '/writing/': ['writing', 'writing-list', 'publish'],
+    '/lab/': ['lab', 'kv-viz', 'backward-pass', 'spec', 'toy-temp', 'toy-lr', 'toy-attn', 'toy-tok', 'ask'],
+    '/work/': ['experience', 'rasen-ai', 'trentorch-programs', 'hirebuddy', 'devpath', 'iit-kharagpur',
+      'highlights', 'community', 'open-source', 'merged-pull-requests', 'contrib'],
+  };
+  function destination(hash) {
+    const id = fragmentId(hash);
+    if (id.startsWith('wx-')) return '/projects/';
+    return Object.keys(fragmentRoutes).find(path => fragmentRoutes[path].includes(id));
   }
 
   if (views.length) {
     setView(read('view') === 'quick' ? 'quick' : 'full');
     $('[data-view-switch]').hidden = false;
-    expand?.addEventListener('click', () => {
-      setView('full');
-      save('view', 'full');
-      reveal($('#open-source'), true);
-    });
     views.forEach(button => button.addEventListener('click', () => {
       const view = button.dataset.view;
       if (view === 'quick' && fragmentTarget(location.hash)?.closest('[data-full-profile]')) {
@@ -114,62 +125,44 @@
     }));
   }
 
-  const route = (focus = false) => {
+  const pagePath = location.pathname.replace(/index\.html$/, '').replace(/\/?$/, '/');
+  const route = () => {
     const target = fragmentTarget(location.hash);
-    if (target) reveal(target, focus);
+    if (target) {
+      reveal(target, true);
+      return;
+    }
+    const path = destination(location.hash);
+    if (path && path !== pagePath) location.replace(`${path}${location.search}${location.hash}`);
   };
   window.PORTFOLIO = {
     reveal,
-    navigate(hash) {
-      if (location.hash !== hash && fragmentTarget(hash)) location.hash = hash;
-      else route(true);
+    navigate(href) {
+      const { pathname, hash } = new URL(href, location.href);
+      const path = href.startsWith('#') ? (fragmentTarget(hash) ? pagePath : destination(hash)) : pathname;
+      if (path && path !== pagePath) location.assign(path + hash);
+      else if (location.hash === hash) route();
+      else if (path || fragmentTarget(hash)) location.hash = hash;
     },
   };
-  if (location.hash) requestAnimationFrame(() => route());
-  window.addEventListener('hashchange', () => route(true));
+  if (location.hash) {
+    const initialHash = location.hash;
+    requestAnimationFrame(route);
+    window.addEventListener('load', () => {
+      if (location.hash === initialHash && document.activeElement === document.body && fragmentTarget(initialHash)) {
+        requestAnimationFrame(route);
+      }
+    }, { once: true });
+  }
+  window.addEventListener('hashchange', route);
   document.addEventListener('click', event => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
     const link = event.target.closest('a[href^="#"]');
     if (link && link.hash === location.hash && fragmentTarget(link.hash)) {
       event.preventDefault();
-      route(true);
+      route();
     }
   });
-
-  const shortcuts = $('.desktop-shortcuts');
-  if (shortcuts) {
-    const links = new Map([...shortcuts.querySelectorAll('a')].map(link => [fragmentTarget(link.hash), link]));
-    const sections = $$('main > .portfolio-section, .site-footer .contact');
-    const contact = $('#contact');
-    let current;
-    let frame = 0;
-    function syncShortcuts() {
-      frame = 0;
-      if (!shortcuts.clientWidth) return;
-      const readingLine = Math.min(120, innerHeight * .22);
-      let destination = document.body;
-      for (const section of sections) {
-        if (!section.hidden && section.getBoundingClientRect().top <= readingLine) destination = section;
-      }
-      // Near the bottom, the browser can run out of space to align Contact at the top.
-      if (contact && window.scrollY + innerHeight >= root.scrollHeight - 2) destination = contact;
-      const next = links.get(destination);
-      if (current === next) return;
-      current?.removeAttribute('aria-current');
-      current = next;
-      if (next) {
-        next.setAttribute('aria-current', 'location');
-        shortcuts.style.setProperty('--shortcut-marker', `${next.offsetTop + next.offsetHeight / 2}px`);
-      }
-    }
-    const scheduleShortcuts = () => {
-      if (!frame) frame = requestAnimationFrame(syncShortcuts);
-    };
-    window.addEventListener('scroll', scheduleShortcuts, { passive: true });
-    window.addEventListener('resize', scheduleShortcuts);
-    if ('ResizeObserver' in window) new ResizeObserver(scheduleShortcuts).observe(document.body);
-    scheduleShortcuts();
-  }
 
   if ('IntersectionObserver' in window) {
     const sections = new IntersectionObserver(entries => {

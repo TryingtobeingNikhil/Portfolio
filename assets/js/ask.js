@@ -1,6 +1,8 @@
-/* "Ask this page": extractive QA over the page's own text.
+import { loadPortfolioPage } from './portfolio-pages.js?v=1';
+
+/* Extractive QA over the portfolio's own text.
    BM25 ranks passages built from the DOM; if the best passage scores below a
-   threshold, it refuses instead of guessing. No LLM, no network.
+   threshold, it refuses instead of guessing. No LLM or external requests.
    The same rule HiveMind uses: the math decides when to stop, not the model. */
 (() => {
   const $ = (s, el = document) => el.querySelector(s);
@@ -52,6 +54,7 @@
   const clean = s => s.replace(/\s+/g, ' ').replace(/\s*↗\s*/g, ' ').trim();
   const txt = el => (el ? (el.textContent || '') : '');
   let index = null;
+  let profilePage, workPage, projectPage, writingPage, question = 0;
   document.addEventListener('writing:render', () => { index = null; }); // newly added articles join the corpus
   function build() {
     const docs = [];
@@ -65,30 +68,31 @@
     const end = x => (/[.!?]$/.test(x) ? x : x + '.');
 
     // one clean, self-contained passage per thing on the page, so answers read as sentences
-    add($('.profile__bio'), $$('.profile__bio > p:not([data-quick-profile])').map(txt).join(' '), 'Profile');
-    $$('#experience .role').forEach(r => {
+    add($('#about', profilePage), $$('.profile__bio > p:not([data-quick-profile])', profilePage).map(txt).join(' '), 'Profile');
+    $$('#experience .role', workPage).forEach(r => {
       const name = t(r, '.role__name');
       const body = [t(r, '.role__text'), ...[...r.querySelectorAll('.role__points li')].map(li => clean(txt(li)))].filter(Boolean).map(end).join(' ');
       const nums = [...r.querySelectorAll('.role__nums div')].map(d => `${t(d, 'b')} ${t(d, 'span')}`).join(', ');
       add(r, `${name}, ${[t(r, '.role__title'), t(r, '.role__when')].filter(Boolean).join(', ')}. ${body}${nums ? ` Results: ${nums}.` : ''}`, name);
     });
-    $$('.feature').forEach(f => {
+    $$('.feature', projectPage).forEach(f => {
       const name = t(f, '.feature__name');
       const metrics = [...f.querySelectorAll('.benchmarks div')].map(d => `${t(d, 'dt')}: ${t(d, 'dd')}`).join('; ');
       add(f, `${name} (${t(f, '.feature__kicker')}): ${[t(f, '.feature__tagline'), t(f, '.feature__text'), t(f, '.feature__credit')].filter(Boolean).map(end).join(' ')}`, name);
-      add(f.querySelector('.benchmarks'), `${name} results: ${metrics}.`, name, false);
+      add(f, `${name} results: ${metrics}.`, name, false);
     });
-    $$('.wx .row').forEach(li => {
+    $$('.wx .row', projectPage).forEach(li => {
       const name = t(li, '.wx__name'), stack = t(li, '.wx__stack');
       add(li, `${name} (${t(li, '.wx__cat')}): ${end(t(li, '.wx__text'))}${stack ? ` Stack: ${stack}.` : ''}`, name);
     });
-    const lib = $('#writing');
+    const lib = $('#writing', writingPage);
     (window.ARTICLES_MERGED || []).forEach(sr => add(lib, `${sr.series} article series (${sr.items.length} ${sr.numbered ? 'parts' : 'pieces'}): ${sr.items.map(a => a.title).join(', ')}.`, sr.series, false));
     $$('[data-lab-demo]').forEach(demo => add(demo, `Lab demo, ${t(demo, 'summary strong')}: ${t(demo, '.row__body p:not([data-lab-status])')}`, 'Lab'));
-    const mail = $('#copy-email')?.dataset.email;
-    if (mail) add($('.contact-links'), `Email: ${mail}. Email is fastest; DMs on X work too.`, 'Email');
-    const socials = $$('.social');
-    if (socials.length) add(socials[0].parentElement, `Contact links: ${socials.map(link => link.getAttribute('aria-label') || clean(txt(link))).join(', ')}.`, 'Links');
+    const contact = $('#contact', profilePage);
+    const mail = $('#copy-email', profilePage)?.dataset.email;
+    if (mail) add(contact, `Email: ${mail}. Email is fastest; DMs on X work too.`, 'Email');
+    const socials = $$('.social', profilePage);
+    if (socials.length) add(contact, `Contact links: ${socials.map(link => link.getAttribute('aria-label') || clean(txt(link))).join(', ')}.`, 'Links');
 
     // a passage's title counts extra, so "What is PageServe?" lands on PageServe itself, not a passing mention
     docs.forEach(d => { d.terms = tokens(d.boost ? `${d.text} ${d.title} ${d.title} ${d.title}` : d.text); d.len = d.terms.length; d.tf = new Map(); d.terms.forEach(t => d.tf.set(t, (d.tf.get(t) || 0) + 1)); });
@@ -127,15 +131,25 @@
   const why = $('.ask__why', root);
 
   function jump(el) {
+    if (el.ownerDocument !== document) {
+      window.PORTFOLIO.navigate(`#${el.id}`);
+      return;
+    }
     window.PORTFOLIO.reveal(el, true);
     el.classList.remove('is-cited'); void el.offsetWidth; el.classList.add('is-cited');
     setTimeout(() => el.classList.remove('is-cited'), 2200);
   }
 
-  function ask(q) {
+  async function ask(q) {
     q = q.trim();
     if (!q) return;
-    const experience = $('#experience');
+    const pendingQuestion = ++question;
+    if (!(profilePage && workPage && projectPage && writingPage)) {
+      const pages = await Promise.all(['/', '/work/', '/projects/', '/writing/'].map(loadPortfolioPage));
+      if (pendingQuestion !== question) return;
+      [profilePage, workPage, projectPage, writingPage] = pages.map(page => page || document);
+    }
+    const experience = $('#experience', workPage);
     const asksCurrent = /^(?:where (?:does|is) (?:he|nikhil) (?:currently )?work(?:ing)?(?: now)?|(?:what is )?(?:his|nikhil[’']s) current (?:role|job|employer))[?.!\s]*$/i.test(q);
     const asksHistory = /^(?:where (?:has|did) (?:he|nikhil) work(?:ed)?|(?:what (?:is|are) )?(?:his|nikhil[’']s) (?:work experience|work history|employers))[?.!\s]*$/i.test(q);
     if (experience && (asksCurrent || asksHistory)) {

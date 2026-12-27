@@ -1,6 +1,6 @@
 /* The browser and static fallback share the same article ordering and markup. */
 const escape = text => String(text ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const slug = name => name.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+export const slug = name => name.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const dateLabel = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 const monthLabel = new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' });
 const dateMarkup = date => {
@@ -10,6 +10,18 @@ const dateMarkup = date => {
   const full = dateLabel.format(time);
   return `<time datetime="${escape(date)}" title="${escape(full)}" aria-label="${escape(full)}">${monthLabel.format(time)} '${year}</time>`;
 };
+// Small original marginal engravings keyed to permanent article URLs.
+const engravings = new Map([
+  ['https://x.com/GonnabeNikhil/status/2104464986248503616', ['echo', 400, 205]],
+  ['https://x.com/i/article/2083183456272756736', ['pages', 320, 213]],
+  ['https://x.com/i/article/2090741526725009408', ['reset', 320, 213]],
+  ['https://x.com/i/article/2095804674058440704', ['reinforce', 320, 291]],
+]);
+function illustration(article, className) {
+  const art = engravings.get(article.url);
+  if (!art) return '';
+  return `<img class="${className}" src="/assets/images/paper/writing-${art[0]}.webp" width="${art[1]}" height="${art[2]}" alt="" loading="lazy" decoding="async">`;
+}
 const dateKey = article => `${article.date || ''}|${article.added || ''}`;
 
 export function flattenArticles(series) {
@@ -19,13 +31,17 @@ export function flattenArticles(series) {
 
 export function renderLatest(article) {
   if (!article) return '';
+  const art = illustration(article, 'latest__illustration');
   return `<div class="latest__meta"><span class="latest__series">${escape(article.series)}</span>${dateMarkup(article.date)}</div>
-<a class="latest__title" href="${escape(article.url)}">${escape(article.title)}<span class="latest__arrow" aria-hidden="true">↗</span></a>${article.note ? `\n<p class="latest__note">${escape(article.note)}</p>` : ''}`;
+<div class="latest__story"${art ? ' data-illustrated' : ''}><div class="latest__copy">
+<a class="latest__title" href="${escape(article.url)}">${escape(article.title)}<span class="latest__arrow" aria-hidden="true">↗</span></a>${article.note ? `\n<p class="latest__note">${escape(article.note)}</p>` : ''}
+</div>${art}</div>`;
 }
 
 export function renderFeaturedWriting(article) {
   if (!article) return '<strong>Build notes</strong><span>Explore the writing archive.</span>';
-  const description = `Latest in ${article.series}.`;
+  const note = typeof article.note === 'string' ? article.note.trim() : '';
+  const description = note || `Latest in ${article.series}.`;
   return `<strong>${escape(article.title)}</strong><span>${escape(description)}</span>`;
 }
 
@@ -34,6 +50,23 @@ export function renderArchive(articles) {
   return `<ul class="article-list">
 ${articles.map(article => `  <li><a class="article-row" href="${escape(article.url)}"><span><strong>${escape(article.title)}</strong><span class="row__meta">${escape(article.series)}</span></span>${dateMarkup(article.date)}</a></li>`).join('\n')}
 </ul>`;
+}
+
+// A series is a reading path, not a reverse-chronological feed.
+export function renderReadingPaths(groups) {
+  if (!groups.some(group => group.items.length)) return '<p class="section-intro">No articles yet.</p>';
+  return groups.filter(group => group.items.length).map(group => {
+    const items = group.numbered ? group.items : [...group.items].sort((a, b) => dateKey(b).localeCompare(dateKey(a)));
+    const list = group.numbered ? 'ol' : 'ul';
+    const count = `${items.length} ${group.numbered ? (items.length === 1 ? 'part' : 'parts') : (items.length === 1 ? 'essay' : 'essays')}`;
+    return `<section class="reading-series" id="series-${slug(group.series)}" aria-labelledby="series-title-${slug(group.series)}">
+  <h3 id="series-title-${slug(group.series)}">${escape(group.series)}</h3>
+  <p class="reading-series__count">${count}${group.numbered ? ' · in reading order' : ''}</p>
+  <${list} class="article-list">
+${items.map(article => `    <li><a class="article-row"${engravings.has(article.url) ? ' data-illustrated' : ''} href="${escape(article.url)}"><span><strong>${escape(article.title)}</strong>${article.note ? `<span class="article-note">${escape(article.note)}</span>` : ''}</span>${illustration(article, 'article-engraving')}${dateMarkup(article.date)}</a></li>`).join('\n')}
+  </${list}>
+</section>`;
+  }).join('\n');
 }
 
 function mergeArticles(local, published) {
@@ -58,17 +91,21 @@ function mountWriting(host) {
   const latest = document.querySelector('[data-latest]');
   const featured = document.querySelector('[data-featured-writing]');
   const count = document.querySelector('[data-writing-count]');
-  const expand = document.querySelector('[data-writing-expand]');
+  const companions = document.querySelector('[data-series-companions]');
   const base = window.ARTICLES;
   const readFilter = () => location.hash.match(/^#writing\/([a-z0-9-]+)$/)?.[1] || 'all';
   let selected = readFilter();
-  let expanded = selected !== 'all';
   let published = [];
   let groups = mergeArticles(base, published);
   let revision = 0;
 
   function draw() {
     const all = flattenArticles(groups);
+    if (featured) {
+      featured.innerHTML = renderFeaturedWriting(all[0]);
+      featured.closest('a').href = all.length ? `/writing/#writing/${slug(all[0].series)}` : '/writing/';
+    }
+    if (!host) return;
     const options = [['all', 'All series'], ...groups.map(group => [slug(group.series), group.series])];
     const active = options.some(([key]) => key === selected) ? selected : 'all';
     if (!filters.children.length || filters.children.length !== options.length ||
@@ -84,38 +121,27 @@ function mountWriting(host) {
       if (focused) ([...filters.children].find(button => button.dataset.series === focused) || filters.firstElementChild).focus();
     }
     for (const button of filters.children) button.setAttribute('aria-pressed', String(button.dataset.series === active));
-    filters.hidden = !expanded;
-    host.toggleAttribute('data-writing-preview', !expanded);
+    filters.hidden = false;
     count.textContent = `/ ${all.length}`;
-    expand.hidden = !all.length;
-    expand.setAttribute('aria-expanded', String(expanded));
-    expand.textContent = expanded ? 'Show less ↑' : 'All writing →';
-    latest.innerHTML = renderLatest(all[0]);
-    latest.hidden = !all.length;
-    if (featured) featured.innerHTML = renderFeaturedWriting(all[0]);
     const archive = active === 'all' ? all : all.filter(article => slug(article.series) === active);
-    host.innerHTML = renderArchive(archive.filter(article => article !== all[0]));
+    latest.innerHTML = renderLatest(archive[0]);
+    latest.hidden = !archive.length || active !== 'all';
+    host.innerHTML = renderReadingPaths(active === 'all' ? groups : groups.filter(group => slug(group.series) === active));
+    for (const link of companions.children) link.hidden = link.dataset.series !== active;
+    companions.hidden = !companions.querySelector('a:not([hidden])');
   }
 
-  filters.addEventListener('click', event => {
+  filters?.addEventListener('click', event => {
     const button = event.target.closest('[data-series]');
     if (!button) return;
     selected = button.dataset.series;
-    history.replaceState(history.state, '', selected === 'all' ? '#writing' : `#writing/${selected}`);
+    const hash = selected === 'all' ? '#writing' : `#writing/${selected}`;
+    if (location.hash !== hash) history.pushState(history.state, '', hash);
     draw();
   });
   window.addEventListener('hashchange', () => {
-    if (!/^#writing(?:\/|$)/.test(location.hash)) return;
+    if (!host) return;
     selected = readFilter();
-    expanded = selected !== 'all';
-    draw();
-  });
-  expand.addEventListener('click', () => {
-    expanded = !expanded;
-    if (!expanded && selected !== 'all') {
-      selected = 'all';
-      history.replaceState(history.state, '', '#writing');
-    }
     draw();
   });
 
@@ -147,5 +173,5 @@ function mountWriting(host) {
 
 if (typeof document !== 'undefined') {
   const host = document.querySelector('[data-articles]');
-  if (host && Array.isArray(window.ARTICLES)) mountWriting(host);
+  if (Array.isArray(window.ARTICLES)) mountWriting(host);
 }

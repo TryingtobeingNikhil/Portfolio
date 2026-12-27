@@ -1,0 +1,197 @@
+<!-- Shared page start -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Writing | Nikhil Mourya</title>
+  <meta name="description" content="Build notes and essays by Nikhil Mourya on inference, reinforcement learning, and ML systems.">
+  <meta name="author" content="Nikhil Mourya">
+  <meta name="theme-color" content="#171717">
+  <link rel="canonical" href="https://tryingtobenikhil.space/writing/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://tryingtobenikhil.space/writing/">
+  <meta property="og:title" content="Writing | Nikhil Mourya">
+  <meta property="og:description" content="Build notes and essays by Nikhil Mourya on inference, reinforcement learning, and ML systems.">
+  <meta property="og:image" content="https://tryingtobenikhil.space/assets/images/og.png?v=12">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Nikhil Mourya’s name and apricot mascot printed on crumpled charcoal paper above painted koi, ripples, and cherry blossoms.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://tryingtobenikhil.space/assets/images/og.png?v=12">
+  <meta name="twitter:image:alt" content="Nikhil Mourya’s name and apricot mascot on charcoal paper above painted koi and cherry blossoms.">
+  <link rel="icon" href="/assets/images/paper/sorbet-mascot.webp?v=2" type="image/webp">
+  <link rel="apple-touch-icon" href="/assets/images/paper/sorbet-mascot.png?v=2">
+  <link rel="preload" href="/assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/css/main.css?v=108">
+  <link rel="preload" href="/assets/fonts/folio-caption-regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/folio-text-regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/css/paper.css?v=10">
+  <script>
+    try {
+      if (localStorage.getItem('portfolio:theme') === 'light') document.documentElement.dataset.theme = 'light';
+    } catch {}
+  </script>
+</head>
+<body class="portfolio-archive archive--writing" id="top">
+  <a class="skip-link" href="#archive-main">Skip to content</a>
+  <header class="site-header column" aria-label="Site header">
+    <a class="site-name" href="/"><span class="mascot-frame" aria-hidden="true"><img class="site-mark site-mascot" src="/assets/images/paper/sorbet-mascot.webp?v=2" width="36" height="36" alt=""><img class="mascot-wink" src="/assets/images/paper/sorbet-wink.webp?v=1" width="36" height="36" alt=""></span>tryingtobenikhil</a>
+    <nav class="site-nav" aria-label="Portfolio">
+      <a href="/">Home</a>
+      <a href="/work/">Work</a>
+      <a href="/projects/">Projects</a>
+      <a href="/writing/" aria-current="page">Writing</a>
+      <a href="/lab/">Lab</a>
+    </nav>
+    <div class="site-tools">
+      <button class="control index-search" type="button" data-cmdk aria-label="Search the site" hidden>
+        <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><span>Find</span><kbd aria-hidden="true">/</kbd>
+      </button>
+      <button class="theme-trigger control" type="button" data-theme-toggle aria-label="Switch to light theme" hidden>
+        <svg viewBox="0 0 24 24" class="icon theme-sun" aria-hidden="true"><use href="/assets/images/marks/lucide.svg#sun"/></svg>
+        <svg viewBox="0 0 24 24" class="icon theme-moon" aria-hidden="true"><path d="M20.5 14a8.8 8.8 0 0 1-10.5-10.5A8.7 8.7 0 1 0 20.5 14Z"/></svg>
+      </button>
+    </div>
+  </header>
+<!-- End Shared page start -->
+  <main class="column archive-main" id="archive-main">
+    <header class="archive-intro">
+      <h1>Writing</h1>
+      <p class="archive-intro__lede">Build logs from the inference engine and RLForge, with the bugs and trade-offs that shaped them.</p>
+    </header>
+
+    <section class="portfolio-section" id="writing" aria-labelledby="writing-title">
+      <div class="section-heading">
+        <h2 id="writing-title">Build notes <span class="section-count" data-writing-count aria-hidden="true"></span></h2>
+        <div class="section-actions">
+          <button class="control" type="button" data-publish-open hidden>Add article</button>
+        </div>
+      </div>
+      <div class="chips writing-filters" role="group" aria-label="Filter writing by series" data-lib-chips hidden></div>
+      <nav class="archive-jumps writing-companions" aria-label="Related to this series" data-series-companions hidden>
+        <a data-series="inference-engine" href="/projects/#pageserve" hidden>PageServe project ↗</a>
+        <a data-series="inference-engine" href="/lab/#kv-viz" hidden>Try the KV cache ↗</a>
+        <a data-series="rlforge" href="/projects/#rlforge" hidden>RLForge project ↗</a>
+        <a data-series="rlforge" href="/lab/#backward-pass" hidden>Try the backward pass ↗</a>
+      </nav>
+      <div class="latest" data-latest>
+        <!-- Latest article fallback -->
+        <div class="latest__meta"><span class="latest__series">RLForge</span><time datetime="2026-09-28" title="28 Sept 2026" aria-label="28 Sept 2026">Sep '26</time></div>
+        <div class="latest__story" data-illustrated><div class="latest__copy">
+        <a class="latest__title" href="https://x.com/GonnabeNikhil/status/2104464986248503616">The echo problem<span class="latest__arrow" aria-hidden="true">↗</span></a>
+        <p class="latest__note">Part 6 of the RLForge build-along on building an autograd engine and reinforcement learning library in C++20.</p>
+        </div><img class="latest__illustration" src="/assets/images/paper/writing-echo.webp" width="400" height="205" alt="" loading="lazy" decoding="async"></div>
+        <!-- End Latest article fallback -->
+      </div>
+      <div id="writing-list" data-articles>
+        <!-- Article list fallback -->
+        <section class="reading-series" id="series-inference-engine" aria-labelledby="series-title-inference-engine">
+          <h3 id="series-title-inference-engine">Inference engine</h3>
+          <p class="reading-series__count">8 parts · in reading order</p>
+          <ol class="article-list">
+            <li><a class="article-row" href="https://x.com/i/article/2076614881672069120"><span><strong>Why the naive way breaks</strong></span><time datetime="2026-07-13" title="13 Jul 2026" aria-label="13 Jul 2026">Jul '26</time></a></li>
+            <li><a class="article-row" href="https://x.com/i/article/2077328696772640768"><span><strong>Continuous batching</strong></span><time datetime="2026-07-16" title="16 Jul 2026" aria-label="16 Jul 2026">Jul '26</time></a></li>
+            <li><a class="article-row" href="https://x.com/i/article/2078781579464421376"><span><strong>The request queue</strong></span><time datetime="2026-07-19" title="19 Jul 2026" aria-label="19 Jul 2026">Jul '26</time></a></li>
+            <li><a class="article-row" href="https://x.com/i/article/2080620281383522304"><span><strong>Prefill vs decode</strong></span><time datetime="2026-07-24" title="24 Jul 2026" aria-label="24 Jul 2026">Jul '26</time></a></li>
+            <li><a class="article-row" href="https://x.com/i/article/2082060121384050688"><span><strong>Block allocator / paged KV</strong></span><time datetime="2026-07-28" title="28 Jul 2026" aria-label="28 Jul 2026">Jul '26</time></a></li>
+            <li><a class="article-row" data-illustrated href="https://x.com/i/article/2083183456272756736"><span><strong>Paged KV cache inside attention</strong></span><img class="article-engraving" src="/assets/images/paper/writing-pages.webp" width="320" height="213" alt="" loading="lazy" decoding="async"><time datetime="2026-07-31" title="31 Jul 2026" aria-label="31 Jul 2026">Jul '26</time></a></li>
+            <li><a class="article-row" href="https://x.com/i/article/2086066627808837632"><span><strong>Preemption / CPU swap</strong></span><time datetime="2026-08-08" title="8 Aug 2026" aria-label="8 Aug 2026">Aug '26</time></a></li>
+            <li><a class="article-row" href="https://x.com/i/article/2087502057842642944"><span><strong>Measuring it</strong></span><time datetime="2026-08-12" title="12 Aug 2026" aria-label="12 Aug 2026">Aug '26</time></a></li>
+          </ol>
+        </section>
+        <section class="reading-series" id="series-rlforge" aria-labelledby="series-title-rlforge">
+          <h3 id="series-title-rlforge">RLForge</h3>
+          <p class="reading-series__count">6 parts · in reading order</p>
+          <ol class="article-list">
+            <li><a class="article-row" href="https://x.com/i/article/2088559226566377472"><span><strong>Environment contract: terminated vs truncated</strong></span><time datetime="2026-08-17" title="17 Aug 2026" aria-label="17 Aug 2026">Aug '26</time></a></li>
+            <li><a class="article-row" data-illustrated href="https://x.com/i/article/2090741526725009408"><span><strong>Vector envs and the auto-reset bug</strong></span><img class="article-engraving" src="/assets/images/paper/writing-reset.webp" width="320" height="213" alt="" loading="lazy" decoding="async"><time datetime="2026-08-21" title="21 Aug 2026" aria-label="21 Aug 2026">Aug '26</time></a></li>
+            <li><a class="article-row" href="https://x.com/i/article/2093701924617121792"><span><strong>Replay buffer</strong></span><time datetime="2026-08-29" title="29 Aug 2026" aria-label="29 Aug 2026">Aug '26</time></a></li>
+            <li><a class="article-row" href="https://x.com/i/article/2101771071162867712"><span><strong>Agent, trainer and tabular Q-learning</strong></span><time datetime="2026-09-21" title="21 Sept 2026" aria-label="21 Sept 2026">Sep '26</time></a></li>
+            <li><a class="article-row" href="https://x.com/i/article/2103826733950767104"><span><strong>Tensors: storage, shape, forward ops</strong></span><time datetime="2026-09-26" title="26 Sept 2026" aria-label="26 Sept 2026">Sep '26</time></a></li>
+            <li><a class="article-row" data-illustrated href="https://x.com/GonnabeNikhil/status/2104464986248503616"><span><strong>The echo problem</strong><span class="article-note">Part 6 of the RLForge build-along on building an autograd engine and reinforcement learning library in C++20.</span></span><img class="article-engraving" src="/assets/images/paper/writing-echo.webp" width="400" height="205" alt="" loading="lazy" decoding="async"><time datetime="2026-09-28" title="28 Sept 2026" aria-label="28 Sept 2026">Sep '26</time></a></li>
+          </ol>
+        </section>
+        <section class="reading-series" id="series-essays-and-algorithms" aria-labelledby="series-title-essays-and-algorithms">
+          <h3 id="series-title-essays-and-algorithms">Essays &amp; algorithms</h3>
+          <p class="reading-series__count">6 essays</p>
+          <ul class="article-list">
+            <li><a class="article-row" href="https://x.com/i/article/2101270137412411392"><span><strong>A plain-English guide to Jev (TypeSafe AI)</strong></span><time datetime="2026-09-19" title="19 Sept 2026" aria-label="19 Sept 2026">Sep '26</time></a></li>
+            <li><a class="article-row" href="https://x.com/i/article/2096296193731256321"><span><strong>Why vLLM is fast: PagedAttention isn't the whole story</strong></span><time datetime="2026-09-06" title="6 Sept 2026" aria-label="6 Sept 2026">Sep '26</time></a></li>
+            <li><a class="article-row" data-illustrated href="https://x.com/i/article/2095804674058440704"><span><strong>REINFORCE</strong></span><img class="article-engraving" src="/assets/images/paper/writing-reinforce.webp" width="320" height="291" alt="" loading="lazy" decoding="async"><time datetime="2026-09-04" title="4 Sept 2026" aria-label="4 Sept 2026">Sep '26</time></a></li>
+            <li><a class="article-row" href="https://x.com/i/article/2094331060444385280"><span><strong>Deep Q-Network (DQN)</strong></span><time datetime="2026-08-31" title="31 Aug 2026" aria-label="31 Aug 2026">Aug '26</time></a></li>
+            <li><a class="article-row" href="https://x.com/i/article/2092127609761226753"><span><strong>SARSA</strong></span><time datetime="2026-08-25" title="25 Aug 2026" aria-label="25 Aug 2026">Aug '26</time></a></li>
+            <li><a class="article-row" href="https://x.com/i/article/2091287834892419072"><span><strong>Q-Learning</strong></span><time datetime="2026-08-23" title="23 Aug 2026" aria-label="23 Aug 2026">Aug '26</time></a></li>
+          </ul>
+        </section>
+        <!-- End Article list fallback -->
+      </div>
+      <p class="writing-more"><a href="https://x.com/GonnabeNikhil/articles">All articles on X</a></p>
+    </section>
+  </main>
+<!-- Shared page end -->
+  <footer class="archive-footer column">
+    <a href="/">← Back to the overview</a><span class="journal-flourish" aria-hidden="true"><i></i><b></b></span><a class="support-note" href="https://buymeacoffee.com/nikhil14">Buy me a coffee <span aria-hidden="true">↗</span></a><a href="/#contact">Contact <span aria-hidden="true">↗</span></a>
+  </footer>
+  <a class="top-control" href="#top" aria-label="Back to top" title="Back to top" data-top-control hidden><span><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="/assets/images/marks/lucide.svg?v=2#sparkles"/></svg></span></a>
+
+  <dialog class="cmdk" id="cmdk" aria-label="Search the site">
+    <div class="cmdk__panel">
+      <div class="cmdk__input"><input type="text" placeholder="Search projects and writing…" aria-label="Search the site" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="cmdk-results" autofocus data-cmdk-input><button class="cmdk__close" type="button" data-cmdk-close aria-label="Close search">×</button></div>
+      <ul class="cmdk__list" id="cmdk-results" role="listbox" aria-label="Search results" data-cmdk-list></ul>
+      <p class="cmdk__empty" role="status" data-cmdk-empty hidden></p>
+      <div class="cmdk__foot"><span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span><span><kbd>Enter</kbd> Open</span></div>
+    </div>
+  </dialog>
+  <script src="/assets/js/main.js?v=40" defer></script>
+  <script src="/assets/data/articles.js?v=12" defer></script>
+  <script src="/assets/js/chapters.js?v=7" defer></script>
+  <script type="module" src="/assets/js/journal-details.js?v=1"></script>
+  <script type="module" src="/assets/js/extras.js?v=45"></script>
+<!-- End Shared page end -->
+  <!-- Private publishing panel: only opens for the site owner (see assets/js/publish.js) -->
+  <dialog class="publish" id="publish" aria-labelledby="publish-title">
+    <form class="publish__panel" data-publish-form novalidate>
+      <div class="publish__head">
+        <div>
+          <h2 id="publish-title" data-publish-title>Add an article</h2>
+        </div>
+        <button type="button" class="control" data-publish-close aria-label="Close publishing">Close</button>
+      </div>
+
+      <div class="publish__body" data-step="unlock">
+        <label class="field"><span>Admin token</span><input type="password" name="token" autocomplete="current-password" spellcheck="false" placeholder="Paste your ADMIN_TOKEN"></label>
+        <p class="publish__hint">Checked against the server once, then remembered in this browser only.</p>
+      </div>
+
+      <div class="publish__body" data-step="edit" hidden>
+        <label class="field"><span>Link</span><input type="url" name="url" inputmode="url" spellcheck="false" placeholder="https://x.com/i/article/…"></label>
+        <label class="field"><span>Headline</span><input type="text" name="title" maxlength="200" placeholder="What the article is called"></label>
+        <div class="field-row">
+          <div class="field"><label for="publish-series">Series</label><select id="publish-series" name="series"></select></div>
+          <label class="field" data-new-series hidden><span>New series name</span><input type="text" name="newSeries" maxlength="60"></label>
+          <label class="field" data-tag hidden><span>Tag <em>optional</em></span><input type="text" name="tag" maxlength="24" placeholder="Essay"></label>
+        </div>
+        <p class="publish__hint" data-publish-preview></p>
+        <label class="field"><span>In your words <em>optional</em></span><textarea name="note" rows="3" maxlength="400" placeholder="A line or two on what this one is about. Shown with the latest article."></textarea></label>
+        <div class="field-row">
+          <label class="field"><span>Date</span><input type="date" name="date"></label>
+          <label class="field"><span>Views <em>optional</em></span><input type="number" name="views" min="0" step="1" inputmode="numeric" placeholder="0"></label>
+        </div>
+      </div>
+
+      <div class="publish__list" data-publish-list hidden></div>
+
+      <div class="publish__foot">
+        <p class="publish__msg" data-publish-msg role="status" aria-live="polite"></p>
+        <button type="button" class="textlink" data-publish-signout hidden>Sign out</button>
+        <button type="button" class="control" data-publish-cancel hidden>Cancel edit</button>
+        <button type="submit" class="control project__primary" data-publish-submit>Unlock</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="/assets/js/publish.js?v=5"></script>
+</body>
+</html>
