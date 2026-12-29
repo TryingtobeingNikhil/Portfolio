@@ -20,19 +20,30 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://tryingtobenikhil.space/assets/images/og.png?v=12">
   <meta name="twitter:image:alt" content="Nikhil Mourya’s name and apricot mascot on charcoal paper above painted koi and cherry blossoms.">
-  <link rel="icon" href="/assets/images/paper/sorbet-mascot.webp?v=2" type="image/webp">
-  <link rel="apple-touch-icon" href="/assets/images/paper/sorbet-mascot.png?v=2">
-  <link rel="preload" href="/assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/css/main.css?v=108">
-  <link rel="stylesheet" href="/assets/css/home.css?v=6" data-home-only>
-  <link rel="preload" href="/assets/fonts/folio-caption-regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/assets/fonts/folio-text-regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/css/paper.css?v=10">
+  <link rel="icon" href="/assets/images/paper/buddy-pixel-base.png?v=5" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/images/paper/buddy-pixel-base.png?v=5">
   <script>
     try {
-      if (localStorage.getItem('portfolio:theme') === 'light') document.documentElement.dataset.theme = 'light';
+      const light = localStorage.getItem('portfolio:theme') === 'light';
+      if (light) {
+        document.documentElement.dataset.theme = 'light';
+        document.querySelector('meta[name="theme-color"]').content = '#f7f3ec';
+      }
+      const preload = document.createElement('link');
+      preload.rel = 'preload'; preload.as = 'image';
+      preload.href = '/assets/images/paper/' + (light ? 'white-stock.webp' : 'matte-black.webp');
+      document.head.append(preload);
     } catch {}
   </script>
+  <link rel="preload" href="/assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/css/main.css?v=109">
+  <link rel="stylesheet" href="/assets/css/home.css?v=7" data-home-only>
+  <link rel="preload" href="/assets/fonts/folio-caption-regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/folio-text-regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/folio-text-bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/folio-text-bold-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/css/paper.css?v=10">
+  <link rel="stylesheet" href="/assets/css/notebook.css?v=27">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -53,7 +64,7 @@
 <body class="portfolio-home" id="top">
   <a class="skip-link" href="#about">Skip to content</a>
   <header class="site-header column" aria-label="Site header">
-    <a class="site-name" href="/"><span class="mascot-frame" aria-hidden="true"><img class="site-mark site-mascot" src="/assets/images/paper/sorbet-mascot.webp?v=2" width="36" height="36" alt=""><img class="mascot-wink" src="/assets/images/paper/sorbet-wink.webp?v=1" width="36" height="36" alt=""></span>tryingtobenikhil</a>
+    <a class="site-name" href="/"><span class="mascot-frame" aria-hidden="true"><img class="site-mark site-mascot" src="/assets/images/paper/buddy-pixel-base.png?v=5" width="36" height="36" alt=""><img class="mascot-wink" src="/assets/images/paper/buddy-pixel-wink.png?v=5" width="36" height="36" alt=""></span>tryingtobenikhil</a>
     <nav class="site-nav" aria-label="Portfolio">
       <a href="/" aria-current="page">Home</a>
       <a href="/work/">Work</a>
@@ -66,19 +77,26 @@
         <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><span>Find</span><kbd aria-hidden="true">/</kbd>
       </button>
       <button class="theme-trigger control" type="button" data-theme-toggle aria-label="Switch to light theme" hidden>
-        <svg viewBox="0 0 24 24" class="icon theme-sun" aria-hidden="true"><use href="/assets/images/marks/lucide.svg#sun"/></svg>
-        <svg viewBox="0 0 24 24" class="icon theme-moon" aria-hidden="true"><path d="M20.5 14a8.8 8.8 0 0 1-10.5-10.5A8.7 8.7 0 1 0 20.5 14Z"/></svg>
+        <svg viewBox="0 0 24 24" class="icon theme-sun" aria-hidden="true"><path d="M16.2 11.8c.2 2.6-1.9 4.7-4.4 4.6-2.5 0-4.5-2.1-4.3-4.5.1-2.5 2.1-4.4 4.5-4.4 2.3 0 4.1 1.8 4.2 4.3ZM12 2.7l-.2 2.2m6.6.5-1.5 1.8m4.6 4.9-2.4-.1m-.8 6.5-1.6-1.6m-4.7 4.5.1-2.3m-6.6-.6 1.5-1.7m-4.4-4.8 2.4.1m.6-6.7L7.2 7"/></svg>
+        <svg viewBox="0 0 24 24" class="icon theme-moon" aria-hidden="true"><path d="M20.3 14.5c-5.7 1.8-11-2.7-10.3-10.6-4.5 1.1-7.2 5-6.4 9.7 1.3 7 12 9.5 16.7.9Z"/><path d="m16.9 3.1 .2 4m-2.1-2 4.1-.1m1 4.1 .1 1.8m-.9-.9h1.8"/></svg>
       </button>
     </div>
   </header>
   <main class="column">
+    <div class="cover-with-buddy">
     <div class="night-cover" data-night-cover>
       <div class="night-cover__sky" aria-hidden="true">
-        <img class="night-cover__engraving" src="/assets/images/paper/night-engraving.webp" alt="" width="1620" height="540" fetchpriority="high">
+        <img class="night-cover__engraving" src="/assets/images/paper/celestial-charcoal.webp" alt="" width="1800" height="600" fetchpriority="high">
+        <img class="night-cover__light-print" src="/assets/images/paper/celestial-ivory.webp" alt="" width="1800" height="600">
+        <div class="night-cover__turn" aria-hidden="true"><div class="night-cover__turn-plate">
+          <img class="night-cover__drift-dark" src="/assets/images/paper/celestial-charcoal.webp" alt="" width="1800" height="600">
+          <img class="night-cover__drift-light" src="/assets/images/paper/celestial-ivory.webp" alt="" width="1800" height="600">
+        </div></div>
         <img class="night-cover__mist night-cover__mist--far" src="/assets/images/paper/night-mist.webp" alt="" width="960" height="320">
         <img class="night-cover__mist night-cover__mist--near" src="/assets/images/paper/night-mist.webp" alt="" width="960" height="320">
         <canvas width="960" height="320"></canvas>
       </div>
+    </div>
     </div>
     <section class="profile" id="about" aria-labelledby="profile-name">
       <div class="profile__head">
@@ -207,6 +225,27 @@
       </aside>
     </section>
 
+    <details class="scrap-pocket" id="scrapbook">
+      <summary><span class="scrap-pocket__shape" aria-hidden="true"></span><span>Loose scraps</span><span class="scrap-pocket__arrow" aria-hidden="true">↘</span></summary>
+      <div class="scrap-pocket__notes">
+        <!-- Add personal notes, books, links or photographs here when you have something to share. -->
+        <article class="scrap-slip scrap-slip--note">
+          <p class="scrap-slip__title">A quiet place</p>
+          <p>A little pond at the edge of a very large internet.</p>
+          <a href="#koi-pond">Sit by the water ↘</a>
+        </article>
+        <article class="scrap-slip scrap-slip--music">
+          <p class="scrap-slip__title">On the turntable</p>
+          <p data-scrap-track>The listening corner.</p>
+          <a href="#spotify">Find the record ↗</a>
+        </article>
+        <article class="scrap-slip scrap-slip--post">
+          <p class="scrap-slip__title">A note in the margin</p>
+          <p>Some things are worth keeping, even if they don't make it into an article.</p>
+          <a href="#postcard" data-open-postcard>Leave a note ↗</a>
+        </article>
+      </div>
+    </details>
   </main>
 
   <footer class="site-footer" aria-label="Site footer">
@@ -222,22 +261,39 @@
           <a class="contact-icon contact-icon--instagram social" href="https://www.instagram.com/not_nikhil14" aria-label="Instagram" data-tip="Instagram"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="/assets/images/marks/lucide.svg?v=2#instagram"/></svg></a>
         </nav>
         <p class="copy-status" data-copy-status role="status"></p>
+        <details class="postcard" id="postcard">
+          <summary>Send a postcard <span aria-hidden="true">✉</span></summary>
+          <form class="postcard__sheet" data-postcard>
+            <div class="postcard__address"><span>To: Nikhil</span><img class="postcard__stamp" src="/assets/images/paper/buddy-pixel-base.png?v=5" width="44" height="44" alt=""></div>
+            <label for="postcard-message">Your message</label>
+            <textarea id="postcard-message" name="message" rows="4" maxlength="420" required placeholder="A few lines…"></textarea>
+            <div class="postcard__actions">
+              <button type="submit" class="postcard__send" disabled>Open email draft ↗</button>
+              <button type="button" data-postcard-download disabled>Save postcard ↓</button>
+            </div>
+            <p class="postcard__status" data-postcard-status role="status">Nothing is sent until you send the email yourself.</p>
+          </form>
+        </details>
       </section>
       <div class="footer-row">
-        <span class="footer-identity"><span class="mascot-frame" aria-hidden="true"><img class="site-mark site-mascot" src="/assets/images/paper/sorbet-mascot.webp?v=2" width="27" height="27" alt=""><img class="mascot-wink" src="/assets/images/paper/sorbet-wink.webp?v=1" width="27" height="27" alt=""></span> <span>Nikhil Mourya <span data-visits hidden><b data-visits-n></b> <span data-visits-word>visitors</span></span></span></span>
+        <span class="footer-identity"><span><span class="footer-signature">Nikhil Mourya</span> <span data-visits hidden><b data-visits-n></b> <span data-visits-word>visitors</span></span></span></span>
         <span class="journal-flourish" aria-hidden="true"><i></i><b></b></span>
         <a class="support-note" href="https://buymeacoffee.com/nikhil14">Buy me a coffee <span aria-hidden="true">↗</span></a>
         <a class="footer-top" href="#top" aria-label="Back to top" title="Back to top"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="/assets/images/marks/lucide.svg?v=2#sparkles"/></svg></a>
       </div>
+      <p class="closing-note">Thanks for stopping by.</p>
     </div>
-    <figure class="pond column" data-pond hidden>
+    <figure class="pond column" id="koi-pond" data-pond hidden>
       <figcaption class="pond__caption">
         <div><p class="pond__title">Koi pond</p><p class="pond__t">Tap the water to feed the koi.</p></div>
         <button class="control pond__feed" type="button" data-pond-feed><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="1"/><ellipse cx="12" cy="15" rx="5" ry="2.25"/><path d="M3 15c0 2.6 4 4.5 9 4.5s9-1.9 9-4.5"/></svg>Feed koi</button>
       </figcaption>
       <div class="pond__print">
-        <img class="pond__art" src="/assets/images/paper/pond-ink.webp" alt="" width="1620" height="540" loading="lazy" aria-hidden="true">
-        <canvas width="640" height="280" role="img" aria-label="Koi swimming in a garden stream"></canvas>
+        <span class="pond-buddy" data-buddy data-buddy-scene="pond" aria-hidden="true"><span class="pond-buddy__body"><img src="/assets/images/paper/buddy-pixel-fisher.png?v=5" width="36" height="36" alt=""><i class="pond-buddy__paw"></i><i class="pond-buddy__rod-paw"></i><i class="buddy-prop buddy-prop--food-pouch"></i><i class="buddy-prop buddy-prop--umbrella"></i></span></span>
+        <div class="pond__water">
+          <img class="pond__art" src="/assets/images/paper/pond-ink.webp" alt="" width="1620" height="540" loading="lazy" aria-hidden="true">
+          <canvas width="640" height="280" role="img" aria-label="Koi swimming in a garden stream"></canvas>
+        </div>
       </div>
     </figure>
   </footer>
@@ -246,21 +302,24 @@
 
   <dialog class="cmdk" id="cmdk" aria-label="Search the site">
     <div class="cmdk__panel">
-      <div class="cmdk__input"><input type="text" placeholder="Search projects and writing…" aria-label="Search the site" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="cmdk-results" autofocus data-cmdk-input><button class="cmdk__close" type="button" data-cmdk-close aria-label="Close search">×</button></div>
+      <header class="cmdk__heading"><h2>Index</h2><button class="cmdk__close" type="button" data-cmdk-close aria-label="Close search">×</button></header>
+      <div class="cmdk__input"><span class="cmdk__glass" aria-hidden="true"></span><input type="text" placeholder="Find a chapter, note or project…" aria-label="Search the site" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="cmdk-results" autofocus data-cmdk-input></div>
+      <p class="cmdk__caption" data-cmdk-caption role="status">Contents</p>
       <ul class="cmdk__list" id="cmdk-results" role="listbox" aria-label="Search results" data-cmdk-list></ul>
       <p class="cmdk__empty" role="status" data-cmdk-empty hidden></p>
-      <div class="cmdk__foot"><span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span><span><kbd>Enter</kbd> Open</span></div>
+      <div class="cmdk__foot"><span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span><span><kbd>Enter</kbd> Open</span><span class="cmdk__esc"><kbd>Esc</kbd> Close</span></div>
     </div>
   </dialog>
 
-  <script src="/assets/js/main.js?v=40" defer></script>
-  <script type="module" src="/assets/js/night-cover.js?v=6"></script>
+  <script src="/assets/js/main.js?v=43" defer></script>
+  <script type="module" src="/assets/js/night-cover.js?v=17"></script>
   <script src="/assets/data/articles.js?v=12" defer></script>
   <script src="/assets/js/chapters.js?v=7" defer></script>
-  <script type="module" src="/assets/js/journal-details.js?v=1"></script>
-  <script type="module" src="/assets/js/extras.js?v=45"></script>
+  <script type="module" src="/assets/js/journal-details.js?v=4"></script>
+  <script type="module" src="/assets/js/notebook.js?v=22"></script>
+  <script type="module" src="/assets/js/extras.js?v=46"></script>
   <script src="/assets/data/quotes.js?v=1" defer></script>
   <script src="/assets/js/home-quotes.js?v=1" defer></script>
-  <script type="module" src="/assets/js/koi.js?v=16"></script>
+  <script type="module" src="/assets/js/koi.js?v=24"></script>
 </body>
 </html>

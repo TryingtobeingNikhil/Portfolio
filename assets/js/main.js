@@ -19,7 +19,7 @@
       const light = root.dataset.theme === 'light';
       theme.title = light ? 'Switch to dark theme' : 'Switch to light theme';
       theme.setAttribute('aria-label', theme.title);
-      $('meta[name="theme-color"]').content = light ? '#f4f3ef' : '#171717';
+      $('meta[name="theme-color"]').content = light ? '#f7f3ec' : '#171717';
     };
     syncTheme();
     theme.hidden = false;
@@ -67,6 +67,27 @@
     views.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.view === view)));
   }
 
+  // A short pencil dash marks the destination, without moving the text.
+  let arrival, arrivalTimer;
+  function inkArrival(control) {
+    if (arrival) {
+      arrival.parentElement?.removeAttribute('data-ink-arrival');
+      arrival.remove();
+    }
+    clearTimeout(arrivalTimer);
+    const stroke = document.createElement('span');
+    stroke.className = 'anchor-ink';
+    stroke.setAttribute('aria-hidden','true');
+    control.setAttribute('data-ink-arrival','');
+    control.append(stroke);
+    arrival = stroke;
+    arrivalTimer = setTimeout(() => {
+      stroke.parentElement?.removeAttribute('data-ink-arrival');
+      stroke.remove();
+      arrival = undefined;
+    }, 1800);
+  }
+
   function reveal(target, focus = false) {
     if (target.closest('[data-full-profile][hidden]')) setView('full');
     if (target.closest('.wx[hidden]')) window.WORK?.filter('all');
@@ -77,6 +98,8 @@
       const heading = target.matches('section[aria-labelledby]') && document.getElementById(target.getAttribute('aria-labelledby'));
       const control = heading || (target.matches('details') ? target.querySelector('summary') : target);
       if (!control.matches('a, button, input, summary, [tabindex]')) control.tabIndex = -1;
+      if (target !== document.body && control instanceof HTMLElement &&
+          !control.matches('input, textarea, select, img, video, canvas, br, hr, iframe')) inkArrival(control);
       if (document.activeElement !== control) {
         control.dataset.jumpFocus = '';
         control.addEventListener('blur', () => delete control.dataset.jumpFocus, { once: true });
@@ -89,7 +112,8 @@
 
   function fragmentId(hash) {
     try {
-      return decodeURIComponent(hash.slice(1)).split('/')[0];
+      const id = decodeURIComponent(hash.slice(1)).split('/')[0];
+      return id === 'ask' ? 'lab' : id; // Legacy Ask links now lead to the Lab.
     } catch { return ''; }
   }
 
@@ -99,10 +123,10 @@
   }
 
   const fragmentRoutes = {
-    '/': ['top', 'about', 'now', 'spotify', 'contact'],
+    '/': ['top', 'about', 'now', 'spotify', 'contact', 'scrapbook', 'postcard', 'koi-pond'],
     '/projects/': ['projects', 'pageserve', 'rlforge', 'works'],
     '/writing/': ['writing', 'writing-list', 'publish'],
-    '/lab/': ['lab', 'kv-viz', 'backward-pass', 'spec', 'toy-temp', 'toy-lr', 'toy-attn', 'toy-tok', 'ask'],
+    '/lab/': ['lab', 'kv-viz', 'backward-pass', 'spec', 'toy-temp', 'toy-lr', 'toy-attn', 'toy-tok'],
     '/work/': ['experience', 'rasen-ai', 'trentorch-programs', 'hirebuddy', 'devpath', 'iit-kharagpur',
       'highlights', 'community', 'open-source', 'merged-pull-requests', 'contrib'],
   };
@@ -264,17 +288,22 @@
     copy.hidden = false;
     copy.addEventListener('click', async () => {
       clearTimeout(reset);
+      copy.removeAttribute('data-copy-confirmed');
       try {
         await navigator.clipboard.writeText(copy.dataset.email);
         copyIcon.setAttribute('href', '/assets/images/marks/lucide.svg?v=2#circle-check');
         copy.dataset.tip = 'Copied';
+        copy.setAttribute('data-copy-confirmed','');
         status.textContent = 'Email address copied.';
       } catch {
+        copyIcon.setAttribute('href', '/assets/images/marks/lucide.svg?v=2#copy');
+        copy.dataset.tip = 'Copy email';
         status.textContent = 'Could not copy the email address. Use the email button to open it.';
       }
       reset = setTimeout(() => {
         copyIcon.setAttribute('href', '/assets/images/marks/lucide.svg?v=2#copy');
         copy.dataset.tip = 'Copy email';
+        copy.removeAttribute('data-copy-confirmed');
         status.textContent = '';
       }, 2400);
     });

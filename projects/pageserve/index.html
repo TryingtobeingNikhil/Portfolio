@@ -21,23 +21,34 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://tryingtobenikhil.space/assets/images/og.png?v=12">
   <meta name="twitter:image:alt" content="Nikhil Mourya’s name and apricot mascot on charcoal paper above painted koi and cherry blossoms.">
-  <link rel="icon" href="/assets/images/paper/sorbet-mascot.webp?v=2" type="image/webp">
-  <link rel="apple-touch-icon" href="/assets/images/paper/sorbet-mascot.png?v=2">
-  <link rel="preload" href="/assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/css/main.css?v=108">
-  <link rel="preload" href="/assets/fonts/folio-caption-regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/assets/fonts/folio-text-regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/css/paper.css?v=10">
+  <link rel="icon" href="/assets/images/paper/buddy-pixel-base.png?v=5" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/images/paper/buddy-pixel-base.png?v=5">
   <script>
     try {
-      if (localStorage.getItem('portfolio:theme') === 'light') document.documentElement.dataset.theme = 'light';
+      const light = localStorage.getItem('portfolio:theme') === 'light';
+      if (light) {
+        document.documentElement.dataset.theme = 'light';
+        document.querySelector('meta[name="theme-color"]').content = '#f7f3ec';
+      }
+      const preload = document.createElement('link');
+      preload.rel = 'preload'; preload.as = 'image';
+      preload.href = '/assets/images/paper/' + (light ? 'white-stock.webp' : 'matte-black.webp');
+      document.head.append(preload);
     } catch {}
   </script>
+  <link rel="preload" href="/assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/css/main.css?v=109">
+  <link rel="preload" href="/assets/fonts/folio-caption-regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/folio-text-regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/folio-text-bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/folio-text-bold-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/css/paper.css?v=10">
+  <link rel="stylesheet" href="/assets/css/notebook.css?v=27">
 </head>
 <body class="portfolio-archive archive--projects-pageserve" id="top">
   <a class="skip-link" href="#archive-main">Skip to content</a>
   <header class="site-header column" aria-label="Site header">
-    <a class="site-name" href="/"><span class="mascot-frame" aria-hidden="true"><img class="site-mark site-mascot" src="/assets/images/paper/sorbet-mascot.webp?v=2" width="36" height="36" alt=""><img class="mascot-wink" src="/assets/images/paper/sorbet-wink.webp?v=1" width="36" height="36" alt=""></span>tryingtobenikhil</a>
+    <a class="site-name" href="/"><span class="mascot-frame" aria-hidden="true"><img class="site-mark site-mascot" src="/assets/images/paper/buddy-pixel-base.png?v=5" width="36" height="36" alt=""><img class="mascot-wink" src="/assets/images/paper/buddy-pixel-wink.png?v=5" width="36" height="36" alt=""></span>tryingtobenikhil</a>
     <nav class="site-nav" aria-label="Portfolio">
       <a href="/">Home</a>
       <a href="/work/">Work</a>
@@ -50,8 +61,8 @@
         <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><span>Find</span><kbd aria-hidden="true">/</kbd>
       </button>
       <button class="theme-trigger control" type="button" data-theme-toggle aria-label="Switch to light theme" hidden>
-        <svg viewBox="0 0 24 24" class="icon theme-sun" aria-hidden="true"><use href="/assets/images/marks/lucide.svg#sun"/></svg>
-        <svg viewBox="0 0 24 24" class="icon theme-moon" aria-hidden="true"><path d="M20.5 14a8.8 8.8 0 0 1-10.5-10.5A8.7 8.7 0 1 0 20.5 14Z"/></svg>
+        <svg viewBox="0 0 24 24" class="icon theme-sun" aria-hidden="true"><path d="M16.2 11.8c.2 2.6-1.9 4.7-4.4 4.6-2.5 0-4.5-2.1-4.3-4.5.1-2.5 2.1-4.4 4.5-4.4 2.3 0 4.1 1.8 4.2 4.3ZM12 2.7l-.2 2.2m6.6.5-1.5 1.8m4.6 4.9-2.4-.1m-.8 6.5-1.6-1.6m-4.7 4.5.1-2.3m-6.6-.6 1.5-1.7m-4.4-4.8 2.4.1m.6-6.7L7.2 7"/></svg>
+        <svg viewBox="0 0 24 24" class="icon theme-moon" aria-hidden="true"><path d="M20.3 14.5c-5.7 1.8-11-2.7-10.3-10.6-4.5 1.1-7.2 5-6.4 9.7 1.3 7 12 9.5 16.7.9Z"/><path d="m16.9 3.1 .2 4m-2.1-2 4.1-.1m1 4.1 .1 1.8m-.9-.9h1.8"/></svg>
       </button>
     </div>
   </header>
@@ -109,21 +120,25 @@
   <footer class="archive-footer column">
     <a href="/">← Back to the overview</a><span class="journal-flourish" aria-hidden="true"><i></i><b></b></span><a class="support-note" href="https://buymeacoffee.com/nikhil14">Buy me a coffee <span aria-hidden="true">↗</span></a><a href="/#contact">Contact <span aria-hidden="true">↗</span></a>
   </footer>
+  <p class="closing-note column">Thanks for stopping by.</p>
   <a class="top-control" href="#top" aria-label="Back to top" title="Back to top" data-top-control hidden><span><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="/assets/images/marks/lucide.svg?v=2#sparkles"/></svg></span></a>
 
   <dialog class="cmdk" id="cmdk" aria-label="Search the site">
     <div class="cmdk__panel">
-      <div class="cmdk__input"><input type="text" placeholder="Search projects and writing…" aria-label="Search the site" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="cmdk-results" autofocus data-cmdk-input><button class="cmdk__close" type="button" data-cmdk-close aria-label="Close search">×</button></div>
+      <header class="cmdk__heading"><h2>Index</h2><button class="cmdk__close" type="button" data-cmdk-close aria-label="Close search">×</button></header>
+      <div class="cmdk__input"><span class="cmdk__glass" aria-hidden="true"></span><input type="text" placeholder="Find a chapter, note or project…" aria-label="Search the site" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="cmdk-results" autofocus data-cmdk-input></div>
+      <p class="cmdk__caption" data-cmdk-caption role="status">Contents</p>
       <ul class="cmdk__list" id="cmdk-results" role="listbox" aria-label="Search results" data-cmdk-list></ul>
       <p class="cmdk__empty" role="status" data-cmdk-empty hidden></p>
-      <div class="cmdk__foot"><span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span><span><kbd>Enter</kbd> Open</span></div>
+      <div class="cmdk__foot"><span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span><span><kbd>Enter</kbd> Open</span><span class="cmdk__esc"><kbd>Esc</kbd> Close</span></div>
     </div>
   </dialog>
-  <script src="/assets/js/main.js?v=40" defer></script>
+  <script src="/assets/js/main.js?v=43" defer></script>
   <script src="/assets/data/articles.js?v=12" defer></script>
   <script src="/assets/js/chapters.js?v=7" defer></script>
-  <script type="module" src="/assets/js/journal-details.js?v=1"></script>
-  <script type="module" src="/assets/js/extras.js?v=45"></script>
+  <script type="module" src="/assets/js/journal-details.js?v=4"></script>
+  <script type="module" src="/assets/js/notebook.js?v=22"></script>
+  <script type="module" src="/assets/js/extras.js?v=46"></script>
 <!-- End Shared page end -->
 </body>
 </html>

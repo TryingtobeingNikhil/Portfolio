@@ -94,3 +94,22 @@ The living illustrations are original generated artwork, encoded locally as WebP
 The three illustrations were created using built-in image generation. They are new interpretations of the editorial references, not copies of the reference artwork. The existing Spotify metadata integration supplies the real album artwork to the CSS record sleeve when available.
 
 The link preview reuses the same charcoal stock, local book typefaces, apricot mascot, moon flourish and live koi illustration. Capture `scripts/og.html` at 1200 × 630 into `assets/images/og.png`, then bump the image URL version in the shared head.
+
+### Quiet notebook details
+
+The homepage loose-scraps pocket is in `index.html` (search for `scrap-pocket__notes`). Add genuine notes, books, listening links or photographs there as you collect them; the starter scraps are site-related, not invented personal history. Reading saves and the last-opened article stay in the visitor's browser; the external article sites own their own reading positions. The postcard creates a local PNG or opens an email draft, never sends automatically. `notebook.css` and `notebook.js` are shared across chapters.
+
+The Find control and `/` or `Ctrl/Cmd+K` open the notebook index; it includes the chapters, projects, experiments, writing, scraps, pond and postcard. The old Lab "Ask this page" panel is retired. Local device time softly changes the engraving exposure, moon and star visibility (an artistic approximation, not astronomy or live weather). The header mascot winks on hover, the Work closing note sleeps, while Writing stays clear of scene mascots; the pond mascot occasionally releases a simulated pellet or pebble into the real pond animation. Reduced-motion and hidden-tab settings pause automatic activity. An occasional gold koi is chosen once per visit so no fish abruptly changes color.
+
+### Ivory edition and mascot scenes
+
+The white stock has its own graphite typography, softer paper relief, muted ink-blue links, sage/pink pond pigments and low-contrast stationery. The homepage keeps a single active mascot scene on the pond bank; the signature mascot remains at the top, and the profile and footer no longer repeat it. The postcard stamp is static. The Work chapter retains the sleeping scene and the missing page its puzzled illustration.
+
+Two new original assets were generated with the built-in image generation tool using the existing illustrations as references, then resized and encoded to WebP (source images retained locally):
+
+- `assets/images/paper/day-engraving.webp` — a wide warm graphite/umber mountain etching with an open, transparent sky and irregular fading edges. The live moon, clouds and stars retain their device-local time cycle and use a separate graphite palette.
+- `assets/images/paper/writer-sprites.webp` — a two-cell transparent sheet of the seated muted apricot sorbet character and the isolated paw gripping a horizontal wooden graphite pencil. `writer-motion.js` samples each line, and `writer-scene.js` positions the pencil tip at the same coordinates, lifting it between strokes and resting before starting another. Archived animation reference; the writer is not mounted in the current Writing chapter. Offscreen/reduced-motion states are static.
+
+The light-mode pond uses a subtle water wash and stronger pigment edges and wakes; the existing painted mesh, koi swimming and feeding simulation are unchanged.
+
+The pond watcher has its own transparent original three-quarter pose, `assets/images/paper/sorbet-pond-watch.webp` (built-in image generation using the front-facing sorbet mascot as reference: turn the squat apricot frosted character toward screen-left and slightly down into the water while preserving its identity and texture). Its separate paw remains aligned with the existing feeding and toss animation; the shared header icon is unchanged.

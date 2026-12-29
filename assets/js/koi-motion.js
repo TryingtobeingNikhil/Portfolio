@@ -197,6 +197,23 @@ export function advanceFish(k, dt, bounds, others, food, mouse, time) {
     if (d < Math.min(220, w*.55) && d > length * .4) { tx += dx/d * .8; ty += dy/d * .8; urgency = .15; }
   }
 
+  // Koi occasionally travel in loose company. Cohesion is weak, only
+  // for compatible headings and comfortable spacing; collision avoidance and
+  // feeding always win. The phase fades the impulse in and out organically.
+  if (!best && !mouse.on) {
+    const group = (1 + Math.sin(time * .11 + Math.floor(k.id / 2) * .9)) * .5;
+    for (const other of others) {
+      if (other === k) continue;
+      const dx = other.x - k.x, dy = other.y - k.y, d = Math.hypot(dx, dy);
+      if (d < length * .78 || d > length * 2.7) continue;
+      const alignment = Math.cos(other.a - k.a);
+      if (alignment < .45) continue;
+      const influence = group * .22 * alignment * (1 - d / (length * 3));
+      tx += (Math.cos(other.a) * .8 + dx / d * .2) * influence;
+      ty += (Math.sin(other.a) * .8 + dy / d * .2) * influence;
+    }
+  }
+
   // Look forward before the banks, not when the head hits the edge. This
   // gives enough space for broad, planted turns and keeps fins in open water.
   const ahead = length * 1.05;

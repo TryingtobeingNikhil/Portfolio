@@ -5,30 +5,33 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#171717">
-  <title>Page not found | Nikhil Mourya</title>
-  <link rel="icon" href="/assets/images/paper/sorbet-mascot.webp?v=2" type="image/webp">
-  <link rel="stylesheet" href="/assets/css/main.css?v=108">
+  <title>A missing page | Nikhil Mourya</title>
+  <link rel="icon" href="/assets/images/paper/buddy-pixel-base.png?v=5" type="image/png">
+  <link rel="stylesheet" href="/assets/css/main.css?v=109">
   <script>
     try {
       if (localStorage.getItem('portfolio:theme') === 'light') {
         document.documentElement.dataset.theme = 'light';
-        document.querySelector('meta[name="theme-color"]').content = '#f4f3ef';
+        document.querySelector('meta[name="theme-color"]').content = '#f7f3ec';
       }
     } catch {}
   </script>
   <link rel="stylesheet" href="/assets/css/paper.css?v=10">
+  <link rel="stylesheet" href="/assets/css/notebook.css?v=27">
 </head>
-<body>
+<body class="missing-page">
   <header class="site-header column">
-    <a class="site-name" href="/"><span class="mascot-frame" aria-hidden="true"><img class="site-mark site-mascot" src="/assets/images/paper/sorbet-mascot.webp?v=2" width="36" height="36" alt=""><img class="mascot-wink" src="/assets/images/paper/sorbet-wink.webp?v=1" width="36" height="36" alt=""></span>Nikhil Mourya</a>
+    <a class="site-name" href="/">Nikhil Mourya</a>
   </header>
   <main class="lost column">
-    <h1>Page not found</h1>
+    <div class="missing-illustration" data-buddy-scene="missing" aria-hidden="true"><span class="missing-fold"></span><span class="missing-buddy" data-buddy><i class="buddy-prop buddy-prop--map"></i></span><span class="missing-question" data-buddy>?</span><span class="missing-trail">· · ·</span></div>
+    <h1>A missing page</h1>
     <p>This address doesn’t lead to a page on the portfolio.</p>
     <nav class="project__actions" aria-label="Portfolio links">
-      <a class="control project__primary" href="/work/">Work</a>
+      <a class="control project__primary" href="/">Back to the cover</a>
       <a class="control" href="/writing/">Writing</a>
     </nav>
   </main>
+  <script type="module" src="/assets/js/notebook.js?v=22"></script>
 </body>
 </html>

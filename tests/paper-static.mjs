@@ -72,10 +72,10 @@ test('original paper illustrations and the transparent painted koi atlas are loc
   const html = read('index.html');
   const js = read('assets/js/koi.js');
   const css = read('assets/css/paper.css');
-  for (const file of ['night-engraving.webp', 'pond-ink.webp', 'koi-paintings.webp']) {
+  for (const file of ['night-engraving.webp', 'celestial-charcoal.webp', 'celestial-ivory.webp', 'pond-ink.webp', 'koi-paintings.webp']) {
     assert.ok(existsSync(new URL('../assets/images/paper/' + file, import.meta.url)));
   }
-  assert.match(html, /night-engraving\.webp/);
+  assert.match(html, /celestial-charcoal\.webp/);
   assert.match(html, /pond-ink\.webp/);
   assert.match(html, /now__vinyl/);
   assert.match(html, /now__sleeve/);
@@ -98,15 +98,15 @@ test('the print system adds a fine pigment mask, optical caption face and ragged
 });
 
 test('every chapter uses the original sorbet mascot and local journal marks',()=>{
-  for(const file of ['sorbet-mascot.webp','sorbet-mascot.png','sorbet-wink.webp','pressed-maple.webp']){
+  for(const file of ['buddy-pixel-base.png','buddy-pixel-wink.png','buddy-pixel-sleep.png','buddy-pixel-puzzled.png','pressed-maple.webp']){
     assert.ok(existsSync(new URL('../assets/images/paper/'+file,import.meta.url)));
   }
   for(const path of pages){
     const html=read(path);
-    assert.match(html,/<img class="site-mark site-mascot" src="\/assets\/images\/paper\/sorbet-mascot\.webp\?v=2"[^>]+alt=""/);
-    assert.match(html,/<img class="mascot-wink" src="\/assets\/images\/paper\/sorbet-wink\.webp\?v=1"[^>]+alt=""/);
+    assert.match(html,/<img class="site-mark site-mascot" src="\/assets\/images\/paper\/buddy-pixel-base\.png\?v=5"[^>]+alt=""/);
+    assert.match(html,/<img class="mascot-wink" src="\/assets\/images\/paper\/buddy-pixel-wink\.png\?v=5"[^>]+alt=""/);
     assert.match(html,/class="journal-flourish" aria-hidden="true"/);
-    assert.match(html,/journal-details\.js\?v=1/);
+    assert.match(html,/journal-details\.js\?v=4/);
   }
   const css=read('assets/css/paper.css');
   assert.match(css,/pressed-maple\.webp/);
@@ -147,12 +147,12 @@ test('selected writing entries use original local engravings in both static and 
   assert.match(read('assets/js/publish.js'), new RegExp('writing\\.js\\?v=' + version + "'"));
 });
 
-test('the living night print keeps the original art and pauses independent layers when offscreen', () => {
+test('the celestial night print keeps independent sky layers and pauses offscreen', () => {
   const html = read('index.html');
   const css = read('assets/css/paper.css');
   const js = read('assets/js/night-cover.js');
   assert.equal((html.match(/src="\/assets\/images\/paper\/night-mist\.webp"/g) || []).length, 2);
-  assert.match(html, /night-engraving\.webp/);
+  assert.match(html, /celestial-charcoal\.webp/);
   assert.match(css, /data-moving="true"\] \.night-cover__mist \{ animation-play-state: running/);
   assert.match(js, /IntersectionObserver/);
   assert.match(js, /!document\.hidden && !motion\.matches/);
@@ -173,6 +173,211 @@ test('the photo-free koi share preview is a real 1200 by 630 PNG with shared soc
   }
   const source = read('scripts/og.html');
   assert.match(source, /class="pond share__pond" data-pond/);
-  assert.match(source, /sorbet-mascot\.webp/);
+  assert.match(source, /buddy-pixel-base\.png/);
   assert.doesNotMatch(source, /profile\.jpg|profile__portrait/);
+});
+
+test('optional notebook features preserve the original banner art and shared shell', () => {
+  for (const path of pages) {
+    const html = read(path);
+    assert.match(html, /notebook\.css\?v=27/);
+    assert.match(html, /notebook\.js\?v=22/);
+    assert.match(html, /class="closing-note(?: column)?"/);
+  }
+  const home = read('index.html');
+  assert.match(home, /<details class="scrap-pocket" id="scrapbook">/);
+  assert.match(home, /<details class="postcard" id="postcard">/);
+  assert.match(home, /data-postcard-download disabled/);
+  assert.match(home, /id="koi-pond"/);
+  assert.match(read('writing/index.html'), /data-reading-pocket hidden/);
+  assert.match(read('404.html'), /A missing page/);
+  assert.ok(existsSync(new URL('../assets/images/paper/notebook-marginalia.webp', import.meta.url)));
+  assert.ok(existsSync(new URL('../assets/images/paper/buddy-pixel-sleep.png', import.meta.url)));
+  const script = read('assets/js/notebook.js');
+  assert.match(script, /localStorage\.setItem\(storageKey/);
+  assert.match(script, /observer\.observe\(host, \{ childList: true \}\)/);
+  assert.match(script, /canvas\.toBlob/);
+  assert.doesNotMatch(script, /\bfetch\(/);
+});
+
+test('one paper index replaces Ask and every recurring pose has motion without layout changes', () => {
+  for (const path of pages) {
+    const html=read(path);
+    assert.match(html, /class="cmdk__heading"><h2>Index<\/h2>/);
+    assert.match(html, /data-cmdk-caption role="status"/);
+    assert.doesNotMatch(html, /Ask this page|data-ask-form|assets\/js\/ask\.js/);
+  }
+  const css=read('assets/css/notebook.css');
+  for(const key of ['buddy-sleep','buddy-dream','buddy-puzzled','buddy-question','buddy-pond-idle']) assert.ok(css.includes('@keyframes '+key),key);
+  assert.match(css,/--index-paper: url/);
+  assert.match(css,/--buddy-play: paused/);
+  assert.match(read('assets/js/notebook.js'), /seenBuddies.has\(buddy\) && !document.hidden && !buddyMotion.matches/);
+  assert.match(read('404.html'),/notebook\.js\?v=22/);
+  const koi=read('assets/js/koi.js');
+  assert.match(koi,/tossPosition\(age, tossFrom, tossTarget/);
+  assert.match(koi,/if \(toss.kind === 'food'\) dropFood/);
+  assert.match(koi,/else ripples.push/);
+  assert.match(read('assets/js/night-cover.js'),/getHours\(\)/);
+  assert.match(read('assets/js/night-cover.js'),/scheduleMeteor\(t\)/);
+});
+
+test('ivory celestial print, intentional mascot placement and quiet writing chapter',()=>{
+  const home=read('index.html'), writing=read('writing/index.html');
+  assert.match(home,/night-cover__light-print[^>]+celestial-ivory\.webp/);
+  assert.doesNotMatch(home,/class="sky-buddy buddy-cameo"/);
+  assert.doesNotMatch(home,/class="music-buddy buddy-cameo"/);
+  assert.match(read("work/index.html"),/class="sleep-buddy__quilt"/);
+  assert.doesNotMatch(home,/sleep-buddy/);
+  assert.equal((home.match(/class="mascot-frame"/g)||[]).length,1);
+  assert.match(home,/class="pond-buddy"/);
+  assert.match(home,/class="pond-buddy__body"><img src="\/assets\/images\/paper\/buddy-pixel-fisher\.png\?v=5"/);
+  assert.ok(existsSync(new URL('../assets/images/paper/buddy-pixel-fisher.png',import.meta.url)));
+  assert.doesNotMatch(read('projects/index.html'),/class="buddy-skater"/);
+  assert.doesNotMatch(read('work/index.html'),/class="buddy-skater"/);
+  assert.doesNotMatch(read('404.html'),/class="mascot-frame"/);
+  assert.doesNotMatch(writing,/writing-buddy|data-writer-scene|data-buddy-scene=/);
+  assert.doesNotMatch(read('assets/js/notebook.js'),/writer-scene\.js/);
+  for(const file of ['buddy-pixel-writer.png','buddy-pixel-notebook.png','day-engraving.webp','celestial-ivory.webp']) assert.ok(existsSync(new URL('../assets/images/paper/'+file,import.meta.url)));
+  const scene=read('assets/js/writer-scene.js');
+  assert.match(scene,/ctx.translate\(\.\.\.p.tip\)/);
+  assert.match(scene,/strokePoint\(stroke,progress\)/);
+  assert.match(scene,/ready&&visible&&!document.hidden&&!motion.matches/);
+});
+
+test('chapter switches have no full-document animation, playback-only equalizer and visibility gating', () => {
+  const style=read('assets/css/notebook.css');
+  const homeStyle=read('assets/css/home.css');
+  const details=read('assets/js/journal-details.js');
+  assert.doesNotMatch(style, /@view-transition\s*\{\s*navigation:\s*auto/);
+  assert.match(homeStyle, /\.now__meter:not\(\[hidden\]\) i \{ animation: playing-meter [^;]* infinite alternate; animation-play-state: paused/);
+  assert.match(homeStyle, /data-ambient-motion="playing"[^\n]+animation-play-state: running/);
+  assert.match(details, /!preference.matches && !document.hidden && visible.has/);
+  assert.match(details, /hint.rel = 'prefetch'/);
+  assert.match(details, /connection\?\.saveData/);
+  for (const page of pages) {
+    const html=read(page);
+    assert.ok(html.indexOf("localStorage.getItem('portfolio:theme')") < html.indexOf('rel="stylesheet"'));
+    assert.match(html, /rel="preload" href="\/assets\/fonts\/folio-text-bold\.woff2"/);
+  }
+});
+
+test('chapter inks, tactile feedback and a once-per-page visible margin discovery', async () => {
+  const css=read('assets/css/notebook.css'), main=read('assets/js/main.js');
+  const details=read('assets/js/journal-details.js'), notebook=read('assets/js/notebook.js');
+  const margin=read('assets/js/margin-details.js');
+  for (const chapter of ['home','work','projects','writing','lab']) {
+    const palette=[...css.matchAll(new RegExp('--ink-'+chapter+': #[0-9a-f]{6}','g'))];
+    assert.equal(palette.length,2,chapter+' light/dark palette');
+  }
+  assert.match(main,/await navigator\.clipboard\.writeText[\s\S]*?setAttribute\('data-copy-confirmed'/);
+  assert.match(main,/stroke\.setAttribute\('aria-hidden','true'\)/);
+  assert.match(notebook,/Postcard prepared for download[^\n]*\n\s*stampPrepared\(\)/);
+  assert.match(css,/\[data-stamp-prepared\][^\n]*stamp-impression/);
+  assert.match(css,/\[aria-selected="true"\] \.cmdk__entry::after \{ animation:ink-sweep/);
+  assert.match(details,/signatureInked/);
+  assert.match(margin,/observer\.observe\(slot\)/);
+  assert.match(margin,/!document\.hidden/);
+  assert.match(margin,/if \(shown \|\| timer\)/);
+  assert.match(css,/min-width:1100px\) and \(prefers-reduced-motion:no-preference\)/);
+  const {marginDetail}=await import('../assets/js/margin-details.js');
+  assert.equal(marginDetail(12,'work',()=>.1).kind,'leaf');
+  assert.equal(marginDetail(12,'writing',()=>.1).kind,'petal');
+  assert.equal(marginDetail(23,'lab',()=>.1).kind,'constellation');
+  assert.equal(marginDetail(3,'home',()=>.1).kind,'constellation');
+  for(let i=0;i<100;i++){
+    const detail=marginDetail(12,'projects',()=>i/100);
+    assert.notEqual(detail.kind,'constellation');
+    assert.ok(detail.delay>=7000&&detail.delay<=13000);
+    assert.ok(detail.duration<=8400);
+  }
+});
+
+test('sorbet poses sit above the theme-dependent sheet grain without changing pond ink', () => {
+  const css=read('assets/css/notebook.css'), paper=read('assets/css/paper.css');
+  assert.match(paper,/body::after \{[\s\S]*?z-index: 3;/);
+  assert.match(css,/\.portfolio-home \.pond__print \{ isolation:auto; \}/);
+  assert.match(css,/\.pond__water \{ position:absolute; inset:0; isolation:isolate; \}/);
+  assert.match(css,/:is\(\.mascot-frame,\.pond-buddy,\.sleep-buddy,\.missing-buddy\) \{\s*z-index:4; opacity:1; mix-blend-mode:normal; filter:none;/);
+  assert.match(read('index.html'),/class="pond-buddy"[^\n]*\n\s*<div class="pond__water">\s*<img class="pond__art"[^>]*>\s*<canvas/);
+});
+
+test('IIT Kharagpur keeps its original crest with a visible dark-mode mount', () => {
+  assert.match(read('work/index.html'),/id="iit-kharagpur"[\s\S]*?src="\/assets\/images\/marks\/iit-kharagpur\.png"/);
+  assert.match(read('assets/css/notebook.css'),/:root:not\(\[data-theme="light"\]\) #iit-kharagpur \.role__badge \{\s*background:#e9e3d7; border-color:#bfb4a4;/);
+});
+
+test('celestial prints share a proportionate, softly masked panoramic stage with live uncut canvas',()=>{
+  const html=read('index.html'),css=read('assets/css/notebook.css'),js=read('assets/js/night-cover.js');
+  for(const asset of ['celestial-charcoal.webp','celestial-ivory.webp']){
+    assert.ok(existsSync(new URL('../assets/images/paper/'+asset,import.meta.url)));
+    assert.ok(html.includes(asset+'" alt="" width="1800" height="600"'));
+  }
+  assert.match(css,/\.portfolio-home \.night-cover \{ height:auto; aspect-ratio:3\/1; \}/);
+  assert.match(css,/mask-composite:intersect/);
+  assert.match(js,/new ResizeObserver\(resize\)\.observe\(cover\)/);
+  assert.match(js,/moonPlacement\(state,w,h\)/);
+  assert.match(js,/if \(animate\) drawAurora\(t\)/);
+  assert.match(js,/scheduleMeteor\(t\)/);
+  assert.doesNotMatch(js,/object-fit: cover/);
+});
+
+test('the moving moon contains a fixed lunar texture, terminator and crater shading',()=>{
+  const js=read('assets/js/night-cover.js');
+  assert.match(js,/const lunarCraters=/);
+  assert.match(js,/const lunarGrain=Array\.from/);
+  assert.match(js,/disc\.bezierCurveTo/);
+  assert.match(js,/ctx\.fill\(sphere\)/);
+  assert.match(js,/const crater=ctx\.createRadialGradient/);
+});
+
+test('sidereal movement masks only the sky, shares the star transform, and caches the moon texture',()=>{
+  const css=read('assets/css/notebook.css'),js=read('assets/js/night-cover.js');
+  assert.match(read('index.html'),/class="night-cover__turn"[\s\S]*?class="night-cover__turn-plate"/);
+  assert.match(css,/mask-image:linear-gradient\(to bottom,#000 0%,#000 55%,transparent 78%\)/);
+  assert.match(js,/siderealPoint\(star\.x,star\.y,w,h,drift\)/);
+  assert.match(js,/if\(moonPalette!==palette\)\{paintMoonSurface/);
+  assert.match(js,/Math\.hypot\(x-moon\.x,y-moon\.y\)<moon\.radius\+1/);
+});
+
+test('the resident wardrobe uses local transparent props, quiet scene slots and actual environmental events',()=>{
+  const home=read('index.html'),css=read('assets/css/notebook.css');
+  for(const key of ['beanie','scarf','skateboard','telescope','nightcap','spectacles','strawhat','food-pouch','magnifier','goggles','satchel','map','umbrella','headphones','mug','petal']){
+    const buf=readFileSync(new URL('../assets/images/paper/buddy-'+key+'.webp',import.meta.url));
+    assert.equal(buf.toString('ascii',8,12),'WEBP');
+    assert.ok(buf.length<18000,key);
+  }
+  const expected={'index.html':['pond'],'work/index.html':['sleep'],'writing/index.html':[],'lab/index.html':[],'projects/index.html':[],'projects/pageserve/index.html':[],'projects/rlforge/index.html':[],'404.html':['missing']};
+  for(const [path,roles] of Object.entries(expected)){
+    assert.deepEqual([...read(path).matchAll(/data-buddy-scene="([^"]+)"/g)].map(m=>m[1]),roles,path);
+  }
+  assert.doesNotMatch(read('writing/index.html'),/data-buddy-scene="writing"/);
+  assert.doesNotMatch(read('projects/index.html'),/data-skate-scene/);
+  assert.doesNotMatch(read('assets/js/notebook.js'),/skate-scene\.js|buddy-activity-scenes\.js/);
+  assert.match(read('404.html'),/data-buddy-scene="missing"/);
+  assert.match(css,/\[data-buddy-coordinated\] \[data-buddy-scene\]:not\(\[data-buddy-chosen\]\) \{ visibility:hidden/);
+  assert.doesNotMatch(read('assets/js/buddy-scenes.js'),/scheduleWink/);
+  assert.match(read('assets/js/writer-scene.js'),/buddy-pixel-writer\.png/);
+  assert.match(read('assets/js/writer-scene.js'),/buddy-pixel-notebook\.png/);
+  assert.ok(read('assets/js/skate-scene.js').includes('wheelAngle(p.distance,0,SKATE_RADIUS*boardW/67)'));
+  assert.doesNotMatch(read('lab/index.html'),/buddy-pixel-lab\.png/);
+  assert.doesNotMatch(home,/buddy-listener-fitted\.webp/);
+  assert.doesNotMatch(home,/data-listener-scene/);
+  assert.doesNotMatch(read('lab/index.html'),/data-scientist-scene/);
+  assert.match(read('assets/js/buddy-activity-scenes.js'),/chalkTrace\(p.ink\)/);
+  assert.match(read('assets/js/writer-scene.js'),/ctx.translate\(160,0\);ctx.scale\(-1,1\)/);
+  for(const asset of ['base','wink','sleep','puzzled','fisher','writer','notebook','lab','lab-back','skater']){
+    const buf=readFileSync(new URL('../assets/images/paper/buddy-pixel-'+asset+'.png',import.meta.url));
+    assert.deepEqual([...buf.subarray(0,8)],[137,80,78,71,13,10,26,10]);
+    assert.ok(buf.length<1500,asset);
+    assert.ok(buf.readUInt32BE(16)<=32 && buf.readUInt32BE(20)<=32,asset);
+  }
+  assert.match(read('assets/js/night-cover.js'),/dispatchEvent\(new Event\('portfolio:meteor'\)\)/);
+  assert.match(read('assets/js/koi.js'),/time<rainUntil/);
+  assert.match(read('assets/js/koi.js'),/data-buddy-golden/);
+  assert.match(read('assets/js/koi.js'),/fishingPose\(time/);
+  assert.match(read('assets/js/buddy-activity-scenes.js'),/buddy-pixel-lab-back\.png/);
+  assert.match(read('assets/js/skate-scene.js'),/drawBalancedSprite\(/);
+  assert.doesNotMatch(read('assets/js/skate-scene.js'),/balanceArm\(/);
+  assert.match(read('projects/index.html'),/Featured builds<\/h2>\s*<a href="#works">Project archive/);
+  assert.match(read('assets/js/skate-scene.js'),/windMarks\(/);
 });

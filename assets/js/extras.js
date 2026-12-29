@@ -10,6 +10,7 @@ function mountSearch(dialog) {
   const input = $('[data-cmdk-input]', dialog);
   const list = $('[data-cmdk-list]', dialog);
   const empty = $('[data-cmdk-empty]', dialog);
+  const caption = $('[data-cmdk-caption]', dialog);
   const triggers = $$('[data-cmdk]');
   const text = (scope, selector) => $(selector, scope)?.textContent.trim() || '';
   const go = hash => () => window.PORTFOLIO.navigate(hash);
@@ -23,21 +24,29 @@ function mountSearch(dialog) {
       items.push({ group, label, hint, run, haystack: `${label} ${hint} ${keywords}`.toLowerCase() });
     };
 
+    [
+      ['about', 'Home', 'About and profile', 'home profile biography'],
+      ['experience', 'Work', 'Experience', 'jobs work experience employment'],
+      ['projects', 'Projects', 'Selected builds', 'work portfolio'],
+      ['writing', 'Writing', 'Build notes and articles', 'articles essays'],
+      ['lab', 'Lab', 'Interactive experiments', 'demos experiments'],
+      ['works', 'More projects', 'Project archive', 'work'],
+      ['contrib', 'GitHub activity', 'Contribution calendar', 'contributions calendar'],
+      ['highlights', 'Highlights', 'Results and metrics', 'results metrics'],
+      ['community', 'Community', 'Community and accomplishments', 'gmi cloud ambassador hackathons codeforces'],
+      ['now', 'Right now', 'Listening and status', 'might be doing spotify music listening'],
+      ['open-source', 'Open source', 'Contributions, skills and tools', 'github trentorch maintainer latest push repositories skills tools stack CUDA Rust'],
+      ['scrapbook', 'Loose scraps', 'Personal notes', 'scrapbook notebook'],
+      ['koi-pond', 'Koi pond', 'Living illustration', 'fish water feed koi buddy'],
+      ['postcard', 'Postcard', 'Send a note', 'email note'],
+      ['contact', 'Contact', 'Email and socials', 'email socials'],
+    ].forEach(([id, label, hint, keywords], index) => add(index < 5 ? 'Chapter' : 'Page', label, hint, go(`#${id}`), keywords));
     $$('.feature', projectPage || document).forEach(project => {
       add('Projects', text(project, '.feature__name'), text(project, '.feature__kicker'), go(project.dataset.projectPath || `/projects/#${project.id}`));
     });
     $$('.wx .row', projectPage || document).forEach(project => {
       add('Projects', text(project, '.wx__name'), text(project, '.row__meta'), go(`/projects/#${project.id}`), project.closest('.wx').dataset.cat);
     });
-    [
-      ['about', 'About', 'profile'], ['projects', 'Projects', 'work'], ['works', 'More projects', 'work'],
-      ['experience', 'Experience', 'jobs'], ['writing', 'Writing', 'articles'], ['contrib', 'GitHub activity', 'contributions calendar'],
-      ['highlights', 'Highlights', 'results metrics'],
-      ['community', 'Community', 'gmi cloud ambassador hackathons codeforces'],
-      ['now', 'Right now', 'might be doing spotify music listening'],
-      ['open-source', 'Open source', 'github trentorch maintainer latest push repositories skills tools stack'],
-      ['lab', 'Lab', 'demos experiments'], ['contact', 'Contact', 'email socials'],
-    ].forEach(([id, label, keywords]) => add('Sections', label, 'Go to section', go(`#${id}`), keywords));
     $$('[data-lab-demo]', labPage || document).forEach(demo => add('Lab', text(demo, 'summary strong'), 'Open demo', go(`/lab/#${demo.id}`)));
     $$('#experience .role', workPage || document).forEach(role => {
       add('Work', text(role, '.role__name'), text(role, '.role__title'), go(`/work/#${role.id}`));
@@ -70,18 +79,30 @@ function mountSearch(dialog) {
     }
   }
 
-  function render() {
-    const terms = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  function render(preserveSelection = false) {
+    const query = input.value.trim().toLowerCase();
+    const terms = query.split(/\s+/).filter(Boolean);
+    const previous = preserveSelection && shown[selected];
     shown = items.filter(item => terms.every(term => item.haystack.includes(term)));
+    if (query) {
+      const score = item => {
+        const label = item.label.toLowerCase();
+        return (label === query ? 100 : label.startsWith(query) ? 40 : label.includes(query) ? 25 : 0)
+          + terms.filter(term => label.includes(term)).length * 4;
+      };
+      shown.sort((a,b) => score(b) - score(a));
+    }
+    if (caption) caption.textContent = query ? `${shown.length} ${shown.length === 1 ? 'match' : 'matches'}` : 'Contents';
     input.setAttribute('aria-expanded', String(!!shown.length));
     list.hidden = !shown.length;
     empty.hidden = !!shown.length;
     empty.textContent = shown.length ? '' : `No matches for “${input.value}”.`;
     list.innerHTML = shown.map(({ group, label, hint }, index) =>
-      `<li class="cmdk__item" role="option" aria-selected="false" id="cmdk-option-${index}" data-index="${index}" aria-label="${esc(label)}, ${esc(hint)}, ${esc(group)}"><span>${esc(label)}</span><small>${esc(hint)}</small></li>`
+      `<li class="cmdk__item" role="option" aria-selected="false" id="cmdk-option-${index}" data-index="${index}" aria-label="${esc(label)}, ${esc(hint)}, ${esc(group)}"><span class="cmdk__entry">${esc(label)}</span><small><span class="cmdk__group">${esc(group)}</span><span class="cmdk__hint">${esc(hint)}</span></small></li>`
     ).join('');
     list.scrollTop = 0;
-    select(shown.length ? 0 : -1, false);
+    const previousIndex = previous ? shown.findIndex(item => item.label === previous.label && item.group === previous.group && item.hint === previous.hint) : -1;
+    select(previousIndex >= 0 ? previousIndex : shown.length ? 0 : -1, previousIndex > 0);
   }
 
   function show(trigger = document.activeElement) {
@@ -100,7 +121,7 @@ function mountSearch(dialog) {
         [homePage, projectPage, labPage, workPage] = pages;
         if (!dialog.open) return;
         collect();
-        render();
+        render(true);
       });
     }
   }
@@ -118,11 +139,11 @@ function mountSearch(dialog) {
     item.run();
   }
 
-  input.addEventListener('input', render);
+  input.addEventListener('input', () => render());
   document.addEventListener('writing:render', () => {
     if (dialog.open) {
       collect();
-      render();
+      render(true);
     }
   });
   input.addEventListener('keydown', event => {

@@ -1,7 +1,8 @@
 /* A living sumi-e pond. The garden is an original transparent ink plate on
    the real sheet. Only the koi, food and ripple strokes are painted here.
    The continuous painted bodies and feeding interaction are live, not a GIF. */
-import { TAU, createSpine, bendSpine, fishPoint, fishLength, createFishMesh, warpFish, advanceFish, appendWake, waterVelocity, WAKE_LIFETIME, canSwim } from './koi-motion.js?v=6';
+import { TAU, createSpine, bendSpine, fishPoint, fishLength, createFishMesh, warpFish, advanceFish, appendWake, waterVelocity, WAKE_LIFETIME, canSwim } from './koi-motion.js?v=7';
+import { scheduleToss, tossPosition, TOSS_WINDUP, TOSS_FLIGHT, skyState, fishingPose } from './living-motion.js?v=5';
 (() => {
   const fig = document.querySelector('[data-pond]');
   const canvas = fig?.querySelector('canvas');
@@ -10,10 +11,18 @@ import { TAU, createSpine, bendSpine, fishPoint, fishLength, createFishMesh, war
   const root = document.documentElement;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const feedButton = fig.querySelector('[data-pond-feed]');
+  const buddy = fig.querySelector('.pond-buddy');
+  const paw = buddy?.querySelector('.pond-buddy__paw');
+  let toss = buddy ? scheduleToss(0, Math.random) : null;
+  let tossFrom, tossTarget, tossLanded = false, tossMark = null, fishingGrip=null;
+  function tossPose(pose) {
+    if (!buddy || (buddy.dataset.toss || '') === pose) return;
+    if (pose) buddy.dataset.toss = pose; else delete buddy.dataset.toss;
+  }
   const R = Math.random;
   const mouse = { x: -1, y: -1, still: 0, on: false };
   const isLight = () => root.dataset.theme === 'light';
-  const ink = (opacity) => isLight() ? `rgba(76,62,43,${opacity})` : `rgba(214,203,178,${opacity})`;
+  const ink = (opacity) => isLight() ? `rgba(63,66,56,${Math.min(.92,opacity*1.38)})` : `rgba(214,203,178,${opacity})`;
   // Crimson vermilion, pale rice-paper bodies and soot black, like painted
   // kohaku, sanke and showa rather than a rainbow of game sprites.
   const VARIETIES = [
@@ -26,6 +35,20 @@ import { TAU, createSpine, bendSpine, fishPoint, fishLength, createFishMesh, war
   let w=0, h=0, dpr=1, raf=0, last=0, time=0, built=false, visible=false;
   let koi=[], food=[], ripples=[], waveLines=[], petals=[];
   let paintedFish = [];
+  // One rare, muted ogon per visit at most, never a flashing skin change.
+  const hasGoldenKoi = !fig.classList.contains('share__pond') && R() < .18;
+  let goldSprite = null, nextRain = 16 + R() * 13, rainUntil = 0, nextDrop = 0;
+  const GOLD = { base: '#d1ad68', patches: [[.06,.23,.1,.65,'#e7ce8c'],[.38,.68,-.18,.74,'#af864b']] };
+  function goldenSprite(rect) {
+    const copy = new Uint32Array(rect.source);
+    const pixels = new Uint8ClampedArray(copy.buffer);
+    for (let i=0;i<pixels.length;i+=4) {
+      if (!pixels[i+3]) continue;
+      const luminance = (.2126*pixels[i]+.7152*pixels[i+1]+.0722*pixels[i+2])/255;
+      pixels[i]=69+luminance*165; pixels[i+1]=51+luminance*156; pixels[i+2]=29+luminance*111;
+    }
+    return {...rect,source:copy};
+  }
   const sprites = new Image();
   // Read the transparent sprite sheet only once. Crop the three rows at
   // runtime, then resample at a small working resolution for seamless warping.
@@ -61,6 +84,7 @@ import { TAU, createSpine, bendSpine, fishPoint, fishLength, createFishMesh, war
     }
     if (rows.length === 3) {
       paintedFish = rows;
+      if (hasGoldenKoi) goldSprite = goldenSprite(rows[0]);
       fig.dataset.koiArtwork = 'painted';
       if (built) { prepareFishCanvases(); draw(); }
     }
@@ -122,7 +146,7 @@ import { TAU, createSpine, bendSpine, fishPoint, fishLength, createFishMesh, war
   function prepareFishCanvases() {
     if(!paintedFish.length)return;
     koi.forEach(k=>{
-      const rect=paintedFish[k.id%paintedFish.length];
+      const rect=k.golden && goldSprite ? goldSprite : paintedFish[k.id%paintedFish.length];
       const mesh=createFishMesh(rect.width,rect.height);
       const surface=document.createElement('canvas');
       surface.width=mesh.outWidth;surface.height=mesh.outHeight;
@@ -146,6 +170,7 @@ import { TAU, createSpine, bendSpine, fishPoint, fishLength, createFishMesh, war
     ctx.rotate(k.a);
     ctx.imageSmoothingEnabled=true;
     ctx.imageSmoothingQuality='high';
+    if (isLight()) { ctx.shadowColor='rgba(70,60,45,.52)'; ctx.shadowBlur=Math.max(1,dpr*1.05); ctx.shadowOffsetY=.35*dpr; }
     ctx.drawImage(surface,-mesh.ox*scale,-mesh.oy*scale,surface.width*scale,surface.height*scale);
     ctx.restore();
     return true;
@@ -259,8 +284,8 @@ import { TAU, createSpine, bendSpine, fishPoint, fishLength, createFishMesh, war
   }
   function drawBlossoms() {
     const size=Math.max(6.1,Math.min(10.3,h*.030));
-    const pink=isLight()?['#c77e92','#e6b0bd','#dc91a5']:['#bf8293','#dc9fb1','#e1adbb'];
-    const leaf=isLight()?'#738b66':'#91a87c';
+    const pink=isLight()?['#b96e84','#dba1ad','#cc8195']:['#bf8293','#dc9fb1','#e1adbb'];
+    const leaf=isLight()?'#687c58':'#91a87c';
     const pollen=isLight()?'#9c7160':'#c2a084';
     const blossom=(x,y,r,rotation)=>{
       ctx.save();ctx.translate(x,y);ctx.rotate(rotation);ctx.globalAlpha=.82;
@@ -310,6 +335,7 @@ import { TAU, createSpine, bendSpine, fishPoint, fishLength, createFishMesh, war
       ctx.strokeStyle=ink(a*.16);ctx.lineWidth=.52;
       ctx.beginPath();ctx.ellipse(px,py,r*.95,r*.49,.10,.2,2.1);ctx.stroke();
       ctx.beginPath();ctx.ellipse(px,py,r*.95,r*.49,.10,3.35,5.1);ctx.stroke();
+      if(i===4){smallLeaf(px,py,r*1.15,p.angle);continue;}
       ctx.save();ctx.translate(px,py);ctx.rotate(p.angle+Math.sin(time*.42+p.phase)*.2);
       ctx.globalAlpha=.73*a;ctx.fillStyle=pink[i%pink.length];
       ctx.beginPath();ctx.moveTo(0,-r*.48);ctx.quadraticCurveTo(r*.35,-r*.15,r*.14,r*.3);
@@ -327,7 +353,7 @@ import { TAU, createSpine, bendSpine, fishPoint, fishLength, createFishMesh, war
       if(fade<=0)continue;
       const width=length*(.055+.12*life),back=length*(.035+.045*life);
       ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle);
-      ctx.strokeStyle=ink((isLight()?.40:.55)*fade*p.strength);
+      ctx.strokeStyle=ink((isLight()?.48:.55)*fade*p.strength);
       ctx.lineWidth=.55+.25*(1-life);
       for(const side of [-1,1]){
         ctx.beginPath();
@@ -350,7 +376,7 @@ import { TAU, createSpine, bendSpine, fishPoint, fishLength, createFishMesh, war
     ctx.lineWidth=.7;
     for(const side of [-1,1]){
       const beat=Math.sin(k.phase+side*.95),dy=side*length*(.14+.013*beat);
-      ctx.strokeStyle=ink((isLight()?.19:.29)*pace);
+      ctx.strokeStyle=ink((isLight()?.25:.29)*pace);
       ctx.beginPath();ctx.moveTo(length*.12,dy*.54);
       ctx.quadraticCurveTo(length*.025,dy*1.08,-length*.13,dy*1.16);ctx.stroke();
       ctx.strokeStyle=ink(.17*pace*(.65+.35*beat));
@@ -359,9 +385,106 @@ import { TAU, createSpine, bendSpine, fishPoint, fishLength, createFishMesh, war
     }
     ctx.restore();
   }
+  // The projectile is drawn in the same coordinates as the water. Its
+  // landing calls the real food/ripple simulation, never a duplicate effect.
+  function advanceBuddy() {
+    if (!toss || motion.matches || !visible || document.hidden) return;
+    if(buddy?.hasAttribute('data-buddy-scene') && !buddy.hasAttribute('data-buddy-chosen')){
+      // Keep the simulation alive, but don't throw from an invisible paw.
+      if(tossFrom || time>=toss.start){toss=scheduleToss(time,R);tossFrom=tossTarget=tossMark=null;tossLanded=false;tossPose('');}
+      return;
+    }
+    const age = time - toss.start;
+    if (age < 0) return;
+    if (age < TOSS_WINDUP) { tossPose('ready'); return; }
+    if (!tossFrom) {
+      const canvasRect = canvas.getBoundingClientRect(), hand = paw.getBoundingClientRect();
+      tossFrom = { x: hand.left + hand.width*.5 - canvasRect.left, y: hand.top + hand.height*.5 - canvasRect.top };
+      const x = w*toss.targetX;
+      tossTarget = { x, y: cy(x) + hw(x)*toss.targetY };
+      tossPose('throw');
+    }
+    if (age < TOSS_WINDUP + TOSS_FLIGHT) {
+      tossMark = tossPosition(age, tossFrom, tossTarget, Math.min(39,h*.15));
+      if (age > TOSS_WINDUP + .25) tossPose('watch');
+      return;
+    }
+    tossMark = null;
+    if (!tossLanded) {
+      tossLanded = true;
+      const { x, y } = tossTarget;
+      if (toss.kind === 'food') dropFood(x,y,3,10);
+      else ripples.push({x,y,r:2,a:.65,v:28},{x,y,r:4,a:.45,v:19},{x,y,r:1,a:.35,v:12});
+      fig.dataset.buddyLastToss = toss.kind;
+      fig.dataset.buddyLastTossAt = time.toFixed(3);
+    }
+    if (age > TOSS_WINDUP + TOSS_FLIGHT + .5) {
+      tossPose('');
+      // Schedule from the previous throw, not the end of its animation.
+      toss = scheduleToss(toss.start);
+      tossFrom = tossTarget = tossMark = null;
+      tossLanded = false;
+    }
+  }
+
+  function drawToss() {
+    if (!tossMark || !toss) return;
+    const { x,y,progress } = tossMark;
+    ctx.save();ctx.translate(x,y);ctx.rotate(progress*5);
+    ctx.fillStyle = toss.kind === 'food' ? (isLight()?'#895f3f':'#c7a16d') : (isLight()?'#777269':'#b7afa2');
+    ctx.beginPath();ctx.ellipse(0,0,toss.kind==='food'?2.3:3.5,toss.kind==='food'?1.9:2.2,0,0,TAU);ctx.fill();
+    ctx.strokeStyle=ink(.4);ctx.lineWidth=.55;ctx.stroke();ctx.restore();
+  }
+  // Same coordinate space as the water, so the float and its little
+  // ripple stay down on the water as the rod flexes above the bank.
+  function drawFishingRod(){
+    if(!fishingGrip||!buddy||!buddy.hasAttribute('data-buddy-chosen'))return;
+    const {x,y,span}=fishingGrip;
+    const p=fishingPose(time,{x,y},span,cy(x-span*1.75)-hw(x-span*1.75)*.38,motion.matches);
+    ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+    const wood=isLight()?'#755a3b':'#c2aa80',handle=isLight()?'#574b35':'#99846b';
+    // A short wooden handle, flexing tapered bamboo and three subtle rings.
+    const mid={x:x+(p.tip.x-x)*.53,y:y+(p.tip.y-y)*.53-p.flex};
+    ctx.strokeStyle=wood;ctx.lineWidth=Math.max(1.05,span*.045);
+    ctx.beginPath();ctx.moveTo(x+2,y+1);ctx.quadraticCurveTo(mid.x,mid.y,p.tip.x,p.tip.y);ctx.stroke();
+    ctx.strokeStyle=handle;ctx.lineWidth=Math.max(2.4,span*.072);
+    ctx.beginPath();ctx.moveTo(x+4,y+1.8);ctx.lineTo(x-span*.24,y-span*.095);ctx.stroke();
+    ctx.strokeStyle=isLight()?'#534b3a':'#d2bfa1';ctx.lineWidth=.65;
+    for(const f of [.26,.53,.79]){
+      const rx=(1-f)*(1-f)*x+2*(1-f)*f*mid.x+f*f*p.tip.x;
+      const ry=(1-f)*(1-f)*y+2*(1-f)*f*mid.y+f*f*p.tip.y;
+      ctx.beginPath();ctx.ellipse(rx,ry+1.1,1.1,1.5,-.65,0,TAU);ctx.stroke();
+    }
+    // Fine slack line and cork float. Rendered with the existing ink
+    // palette, not an opaque overlay or a separate animation loop.
+    ctx.strokeStyle=ink(.46);ctx.lineWidth=.62;
+    ctx.beginPath();ctx.moveTo(p.tip.x,p.tip.y);
+    ctx.quadraticCurveTo(p.tip.x-span*.15,(p.tip.y+p.float.y)*.5,p.float.x,p.float.y-2);ctx.stroke();
+    ctx.fillStyle='#d8c3a0';ctx.beginPath();ctx.ellipse(p.float.x,p.float.y-1,2.2,3.7,.11,0,TAU);ctx.fill();
+    ctx.fillStyle='#b86455';ctx.beginPath();ctx.ellipse(p.float.x-.2,p.float.y-3.3,1.8,1.8,.11,0,TAU);ctx.fill();
+    ctx.strokeStyle=ink(.23*(1-p.ripple));ctx.lineWidth=.65;
+    ctx.beginPath();ctx.ellipse(p.float.x,p.float.y+1,3+8*p.ripple,1.3+3*p.ripple,.06,0,TAU);ctx.stroke();
+    ctx.restore();
+  }
   function draw() {
     ctx.clearRect(0,0,w,h);
     ctx.lineCap='round';
+    // A broken moon reflection ripples along a small patch of open water.
+    // The paper remains exposed between individual strokes.
+    const reflection = .25 + .75*(1-skyDaylight);
+    {
+      const rx=w*(.55+.045*Math.sin(time*.022)), ry=h*.37;
+
+      for(let i=0;i<7;i++){
+        const dx=Math.sin(time*.36+i*1.13)*h*.012;
+        const len=h*(.035 + .036*Math.sin((i+1)*.38));
+        const y=ry+i*h*.019;
+        ctx.strokeStyle=ink((.065+.085*Math.sin(time*.5+i)**2)*reflection*(isLight()?1.12:1));
+        ctx.lineWidth=.65;
+        ctx.beginPath();ctx.moveTo(rx+dx-len,y);
+        ctx.quadraticCurveTo(rx+dx,y-1.7,rx+dx+len,y);ctx.stroke();
+      }
+    }
     // Open paper is the water itself, with just a few interrupted ink marks.
     for(const l of waveLines){
       const x=l.x;
@@ -379,6 +502,8 @@ import { TAU, createSpine, bendSpine, fishPoint, fishLength, createFishMesh, war
       ctx.globalAlpha=Math.min(1,f.life/2);ctx.beginPath();ctx.ellipse(f.x,f.y,1.7,1.3,.3,0,TAU);ctx.fill();ctx.globalAlpha=1;
     }
     for(const fish of koi) drawKoi(fish, fish.paint ? null : bodyPath(fish));
+    drawToss();
+    drawFishingRod();
     for(const r of ripples){
       ctx.lineWidth=.8;
       for(const s of [1,.66]){
@@ -386,14 +511,38 @@ import { TAU, createSpine, bendSpine, fishPoint, fishLength, createFishMesh, war
       }
     }
   }
+  const deviceHour = () => {const d=new Date();return d.getHours()+d.getMinutes()/60;};
+  let skyDaylight=skyState(deviceHour()).daylight, skyRefresh=0;
   function step(dt) {
     time+=dt;
+    if(time>=skyRefresh){skyDaylight=skyState(deviceHour()).daylight;skyRefresh=time+20;}
+    advanceBuddy();
+    // Brief showers are simulated, not linked to real weather or geolocation.
+    if (time >= nextRain) {
+      rainUntil = time + 6 + R()*4;
+      nextDrop = time;
+      nextRain = rainUntil + 30 + R()*35;
+    }
+    if(buddy){
+      const rain=time<rainUntil;
+      if(buddy.hasAttribute('data-buddy-rain')!==rain)buddy.toggleAttribute('data-buddy-rain',rain);
+      const goldNearby=koi.some(k=>k.golden&&k.pts?.[0]?.[0]>w*.62);
+      if(buddy.hasAttribute('data-buddy-golden')!==goldNearby)buddy.toggleAttribute('data-buddy-golden',goldNearby);
+    }
+    if (time < rainUntil && time >= nextDrop) {
+      const x=w*(.14+R()*.72), y=cy(x)+(R()-.5)*hw(x)*1.45;
+      ripples.push({x,y,r:1,a:.27,v:16,decay:.155},{x,y,r:2,a:.19,v:20,decay:.14});
+      const xx=Math.max(12,Math.min(w-12,x+(R()-.5)*Math.min(34,w*.13)));
+      const yy=Math.max(cy(xx)-hw(xx)*.9,Math.min(cy(xx)+hw(xx)*.9,y+(R()-.5)*22));
+      ripples.push({x:xx,y:yy,r:1,a:.19,v:15,decay:.13});
+      nextDrop=time+.26+R()*.57;
+    }
     koi.forEach(k=>steer(k,dt));
     for(const l of waveLines)driftSurface(l,dt,.65);
     for(const p of petals){driftSurface(p,dt,.75);p.angle+=dt*.024*Math.sin(time*.8+p.phase);}
     for(const f of food){f.life-=dt;drift(f,dt);}
     food=food.filter(f=>!f.eaten&&f.life>0);
-    for(const r of ripples){r.r+=r.v*dt;r.a-=dt*.38;drift(r,dt,.55);}
+    for(const r of ripples){r.r+=r.v*dt;r.a-=dt*(r.decay||.38);drift(r,dt,.55);}
     ripples=ripples.filter(r=>r.a>0);
     if(mouse.on) mouse.still+=dt;
   }
@@ -408,11 +557,22 @@ import { TAU, createSpine, bendSpine, fishPoint, fishLength, createFishMesh, war
     const r=canvas.getBoundingClientRect();
     if(!r.width||!r.height)return false;
     w=r.width;h=r.height;dpr=Math.min(devicePixelRatio||1,2);
+    if(buddy){
+      const b=buddy.getBoundingClientRect();
+      const grip=buddy.querySelector('.pond-buddy__rod-paw')?.getBoundingClientRect();
+      fishingGrip={x:grip?.width?grip.left-r.left+grip.width/2:b.left-r.left+b.width*.25,y:grip?.height?grip.top-r.top+grip.height/2:b.top-r.top+b.height*.755,span:b.width};
+      fig.dataset.fishingRod='ready';
+    }
     canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
     ctx.setTransform(dpr,0,0,dpr,0,0);
     const count=w<420?3:w<650?4:5;
-    koi=Array.from({length:count},(_,i)=>makeKoi(VARIETIES[i%VARIETIES.length],i,count));
+    koi=Array.from({length:count},(_,i)=>{
+      const golden=hasGoldenKoi&&i===count-1;
+      const fish=makeKoi(golden?GOLD:VARIETIES[i%VARIETIES.length],i,count);
+      fish.golden=golden;return fish;
+    });
     prepareFishCanvases();food=[];ripples=[];makeWaterLines();built=true;
+    if(toss){toss=scheduleToss(time,R);tossFrom=tossTarget=tossMark=null;tossLanded=false;tossPose('');}
     return true;
   }
   const shouldSwim=()=>canSwim({built,visible,hidden:document.hidden,reduced:motion.matches});
@@ -420,23 +580,29 @@ import { TAU, createSpine, bendSpine, fishPoint, fishLength, createFishMesh, war
     fig.dataset.pondMotion=shouldSwim()?'swimming':motion.matches?'reduced':'paused';
     if(!shouldSwim()){
       cancelAnimationFrame(raf);raf=0;last=0;mouse.on=false;
+      if(motion.matches&&toss){toss=scheduleToss(time,R);tossFrom=tossTarget=tossMark=null;tossLanded=false;tossPose('');if(built)draw();}
     }else if(!raf){last=0;raf=requestAnimationFrame(frame);}
   }
   const point=e=>{const r=canvas.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top];};
-  function feed(x,y){
+  function dropFood(x,y,count=6,spread=Math.min(27,w*.065)){
     if(!built)return;
     // Food lands in open water, never in the ink reeds.
     x=Math.max(10,Math.min(w-10,x));
     y=Math.max(cy(x)-hw(x)*.75,Math.min(cy(x)+hw(x)*.75,y));
     ripples.push({x,y,r:3,a:.7,v:30},{x,y,r:1,a:.45,v:19});
     // Scatter the food into a small natural ring instead of one crowded point.
-    const scatter=Math.min(27,w*.065);
-    for(let i=0;i<6;i++){
-      const angle=i*TAU/6+R()*.32,r=scatter*(.45+R()*.55);
+    for(let i=0;i<count;i++){
+      const angle=i*TAU/count+R()*.32,r=spread*(.45+R()*.55);
       const px=Math.max(10,Math.min(w-10,x+Math.cos(angle)*r));
       const py=Math.max(cy(px)-hw(px)*.75,Math.min(cy(px)+hw(px)*.75,y+Math.sin(angle)*r*.68));
       food.push({x:px,y:py,life:11});
     }
+    // Bound the particle count even if the feed button is pressed repeatedly.
+    if(food.length>90)food.splice(0,food.length-90);
+  }
+  function feed(x,y){
+    dropFood(x,y);
+    if(!built)return;
     if(motion.matches){for(let i=0;i<140;i++)step(1/30);draw();}
     else {syncPlayback();if(!visible)draw();}
   }
@@ -470,6 +636,7 @@ import { TAU, createSpine, bendSpine, fishPoint, fishLength, createFishMesh, war
     syncPlayback();
   },{threshold:.1}).observe(canvas);
   document.addEventListener('visibilitychange',syncPlayback);
+  document.addEventListener('portfolio:buddy-selection',()=>{if(built&&!raf)draw();});
   let rt;
   window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(built&&build()){draw();syncPlayback();}},200);});
 })();

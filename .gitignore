@@ -28,6 +28,8 @@ dist/
 !assets/images/margin-grain.png
 !assets/images/paper/*.webp
 !assets/images/paper/sorbet-mascot.png
+!assets/images/paper/sorbet-ink.png
+!assets/images/paper/buddy-pixel-*.png
 !assets/images/marks/*.svg
 !assets/images/marks/*.png
 !assets/images/marks/*.webp

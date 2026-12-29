@@ -255,12 +255,13 @@
 .now__meter i:nth-child(2) { transform: scaleY(1); }
 .now__meter i:nth-child(3) { transform: scaleY(.64); }
 @media (prefers-reduced-motion: no-preference) {
-  .now__meter i { animation: playing-meter 650ms ease-in-out 4 alternate; }
-  .now__meter i:nth-child(2) { animation-delay: 145ms; }
-  .now__meter i:nth-child(3) { animation-delay: 70ms; }
+  .now__meter:not([hidden]) i { animation: playing-meter 720ms ease-in-out infinite alternate; animation-play-state: paused; --meter-floor: .28; --meter-peak: .87; }
+  .now__meter:not([hidden]) i:nth-child(2) { animation-duration: 540ms; animation-delay: -180ms; --meter-floor: .47; --meter-peak: 1; }
+  .now__meter:not([hidden]) i:nth-child(3) { animation-duration: 810ms; animation-delay: -410ms; --meter-floor: .23; --meter-peak: .76; }
+  .now__spotify[data-ambient-motion="playing"] .now__meter:not([hidden]) i { animation-play-state: running; }
   .now__spotify:has([data-spin-meter]:not([hidden])):is(:hover, :focus-visible) .now__icon--spotify { animation: record-turn 5s linear infinite; }
 }
-@keyframes playing-meter { to { transform: scaleY(.82); } }
+@keyframes playing-meter { from { transform: scaleY(var(--meter-floor)); } 60% { transform: scaleY(calc(var(--meter-peak) * .73)); } to { transform: scaleY(var(--meter-peak)); } }
 @keyframes record-turn { to { rotate: 1turn; } }
 
 @media (max-width: 540px) {

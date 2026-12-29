@@ -31,7 +31,7 @@ const forArchive = html => html.replace(/<!-- Archive only: (.+?) -->/g, '$1');
 const header = forArchive(block(home, '  <header class="site-header', '  <main'));
 const head = block(home, '<!DOCTYPE html>', '<body');
 const dock = forArchive(block(home, '  <a class="top-control"', '  <script src="/assets/js/main.js'));
-const sharedScripts = home.split('\n').filter(line => /src="\/assets\/(?:js\/(?:main|chapters|extras|journal-details)|data\/articles)\.js\?/.test(line));
+const sharedScripts = home.split('\n').filter(line => /src="\/assets\/(?:js\/(?:main|chapters|extras|journal-details|notebook)|data\/articles)\.js\?/.test(line));
 const check = process.argv.includes('--check');
 
 await Promise.all(Object.entries(pages).map(async ([page, [label, description]]) => {
@@ -58,6 +58,9 @@ await Promise.all(Object.entries(pages).map(async ([page, [label, description]])
     '  <footer class="archive-footer column">',
     '    <a href="/">← Back to the overview</a><span class="journal-flourish" aria-hidden="true"><i></i><b></b></span><a class="support-note" href="https://buymeacoffee.com/nikhil14">Buy me a coffee <span aria-hidden="true">↗</span></a><a href="/#contact">Contact <span aria-hidden="true">↗</span></a>',
     '  </footer>',
+        page === 'work'
+      ? '  <p class="closing-note column"><span class="closing-note__words">Thanks for stopping by.<span class="sleep-buddy buddy-cameo" data-buddy data-buddy-scene="sleep" aria-hidden="true"><span class="sleep-buddy__nest"><span class="sleep-buddy__body"></span><span class="sleep-buddy__quilt"></span></span><span class="sleep-buddy__dream"><i>z</i><i>z</i></span></span></span></p>'
+      : '  <p class="closing-note column">Thanks for stopping by.</p>',
     dock,
     ...sharedScripts,
   ].join('\n');

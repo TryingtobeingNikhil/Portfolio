@@ -640,7 +640,7 @@ dialog::backdrop { background: rgb(0 0 0 / .68); }
 .field { min-width: 0; }
 .field > :is(span, label), .publish__hint, .publish__list small { color: var(--muted); font-size: .875rem; }
 .field em { font-size: .8125rem; }
-.field :is(input, select, textarea), .ask__form input, .tokz__in input {
+.field :is(input, select, textarea), .tokz__in input {
   width: 100%;
   min-width: 0;
   background: var(--canvas);
@@ -766,8 +766,8 @@ button:disabled { cursor: wait; opacity: .58; }
 .toy__ctrl--static, .toy__readout, .toy__hint, .tokz__stats { color: var(--muted); font-size: .875rem; }
 .toy__bars { display: grid; gap: 5px; margin-top: 6px; }
 .bar { display: grid; grid-template-columns: minmax(83px, 1fr) minmax(20px, 3fr) 2.7rem; gap: 7px; align-items: center; font-size: .8125rem; }
-.bar__track, .ask__track { background: var(--border); height: 6px; border-radius: 3px; }
-.bar__fill, .ask__track i { display: block; height: 100%; background: var(--accent); border-radius: inherit; }
+.bar__track { background: var(--border); height: 6px; border-radius: 3px; }
+.bar__fill { display: block; height: 100%; background: var(--accent); border-radius: inherit; }
 .bar.is-picked, .toy__blank { color: var(--accent); }
 .toy__stage--canvas { position: relative; padding: 0; }
 .toy__stage canvas { width: 100%; height: clamp(130px, 29vw, 205px); display: block; }
@@ -781,16 +781,6 @@ button:disabled { cursor: wait; opacity: .58; }
 .tokz__out span { display: inline-block; max-width: 100%; padding: 1px 4px; margin: 2px; border-radius: 3px; background: var(--active); overflow-wrap: anywhere; }
 .tokz__out i { color: var(--muted); }
 .tokz__stats { column-gap: 14px; }
-.ask { margin-top: 10px; border-top: 1px solid var(--border); }
-.ask__form { display: flex; gap: 8px; }
-.ask__chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
-.ask__chips button, .ask__jump { color: var(--accent); min-height: 32px; padding-inline: 5px; text-decoration: underline; text-underline-offset: .2em; }
-.ask__out { margin-top: 10px; }
-.ask__src, .ask__meter, .ask__hits { color: var(--muted); font-size: .875rem; }
-.ask__hits { padding-inline-start: 22px; }
-.ask__hits button { padding: 5px; text-align: start; }
-.ask__score, .ask__where { color: var(--accent); margin-inline-end: 6px; }
-.ask__snip { display: block; }
 .is-cited { box-shadow: inset 0 0 0 2px var(--accent); }
 
 .lost { padding-block: 56px; }

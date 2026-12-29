@@ -226,7 +226,7 @@ test('the archive pages use the correct paper stock in each theme', async () => 
           grain: getComputedStyle(document.body, '::after').backgroundImage,
           background: getComputedStyle(document.body).backgroundImage,
         }));
-        assert.equal(style.paper, theme === 'light' ? '#f4f3ef' : '#171717');
+        assert.equal(style.paper, theme === 'light' ? '#f7f3ec' : '#171717');
         assert.equal(style.browserColor, style.paper);
         assert.match(style.grain, theme === 'light' ? /white-stock\.webp/ : /matte-black\.webp/);
         assert.match(style.background, theme === 'light' ? /white-stock\.webp/ : /matte-black\.webp/);
@@ -273,7 +273,7 @@ for (const width of [320, 390, 768, 1000, 1440]) {
     assert.equal(highlights.x, overview.x);
     assert.ok(overview.y >= highlights.y + highlights.height);
     if (width >= 1000) {
-      assert.ok(Math.abs(banner.height - 214) < 1);
+      assert.ok(Math.abs(banner.height - banner.width/3) < 1);
       assert.ok(avatar.y - banner.y - banner.height >= 24);
       const profile = await page.locator('#about').boundingBox();
       assert.ok(highlights.y - profile.y - profile.height >= 30);
@@ -551,7 +551,7 @@ test('footer koi draw under reduced motion and respond to both keyboard and touc
 }, async page => {
   await page.goto(base);
   const logo = page.locator('.site-name .site-mascot');
-  assert.equal(await logo.getAttribute('src'), '/assets/images/paper/sorbet-mascot.webp?v=2');
+  assert.equal(await logo.getAttribute('src'), '/assets/images/paper/buddy-pixel-base.png?v=5');
   await logo.evaluate(image => image.decode());
   const canvas = page.getByRole('img', { name: 'Koi swimming in a garden stream' });
   await canvas.scrollIntoViewIfNeeded();
@@ -756,7 +756,7 @@ test('projects, build notes, and lab demos link back to each other', () => withP
   await page.locator('#pageserve').getByRole('link', { name: 'Build notes' }).waitFor();
 }));
 
-test('site-wide search and the Lab assistant can reach content on other pages', () => withPage({}, async page => {
+test('paper index replaces Ask and reaches content on other pages', () => withPage({}, async page => {
   await page.goto(`${base}/writing/`);
   await page.keyboard.press('/');
   await page.getByRole('combobox', { name: 'Search the site' }).fill('CodeLens');
@@ -765,10 +765,19 @@ test('site-wide search and the Lab assistant can reach content on other pages', 
   assert.equal(await page.locator('#wx-codelens').evaluate(details => details.open), true);
 
   await page.goto(`${base}/lab/#ask`);
-  await page.getByRole('button', { name: 'Where has he worked?' }).click();
-  await page.locator('[data-ask-answer]').getByText(/Rasen AI.*HireBuddy/).waitFor();
-  await page.getByRole('button', { name: 'Experience ↗' }).click();
+  assert.equal(await page.locator('[data-ask-form]').count(), 0);
+  await page.keyboard.press('/');
+  const paperIndex = page.locator('#cmdk');
+  await paperIndex.getByRole('heading', { name: 'Index' }).waitFor();
+  await page.getByRole('combobox', { name: 'Search the site' }).fill('experience');
+  await page.getByRole('option', { name: /^Work,/ }).click();
   await page.waitForURL('**/work/#experience');
+  await page.keyboard.press('/');
+  await page.getByRole('combobox', { name: 'Search the site' }).fill('koi pond');
+  await page.getByRole('option', { name: /^Koi pond,/ }).click();
+  await page.waitForURL('**/#koi-pond');
+  await page.locator('[data-pond-motion="swimming"]').waitFor();
+
 }));
 
 test('the profile cover has a ridgeline and recurring meteors without playback controls', () => withPage({
@@ -788,30 +797,9 @@ test('the profile cover has a ridgeline and recurring meteors without playback c
     return data.some((value, i) => i % 4 === 3 && value === 0);
   }));
   assert.equal(await cover.locator('button').count(), 0);
-  const cycles = await cover.locator('.night-cover__meteor').evaluateAll(async meteors => {
-    return Promise.all(meteors.map(async meteor => {
-      const [animation] = meteor.getAnimations();
-      const { duration, delay, iterations } = animation.effect.getTiming();
-      if (iterations !== Infinity) return null;
-      animation.pause();
-      await animation.ready;
-      const opacityAt = fraction => {
-        animation.currentTime = delay + duration * fraction;
-        return Number(getComputedStyle(meteor).opacity);
-      };
-      const firstPass = opacityAt(.025);
-      const betweenPasses = opacityAt(.4);
-      const fourthPass = opacityAt(3.025);
-      animation.currentTime = 0;
-      animation.play();
-      return { firstPass, betweenPasses, fourthPass };
-    }));
-  });
-  assert.ok(cycles.length >= 3);
-  for (const cycle of cycles) {
-    assert.ok(cycle && cycle.firstPass > .55 && cycle.fourthPass > .55);
-    assert.equal(cycle.betweenPasses, 0);
-  }
+  assert.equal(await cover.locator('.night-cover__mist').count(),2);
+  assert.ok(['dawn','day','dusk','night'].includes(await cover.getAttribute('data-sky-phase')));
+  assert.equal(await cover.locator('.night-cover__mist').first().evaluate(layer=>getComputedStyle(layer).animationPlayState),'running');
   await page.getByText('always maintaining the eye contact with that single block of code like we have beef', { exact: true }).waitFor();
   await page.locator('#contact').scrollIntoViewIfNeeded();
   await page.locator('[data-night-cover][data-moving="false"]').waitFor({ state: 'attached' });
@@ -819,7 +807,7 @@ test('the profile cover has a ridgeline and recurring meteors without playback c
   await page.locator('.footer-top').click();
   await page.waitForURL('**/#top');
   assert.equal(await cover.getAttribute('data-moving'), 'false');
-  assert.equal(await cover.locator('.night-cover__meteor').first().evaluate(meteor => meteor.getAnimations().length), 0);
+  assert.equal(await cover.locator('.night-cover__mist').first().evaluate(layer => layer.getAnimations().length), 0);
   await noPageOverflow(page);
 }));
 
@@ -911,6 +899,16 @@ test('Right now restores the time-based jokes and Spotify artwork in the short v
   const spotify = now.getByRole('link', { name: /Spotify.*Now playing.*Fixture track.*Fixture artist/ });
   assert.equal(await spotify.getAttribute('href'), 'https://open.spotify.com/track/fixture');
   assert.equal(await spotify.locator('.now__meter').isVisible(), true);
+  await spotify.scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => document.querySelector('.now__spotify')?.dataset.ambientMotion === 'playing');
+  const bars = await spotify.locator('.now__meter i').evaluateAll(elements => elements.map(bar => {
+    const style = getComputedStyle(bar);
+    return [style.animationIterationCount,style.animationPlayState,style.animationDuration];
+  }));
+  assert.equal(bars.length,3);
+  assert.ok(bars.every(([count,state]) => count === 'infinite' && state === 'running'));
+  assert.equal(new Set(bars.map(bar => bar[2])).size,3);
+
   await page.emulateMedia({ reducedMotion: 'reduce' });
   assert.equal(await spotify.locator('.now__meter i').first().evaluate(bar => getComputedStyle(bar).animationName), 'none');
   const art = spotify.locator('img');
@@ -1078,7 +1076,7 @@ test('theme persists, icon links work, copy confirms, and 404 links route home',
   await page.getByText('Email address copied.', { exact: true }).waitFor();
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), 'tsmftxnikhil14@gmail.com');
   await page.goto(`${base}/404.html`);
-  await page.getByRole('heading', { name: 'Page not found' }).waitFor();
+  await page.getByRole('heading', { name: 'A missing page' }).waitFor();
   await page.getByRole('link', { name: 'Writing', exact: true }).click();
   await page.getByRole('heading', { name: 'Writing', exact: true }).waitFor();
 }));
@@ -1099,4 +1097,82 @@ test('archive pages, article links, and native disclosures work with JavaScript 
   await page.locator('#backward-pass summary').waitFor();
   await page.getByRole('navigation', { name: 'Portfolio' }).getByRole('link', { name: 'Work' }).click();
   await page.getByRole('heading', { name: 'Work', exact: true }).waitFor();
+}));
+
+test('loose scraps and postcard work on a narrow touchscreen; postcard downloads a PNG', () => withPage({
+  viewport: { width: 390, height: 844 },
+  hasTouch: true,
+  reducedMotion: 'reduce',
+}, async page => {
+  await page.goto(base);
+  const pocket = page.locator('#scrapbook');
+  await pocket.locator('summary').click();
+  assert.equal(await pocket.getAttribute('open'), '');
+  await pocket.getByRole('link', { name: 'Leave a note' }).click();
+  const card = page.locator('#postcard');
+  assert.equal(await card.getAttribute('open'), '');
+  await card.getByLabel('Your message').fill('A little hello from the pond.');
+  const download = page.waitForEvent('download');
+  await card.getByRole('button', { name: /Save postcard/ }).click();
+  const file = await download;
+  assert.equal(file.suggestedFilename(), 'a-little-postcard.png');
+  const png = readFileSync(await file.path());
+  assert.deepEqual([...png.subarray(0,8)], [137,80,78,71,13,10,26,10]);
+  await noPageOverflow(page);
+}));
+
+test('reading bookmarks remain local and survive filters and reloads', () => withPage({}, async page => {
+  await page.goto(base + '/writing/');
+  const row = page.locator('#series-inference-engine li').first();
+  const button = row.getByRole('button', { name: /Bookmark:/ });
+  await button.click();
+  assert.equal(await row.locator('[data-article-bookmark]').getAttribute('aria-pressed'), 'true');
+  const pocket = page.locator('[data-reading-pocket]');
+  await pocket.locator('summary').click();
+  const saved = pocket.locator('[data-saved-articles] li');
+  assert.equal(await saved.count(), 1);
+  await page.getByRole('button', { name: 'RLForge', exact: true }).click();
+  assert.equal(await saved.count(), 1);
+  await page.reload();
+  assert.equal(await saved.count(), 1);
+  await saved.getByRole('button', { name: /Remove bookmark/ }).click();
+  assert.equal(await saved.count(), 0);
+  await noPageOverflow(page);
+}));
+
+test('the pond buddy lands a real toss and the remaining chapters stay uncluttered', () => withPage({}, async page => {
+  await page.goto(base);
+  const headerBuddy=page.locator('header .mascot-frame');
+  await headerBuddy.waitFor();
+  assert.equal(await page.locator('.footer-identity .mascot-frame').count(),0);
+  assert.equal(await page.locator('[data-buddy-scene]').count(),1);
+  assert.equal(await page.locator('.music-buddy,.sky-buddy').count(),0);
+  await page.locator('#koi-pond').scrollIntoViewIfNeeded();
+  await page.waitForFunction(()=>document.querySelector('[data-pond]').dataset.fishingRod==='ready');
+  await page.waitForFunction(()=>document.querySelector('[data-pond]').dataset.buddyLastToss,{},{timeout:16000});
+  assert.ok(['food','pebble'].includes(await page.locator('[data-pond]').getAttribute('data-buddy-last-toss')));
+  await page.goto(`${base}/projects/`);
+  assert.equal(await page.locator('[data-buddy-scene],.buddy-skater,[data-skate-scene]').count(),0);
+  await page.getByRole('heading',{name:'Featured builds'}).waitFor();
+  await noPageOverflow(page);
+  await page.goto(`${base}/writing/`);
+  assert.equal(await page.locator('.writing-buddy,[data-writer-scene],[data-buddy-scene]').count(),0);
+  await page.getByRole('heading',{name:'Build notes'}).waitFor();
+  await page.goto(`${base}/lab/`);
+  assert.equal(await page.locator('[data-buddy-scene],.buddy-vignette--lab,[data-scientist-scene]').count(),0);
+  await page.getByRole('heading',{name:'Experiments'}).waitFor();
+  await noPageOverflow(page);
+}));
+
+test('the ivory edition has its own celestial illustration and keeps the charcoal artwork',()=>withPage({reducedMotion:'reduce'},async page=>{
+  await page.goto(base);
+  const dark=page.locator('.night-cover__engraving'), light=page.locator('.night-cover__light-print');
+  assert.equal(await dark.isVisible(),true);
+  assert.equal(await light.isVisible(),false);
+  await page.getByRole('button',{name:'Switch to light theme'}).click();
+  await light.waitFor();
+  await light.evaluate(image=>image.decode());
+  assert.ok(await light.evaluate(image=>image.naturalWidth>1000));
+  assert.equal(await dark.isVisible(),false);
+  await noPageOverflow(page);
 }));
