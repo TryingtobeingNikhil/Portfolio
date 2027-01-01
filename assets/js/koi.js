@@ -1,8 +1,9 @@
 /* A living sumi-e pond. The garden is an original transparent ink plate on
    the real sheet. Only the koi, food and ripple strokes are painted here.
    The continuous painted bodies and feeding interaction are live, not a GIF. */
-import { TAU, createSpine, bendSpine, fishPoint, fishLength, createFishMesh, warpFish, advanceFish, appendWake, waterVelocity, WAKE_LIFETIME, canSwim } from './koi-motion.js?v=7';
-import { scheduleToss, tossPosition, TOSS_WINDUP, TOSS_FLIGHT, skyState, fishingPose } from './living-motion.js?v=5';
+import { moonDrift } from './night-cover.js?v=19';
+import { TAU, openingLane, nearFloat, createSpine, bendSpine, fishPoint, fishLength, createFishMesh, warpFish, advanceFish, appendWake, waterVelocity, WAKE_LIFETIME, canSwim } from './koi-motion.js?v=8';
+import { scheduleToss, tossPose, tossPosition, TOSS_WINDUP, TOSS_FLIGHT, skyState, fishingPose } from './living-motion.js?v=6';
 (() => {
   const fig = document.querySelector('[data-pond]');
   const canvas = fig?.querySelector('canvas');
@@ -12,14 +13,21 @@ import { scheduleToss, tossPosition, TOSS_WINDUP, TOSS_FLIGHT, skyState, fishing
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const feedButton = fig.querySelector('[data-pond-feed]');
   const buddy = fig.querySelector('.pond-buddy');
-  const paw = buddy?.querySelector('.pond-buddy__paw');
-  let toss = buddy ? scheduleToss(0, Math.random) : null;
-  let tossFrom, tossTarget, tossLanded = false, tossMark = null, fishingGrip=null;
-  function tossPose(pose) {
-    if (!buddy || (buddy.dataset.toss || '') === pose) return;
-    if (pose) buddy.dataset.toss = pose; else delete buddy.dataset.toss;
-  }
   const R = Math.random;
+  let toss = null, tossTarget, tossFrom, tossMark, fishingGrip;
+  let nextBlink = 0, watchStart = -Infinity, welcomeAt = Infinity;
+  function setPose(pose) {
+    if (buddy.dataset.pose !== pose) buddy.dataset.pose = pose;
+  }
+  function resetKeeper(first = false) {
+    if (!buddy) return;
+    toss = scheduleToss(time, R, first);
+    tossMark = tossTarget = null;
+    watchStart = -Infinity;
+    nextBlink = time + 3 + R()*5;
+    buddy.removeAttribute('data-buddy-golden');
+    setPose('rest');
+  }
   const mouse = { x: -1, y: -1, still: 0, on: false };
   const isLight = () => root.dataset.theme === 'light';
   const ink = (opacity) => isLight() ? `rgba(63,66,56,${Math.min(.92,opacity*1.38)})` : `rgba(214,203,178,${opacity})`;
@@ -90,13 +98,22 @@ import { scheduleToss, tossPosition, TOSS_WINDUP, TOSS_FLIGHT, skyState, fishing
     }
   });
   sprites.addEventListener('error', () => { fig.dataset.koiArtwork = 'ink-fallback'; });
-  sprites.src = '/assets/images/paper/koi-paintings.webp';
+  // Decode the two large prints a little before reaching the bank. Direct
+  // fragment visits use the same path, and the line-art fish can draw first.
+  const approach = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    approach.disconnect();
+    const bank = fig.querySelector('.pond__art[data-src]');
+    if (bank) bank.src = bank.dataset.src;
+    sprites.src = '/assets/images/paper/koi-paintings.webp';
+  }, { rootMargin: '480px 0px' });
+  approach.observe(fig);
   const cy = x => h * .51 + Math.sin(x / Math.max(w, 1) * TAU + .6) * h * .045;
   const hw = x => h * (.3 + Math.sin(x / Math.max(w, 1) * TAU) * .025);
   function makeKoi(v, i, count) {
     const L = Math.min(h * (.245 + R() * .045), w * .20), n=18, seg=L/n;
     const x = w * (.16 + .68 * (i + .5) / count);
-    const y = cy(x) + ((i % 3) - 1) * h * .125;
+    const y = cy(x) + openingLane(i) * h;
     const a = i % 2 ? Math.PI + .12 : -.10;
     const k = {v,L,n,seg,x,y,a,speed:L*.34,cruise:.29+R()*.10,
       phase:R()*TAU,angular:0,turn:0,gulp:0,id:i,pts:[],spine:createSpine(),wake:[],wakeClock:0};
@@ -389,42 +406,47 @@ import { scheduleToss, tossPosition, TOSS_WINDUP, TOSS_FLIGHT, skyState, fishing
   // landing calls the real food/ripple simulation, never a duplicate effect.
   function advanceBuddy() {
     if (!toss || motion.matches || !visible || document.hidden) return;
-    if(buddy?.hasAttribute('data-buddy-scene') && !buddy.hasAttribute('data-buddy-chosen')){
-      // Keep the simulation alive, but don't throw from an invisible paw.
-      if(tossFrom || time>=toss.start){toss=scheduleToss(time,R);tossFrom=tossTarget=tossMark=null;tossLanded=false;tossPose('');}
+    if (!buddy.hasAttribute('data-buddy-chosen')) {
+      if (time >= toss.start) resetKeeper();
       return;
     }
     const age = time - toss.start;
-    if (age < 0) return;
-    if (age < TOSS_WINDUP) { tossPose('ready'); return; }
-    if (!tossFrom) {
-      const canvasRect = canvas.getBoundingClientRect(), hand = paw.getBoundingClientRect();
-      tossFrom = { x: hand.left + hand.width*.5 - canvasRect.left, y: hand.top + hand.height*.5 - canvasRect.top };
+    if (age < 0) {
+      if (hasGoldenKoi) {
+        const near = buddy.hasAttribute('data-buddy-golden');
+        const watching = nearFloat(koi[koi.length-1], rodPose().float, near);
+        if (near !== watching) buddy.toggleAttribute('data-buddy-golden',watching);
+      }
+      const watch = time - watchStart;
+      if (time >= nextBlink + .13) nextBlink = time + 4 + R()*6;
+      if (watch < .14) setPose('look');
+      else if (watch < 1.1) setPose('lean');
+      else if (watch < 1.4) setPose('look');
+      else if (time >= nextBlink) setPose('blink');
+      else setPose(buddy.hasAttribute('data-buddy-golden') ? 'wonder' : 'rest');
+      return;
+    }
+    const pose = tossPose(age);
+    setPose(pose);
+    if (age < TOSS_WINDUP) return;
+    if (!tossTarget) {
       const x = w*toss.targetX;
       tossTarget = { x, y: cy(x) + hw(x)*toss.targetY };
-      tossPose('throw');
     }
     if (age < TOSS_WINDUP + TOSS_FLIGHT) {
       tossMark = tossPosition(age, tossFrom, tossTarget, Math.min(39,h*.15));
-      if (age > TOSS_WINDUP + .25) tossPose('watch');
       return;
     }
     tossMark = null;
-    if (!tossLanded) {
-      tossLanded = true;
+    if (!toss.landed) {
+      toss.landed = true;
       const { x, y } = tossTarget;
       if (toss.kind === 'food') dropFood(x,y,3,10);
       else ripples.push({x,y,r:2,a:.65,v:28},{x,y,r:4,a:.45,v:19},{x,y,r:1,a:.35,v:12});
       fig.dataset.buddyLastToss = toss.kind;
       fig.dataset.buddyLastTossAt = time.toFixed(3);
     }
-    if (age > TOSS_WINDUP + TOSS_FLIGHT + .5) {
-      tossPose('');
-      // Schedule from the previous throw, not the end of its animation.
-      toss = scheduleToss(toss.start);
-      tossFrom = tossTarget = tossMark = null;
-      tossLanded = false;
-    }
+    if (pose === 'rest') resetKeeper();
   }
 
   function drawToss() {
@@ -437,10 +459,16 @@ import { scheduleToss, tossPosition, TOSS_WINDUP, TOSS_FLIGHT, skyState, fishing
   }
   // Same coordinate space as the water, so the float and its little
   // ripple stay down on the water as the rod flexes above the bank.
+  function rodPose() {
+    const {x,span}=fishingGrip;
+    return fishingPose(time,fishingGrip,span,cy(x-span*1.75)-hw(x-span*1.75)*.38,motion.matches);
+  }
   function drawFishingRod(){
-    if(!fishingGrip||!buddy||!buddy.hasAttribute('data-buddy-chosen'))return;
+    // Keep the rod in the settled print, even when a theme switch redraws
+    // the pond offscreen. Only the keeper's actions depend on selection.
+    if (!fishingGrip || !fishingGrip.span) return;
     const {x,y,span}=fishingGrip;
-    const p=fishingPose(time,{x,y},span,cy(x-span*1.75)-hw(x-span*1.75)*.38,motion.matches);
+    const p=rodPose();
     ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
     const wood=isLight()?'#755a3b':'#c2aa80',handle=isLight()?'#574b35':'#99846b';
     // A short wooden handle, flexing tapered bamboo and three subtle rings.
@@ -471,14 +499,21 @@ import { scheduleToss, tossPosition, TOSS_WINDUP, TOSS_FLIGHT, skyState, fishing
     ctx.lineCap='round';
     // A broken moon reflection ripples along a small patch of open water.
     // The paper remains exposed between individual strokes.
-    const reflection = .25 + .75*(1-skyDaylight);
+    const reflection = .25 + .75*(1-sky.daylight);
     {
-      const rx=w*(.55+.045*Math.sin(time*.022)), ry=h*.37;
+      // Carry the last visible offset of the print over the same local lunar arc.
+      const rx=w*(sky.moon.x+moonDrift), ry=cy(rx)-h*.09;
 
       for(let i=0;i<7;i++){
-        const dx=Math.sin(time*.36+i*1.13)*h*.012;
+        let dx=Math.sin(time*.36+i*1.13)*h*.012;
         const len=h*(.035 + .036*Math.sin((i+1)*.38));
         const y=ry+i*h*.019;
+        // The same elliptical wavefronts that surround the food displace the ink.
+        for (const ring of ripples) {
+          if (Math.abs(rx-ring.x)>ring.r+10) continue;
+          const distance=Math.hypot(rx-ring.x,(y-ring.y)/.68)-ring.r;
+          if (Math.abs(distance)<10) dx+=ring.a*9*Math.sin(distance*Math.PI/10);
+        }
         ctx.strokeStyle=ink((.065+.085*Math.sin(time*.5+i)**2)*reflection*(isLight()?1.12:1));
         ctx.lineWidth=.65;
         ctx.beginPath();ctx.moveTo(rx+dx-len,y);
@@ -512,22 +547,24 @@ import { scheduleToss, tossPosition, TOSS_WINDUP, TOSS_FLIGHT, skyState, fishing
     }
   }
   const deviceHour = () => {const d=new Date();return d.getHours()+d.getMinutes()/60;};
-  let skyDaylight=skyState(deviceHour()).daylight, skyRefresh=0;
+  let sky=skyState(deviceHour()), skyRefresh=0;
   function step(dt) {
     time+=dt;
-    if(time>=skyRefresh){skyDaylight=skyState(deviceHour()).daylight;skyRefresh=time+20;}
+    if(time>=skyRefresh){sky=skyState(deviceHour());skyRefresh=time+20;}
+    if (!motion.matches && time >= welcomeAt) {
+      welcomeAt = Infinity;
+      dropFood(w*.5,cy(w*.5));
+    }
     advanceBuddy();
     // Brief showers are simulated, not linked to real weather or geolocation.
-    if (time >= nextRain) {
+    if (!motion.matches && time >= nextRain) {
       rainUntil = time + 6 + R()*4;
       nextDrop = time;
       nextRain = rainUntil + 30 + R()*35;
     }
     if(buddy){
-      const rain=time<rainUntil;
+      const rain=!motion.matches && time<rainUntil;
       if(buddy.hasAttribute('data-buddy-rain')!==rain)buddy.toggleAttribute('data-buddy-rain',rain);
-      const goldNearby=koi.some(k=>k.golden&&k.pts?.[0]?.[0]>w*.62);
-      if(buddy.hasAttribute('data-buddy-golden')!==goldNearby)buddy.toggleAttribute('data-buddy-golden',goldNearby);
     }
     if (time < rainUntil && time >= nextDrop) {
       const x=w*(.14+R()*.72), y=cy(x)+(R()-.5)*hw(x)*1.45;
@@ -548,7 +585,8 @@ import { scheduleToss, tossPosition, TOSS_WINDUP, TOSS_FLIGHT, skyState, fishing
   }
   function frame(now){
     raf=0;
-    if(!shouldSwim()){mouse.on=false;return;}
+    // A frame can see a preference change before the media event arrives.
+    if (!shouldSwim()) { syncPlayback(); return; }
     const dt=Math.min(.04,(now-(last||now))/1000);last=now;
     step(dt);draw();
     raf=requestAnimationFrame(frame);
@@ -556,11 +594,15 @@ import { scheduleToss, tossPosition, TOSS_WINDUP, TOSS_FLIGHT, skyState, fishing
   function build(){
     const r=canvas.getBoundingClientRect();
     if(!r.width||!r.height)return false;
+    if (built && w===r.width && h===r.height && dpr===Math.min(devicePixelRatio||1,2)
+        && (!buddy || buddy.getBoundingClientRect().width===fishingGrip.span)) return false;
     w=r.width;h=r.height;dpr=Math.min(devicePixelRatio||1,2);
     if(buddy){
       const b=buddy.getBoundingClientRect();
-      const grip=buddy.querySelector('.pond-buddy__rod-paw')?.getBoundingClientRect();
-      fishingGrip={x:grip?.width?grip.left-r.left+grip.width/2:b.left-r.left+b.width*.25,y:grip?.height?grip.top-r.top+grip.height/2:b.top-r.top+b.height*.755,span:b.width};
+      // Both points are registered to the 26 × 28 keeper drawings.
+      const point = (x,y) => ({x:b.left-r.left+b.width*x/26, y:b.top-r.top+b.height*y/28});
+      fishingGrip = {...point(5,21),span:b.width};
+      tossFrom = point(8,18);
       fig.dataset.fishingRod='ready';
     }
     canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
@@ -572,7 +614,7 @@ import { scheduleToss, tossPosition, TOSS_WINDUP, TOSS_FLIGHT, skyState, fishing
       fish.golden=golden;return fish;
     });
     prepareFishCanvases();food=[];ripples=[];makeWaterLines();built=true;
-    if(toss){toss=scheduleToss(time,R);tossFrom=tossTarget=tossMark=null;tossLanded=false;tossPose('');}
+    resetKeeper(true);
     return true;
   }
   const shouldSwim=()=>canSwim({built,visible,hidden:document.hidden,reduced:motion.matches});
@@ -580,7 +622,13 @@ import { scheduleToss, tossPosition, TOSS_WINDUP, TOSS_FLIGHT, skyState, fishing
     fig.dataset.pondMotion=shouldSwim()?'swimming':motion.matches?'reduced':'paused';
     if(!shouldSwim()){
       cancelAnimationFrame(raf);raf=0;last=0;mouse.on=false;
-      if(motion.matches&&toss){toss=scheduleToss(time,R);tossFrom=tossTarget=tossMark=null;tossLanded=false;tossPose('');if(built)draw();}
+      if (motion.matches && built) {
+        welcomeAt = Infinity;
+        rainUntil = 0;
+        buddy?.removeAttribute('data-buddy-rain');
+        resetKeeper(true);
+        draw();
+      }
     }else if(!raf){last=0;raf=requestAnimationFrame(frame);}
   }
   const point=e=>{const r=canvas.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top];};
@@ -603,8 +651,20 @@ import { scheduleToss, tossPosition, TOSS_WINDUP, TOSS_FLIGHT, skyState, fishing
   function feed(x,y){
     dropFood(x,y);
     if(!built)return;
-    if(motion.matches){for(let i=0;i<140;i++)step(1/30);draw();}
-    else {syncPlayback();if(!visible)draw();}
+    if (motion.matches) {
+      for(let i=0;i<140;i++)step(1/30);
+      resetKeeper();
+      draw();
+    } else {
+      welcomeAt = Infinity;
+      // Let the visitor feed them. Finish a throw already in progress.
+      if (toss && time < toss.start) {
+        toss = scheduleToss(time,R);
+        if (time-watchStart > 1.4) watchStart = time;
+      }
+      syncPlayback();
+      if(!visible)draw();
+    }
   }
   canvas.addEventListener('click',e=>feed(...point(e)));
   feedButton?.addEventListener('click',()=>feed(w*.5,cy(w*.5)));
@@ -630,13 +690,15 @@ import { scheduleToss, tossPosition, TOSS_WINDUP, TOSS_FLIGHT, skyState, fishing
       if(again){
         const cap=fig.querySelector('.pond__t');
         if(cap)cap.textContent='They remember you. I come when you send an email.';
-        setTimeout(()=>feed(w*.5,cy(w*.5)),900);
+        if (!motion.matches) {
+          welcomeAt = time + .9;
+          resetKeeper();
+        }
       }
     }
     syncPlayback();
   },{threshold:.1}).observe(canvas);
   document.addEventListener('visibilitychange',syncPlayback);
-  document.addEventListener('portfolio:buddy-selection',()=>{if(built&&!raf)draw();});
   let rt;
   window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(built&&build()){draw();syncPlayback();}},200);});
 })();

@@ -11,6 +11,23 @@ const pages = {
   work: ['Work', 'Nikhil Mourya’s ML infrastructure experience, open-source contributions, and community work.'],
 };
 
+// Each closing note carries a small clipping from the following chapter.
+const onward = {
+  work: ['projects', '/projects/', 'Next · Projects'],
+  projects: ['writing', '/writing/', 'Next · Writing'],
+  writing: ['lab', '/lab/', 'Next · Lab'],
+  lab: ['pond', '/#koi-pond', 'Sit by the water'],
+};
+
+function nextChapter(page) {
+  if (!onward[page]) return '';
+  const [mark, href, label] = onward[page];
+  const print = mark === 'projects' ? 'pressed-maple' : 'notebook-marginalia';
+  const clipping = mark === 'pond' ? '' :
+    `<span class="next-chapter__print"><img data-src="/assets/images/paper/${print}.webp" width="46" height="46" alt=""></span>`;
+  return `<a class="next-chapter next-chapter--${mark}" href="${href}">${clipping}${label} <span aria-hidden="true">→</span></a>`;
+}
+
 function block(source, start, end) {
   const from = source.indexOf(start);
   const to = source.indexOf(end, from + start.length);
@@ -58,9 +75,9 @@ await Promise.all(Object.entries(pages).map(async ([page, [label, description]])
     '  <footer class="archive-footer column">',
     '    <a href="/">← Back to the overview</a><span class="journal-flourish" aria-hidden="true"><i></i><b></b></span><a class="support-note" href="https://buymeacoffee.com/nikhil14">Buy me a coffee <span aria-hidden="true">↗</span></a><a href="/#contact">Contact <span aria-hidden="true">↗</span></a>',
     '  </footer>',
-        page === 'work'
-      ? '  <p class="closing-note column"><span class="closing-note__words">Thanks for stopping by.<span class="sleep-buddy buddy-cameo" data-buddy data-buddy-scene="sleep" aria-hidden="true"><span class="sleep-buddy__nest"><span class="sleep-buddy__body"></span><span class="sleep-buddy__quilt"></span></span><span class="sleep-buddy__dream"><i>z</i><i>z</i></span></span></span></p>'
-      : '  <p class="closing-note column">Thanks for stopping by.</p>',
+    page === 'work'
+      ? '  <p class="closing-note column"><span class="closing-note__words">Thanks for stopping by.<span class="sleep-buddy buddy-cameo" data-buddy data-buddy-scene="sleep" aria-hidden="true"><span class="sleep-buddy__nest"><span class="sleep-buddy__body"></span><span class="sleep-buddy__quilt"></span></span><span class="sleep-buddy__dream"><i>z</i><i>z</i></span></span></span>' + nextChapter(page) + '</p>'
+      : '  <p class="closing-note column">Thanks for stopping by.' + nextChapter(page) + '</p>',
     dock,
     ...sharedScripts,
   ].join('\n');

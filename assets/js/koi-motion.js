@@ -121,6 +121,18 @@ export function fishPoint(k,t) {
   const p=spinePoint(k.spine,t),length=fishLength(k),ca=Math.cos(k.a),sa=Math.sin(k.a);
   return {x:k.x+length*(ca*p.x-sa*p.y),y:k.y+length*(sa*p.x+ca*p.y),angle:k.a-p.angle};
 }
+// Neighbours pass in separate lanes on their first glide across the pond.
+export function openingLane(index) {
+  return [-.16, .16, 0][index % 3];
+}
+
+// Painted koi don't update the fallback outline. Follow the live mouth,
+// allowing a wider exit radius so a circling fish can't flicker in and out.
+export function nearFloat(fish, float, watching) {
+  const mouth = fishPoint(fish, .025);
+  return Math.hypot(mouth.x - float.x, mouth.y - float.y) < fish.L * (watching ? 1.2 : .8);
+}
+
 // A slow, coherent current used by fish, floating petals and all water marks.
 export function waterVelocity(x,y,bounds,time) {
   const {w,h}=bounds, u=x/Math.max(w,1), v=y/Math.max(h,1);

@@ -2,7 +2,6 @@
 const $ = (selector, root) => root.querySelector(selector);
 const $$ = (selector, root) => [...root.querySelectorAll(selector)];
 const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-const sleep = ms => motion.matches ? Promise.resolve() : new Promise(resolve => setTimeout(resolve, ms));
 
 export function speculative(root) {
   const out = $('[data-spec-out]', root);
@@ -19,6 +18,16 @@ export function speculative(root) {
   const DECOYS = [' the', ' a', ' model', ' tokens', ' cache', ' fast', ' memory', ' batch', ' it', ' and', ' to', ' GPU', ' is', ' of', ' that', ' more'];
   const tokenize = s => s.match(/\s?[A-Za-z']+|\s?[^\sA-Za-z']/g);
   let runId = 0, sentence = 0;
+  let visible = false, resume;
+  function sync() {
+    if (!root.open || (visible && !document.hidden)) {
+      resume?.();
+      resume = null;
+    }
+  }
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }).observe(root);
+  document.addEventListener('visibilitychange', sync);
+
 
   const params = () => ({ k: parseInt(kIn.value, 10), a: parseFloat(aIn.value) });
   const expected = (k, a) => (1 - Math.pow(a, k + 1)) / (1 - a);
@@ -39,7 +48,17 @@ export function speculative(root) {
 
   async function run() {
     const id = ++runId;
+    resume?.();
+    resume = null;
     const alive = () => id === runId;
+    // Wait at a token boundary. A superseding run releases the old wait
+    // before taking its place, and the existing run id cancels stale work.
+    async function sleep(ms) {
+      if (!motion.matches) await new Promise(resolve => setTimeout(resolve, ms));
+      if (alive() && root.open && (!visible || document.hidden)) {
+        await new Promise(resolve => { resume = resolve; });
+      }
+    }
     const { k, a } = params();
     const target = tokenize(SENTENCES[sentence++ % SENTENCES.length]);
     out.textContent = '';
@@ -91,6 +110,7 @@ export function speculative(root) {
     if (!root.open) {
       clearTimeout(deb);
       runId++;
+      sync();
     }
   });
   const restart = () => { showParams(); clearTimeout(deb); deb = setTimeout(run, 280); };

@@ -1,5 +1,5 @@
 import { readFile, writeFile } from 'node:fs/promises';
-import { flattenArticles, renderReadingPaths, renderFeaturedWriting, renderLatest, slug } from '../assets/js/writing.js';
+import { flattenArticles, renderSeriesOptions, renderReadingPaths, renderFeaturedWriting, renderLatest, slug } from '../assets/js/writing.js';
 
 globalThis.window = {};
 await import('../assets/data/articles.js');
@@ -22,7 +22,10 @@ const link = latest ? `/writing/#writing/${slug(latest.series)}` : '/writing/';
 const afterHome = replaceContent(beforeHome, 'Featured writing fallback', renderFeaturedWriting(latest))
   .replace(/(class="guide-row profile-pick--writing" href=")[^"]+"/, `$1${link}"`);
 const afterWriting = replaceContent(
-  replaceContent(beforeWriting, 'Latest article fallback', renderLatest(latest)),
+  replaceContent(
+    replaceContent(beforeWriting, 'Series filters fallback', renderSeriesOptions(window.ARTICLES)),
+    'Latest article fallback', renderLatest(latest),
+  ),
   'Article list fallback', renderReadingPaths(window.ARTICLES),
 );
 

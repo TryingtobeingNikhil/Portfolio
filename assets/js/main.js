@@ -171,11 +171,14 @@
   };
   if (location.hash) {
     const initialHash = location.hash;
-    requestAnimationFrame(route);
+    // Native fragment scrolling can clear focus during load. Retry only
+    // while the page still owns focus, never after a reader starts typing.
+    const settle = () => {
+      if (location.hash === initialHash && document.activeElement === document.body) route();
+    };
+    requestAnimationFrame(settle);
     window.addEventListener('load', () => {
-      if (location.hash === initialHash && document.activeElement === document.body && fragmentTarget(initialHash)) {
-        requestAnimationFrame(route);
-      }
+      if (fragmentTarget(initialHash)) requestAnimationFrame(settle);
     }, { once: true });
   }
   window.addEventListener('hashchange', route);

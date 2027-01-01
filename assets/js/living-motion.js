@@ -8,8 +8,9 @@ export function skyState(localHour, elapsed = 0) {
   const daylight = smooth((hour - 5.5) / 2) * (1 - smooth((hour - 17) / 2.5));
   const dawn = Math.max(0, 1 - Math.abs(hour - 6.5) / 2);
   const dusk = Math.max(0, 1 - Math.abs(hour - 18.25) / 2.25);
-  const nightProgress = ((hour + 5.5) % 24) / 12;
-  const arc = clamp(nightProgress, 0, 1);
+  // The engraving keeps its moon in daylight. Let it drift back across
+  // the paper during the day so it is already in place at dusk.
+  const angle = (hour - 18.5) * Math.PI / 12;
   const dayArc = clamp((hour - 5.5) / 13.5, 0, 1);
   return {
     phase: hour >= 5.5 && hour < 8 ? 'dawn' : hour >= 8 && hour < 17 ? 'day' : hour >= 17 && hour < 19.5 ? 'dusk' : 'night',
@@ -20,8 +21,8 @@ export function skyState(localHour, elapsed = 0) {
       alpha: daylight*.82,
     },
     moon: {
-      x: .32 + .36*arc + .009*Math.sin(elapsed*.037),
-      y: .29 - .17*Math.sin(Math.PI*arc) + .008*Math.cos(elapsed*.028),
+      x: .5 - .18*Math.cos(angle) + .009*Math.sin(elapsed*.037),
+      y: .29 - .17*Math.max(0,Math.sin(angle))**2 + .008*Math.cos(elapsed*.028),
       alpha: (1-daylight) * .87,
     },
   };
@@ -38,13 +39,27 @@ export function scheduleMeteor(time, random = Math.random) {
 
 export const TOSS_WINDUP = .35;
 export const TOSS_FLIGHT = .68;
-export const TOSS_INTERVALS = Object.freeze([2, 3, 4]);
-export function scheduleToss(time, random = Math.random) {
+export function scheduleToss(time, random = Math.random, first = false) {
   return {
-    start: time + TOSS_INTERVALS[Math.floor(random()*TOSS_INTERVALS.length)],
+    start: time + (first ? 3 + random()*2 : 9 + random()*7),
     kind: random() < .78 ? 'food' : 'pebble',
     targetX: .42 + random()*.25, targetY: (random()-.5)*.75,
   };
+}
+
+// Each pose is a held drawing. The hat lags the head and the boots and
+// rod hand stay planted. The open paw coincides with the ballistic release.
+export function tossPose(age) {
+  if (age < 0) return 'rest';
+  if (age < .12) return 'look';
+  if (age < .27) return 'reach';
+  if (age < TOSS_WINDUP) return 'windup';
+  if (age < TOSS_WINDUP + .11) return 'release';
+  if (age < TOSS_WINDUP + .27) return 'follow';
+  const landed = age - TOSS_WINDUP - TOSS_FLIGHT;
+  if (landed < .38) return 'lean';
+  if (landed < .66) return 'look';
+  return 'rest';
 }
 
 // A projected ballistic arc, from the reaching paw to the water surface.

@@ -86,6 +86,14 @@ function mergeArticles(local, published) {
   return series;
 }
 
+const seriesOptions = groups => [['all', 'All series'], ...groups.map(group => [slug(group.series), group.series])];
+
+export function renderSeriesOptions(groups) {
+  return seriesOptions(groups).map(([key, name]) =>
+    `<button type="button" data-series="${key}" aria-pressed="${key === 'all'}">${escape(name)}</button>`
+  ).join('\n');
+}
+
 function mountWriting(host) {
   const filters = document.querySelector('[data-lib-chips]');
   const latest = document.querySelector('[data-latest]');
@@ -106,18 +114,12 @@ function mountWriting(host) {
       featured.closest('a').href = all.length ? `/writing/#writing/${slug(all[0].series)}` : '/writing/';
     }
     if (!host) return;
-    const options = [['all', 'All series'], ...groups.map(group => [slug(group.series), group.series])];
+    const options = seriesOptions(groups);
     const active = options.some(([key]) => key === selected) ? selected : 'all';
     if (!filters.children.length || filters.children.length !== options.length ||
         options.some(([key], i) => filters.children[i].dataset.series !== key)) {
       const focused = filters.contains(document.activeElement) ? document.activeElement.dataset.series : null;
-      filters.replaceChildren(...options.map(([key, name]) => {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.dataset.series = key;
-        button.textContent = name;
-        return button;
-      }));
+      filters.innerHTML = renderSeriesOptions(groups);
       if (focused) ([...filters.children].find(button => button.dataset.series === focused) || filters.firstElementChild).focus();
     }
     for (const button of filters.children) button.setAttribute('aria-pressed', String(button.dataset.series === active));

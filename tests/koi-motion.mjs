@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { advanceFish, canSwim, createSpine, bendSpine, bendAngle, spinePoint, createFishMesh, warpFish, wrapAngle, appendWake, fishPoint, waterVelocity, WAKE_LIFETIME } from '../assets/js/koi-motion.js';
+import { openingLane, nearFloat, advanceFish, canSwim, createSpine, bendSpine, bendAngle, spinePoint, createFishMesh, warpFish, wrapAngle, appendWake, fishPoint, waterVelocity, WAKE_LIFETIME } from '../assets/js/koi-motion.js';
 
 test('turning mesh remains connected without holes or inverted triangles at every extreme', () => {
   const width=240, height=70;
@@ -65,7 +65,7 @@ test('several minutes of swimming and feeding at phone and desktop sizes maintai
     const fish=Array.from({length:count},(_,i)=>{
       const L=Math.min(h*(.245+i*.011),w*.20),x=w*(.16+.68*(i+.5)/count);
       const spine=createSpine();bendSpine(spine,0,i*1.5);
-      return {L,x,y:cy(x)+(i%3-1)*h*.125,a:i%2?Math.PI+.12:-.1,
+      return {L,x,y:cy(x)+openingLane(i)*h,a:i%2?Math.PI+.12:-.1,
         speed:L*.34,cruise:.33+i*.014,phase:i*1.5,angular:0,turn:0,gulp:0,id:i,spine,wake:[]};
     });
     let food=[],eaten=0;
@@ -141,25 +141,38 @@ test('released wake marks are carried by water instead of staying attached to th
   assert.ok(!k.wake.includes(wave));
 });
 
+test('the keeper notices a passing koi by its moving mouth, with room for it to turn', () => {
+  const fish = { x: 150, y: 50, a: 0, L: 50, spine: createSpine() };
+  bendSpine(fish.spine, 0, 0);
+  const float = fishPoint(fish, .025);
+  assert.equal(nearFloat(fish, float, false), true);
+  fish.x += 50;
+  assert.equal(nearFloat(fish, float, false), false);
+  assert.equal(nearFloat(fish, float, true), true);
+  fish.x += 15;
+  assert.equal(nearFloat(fish, float, true), false);
+});
+
+test('the throw releases on the open paw and holds the gaze beyond impact', async () => {
+  const { tossPose, TOSS_WINDUP, TOSS_FLIGHT } = await import('../assets/js/living-motion.js');
+  const impact = TOSS_WINDUP + TOSS_FLIGHT;
+  assert.deepEqual([-.01, 0, .16, TOSS_WINDUP-.01, TOSS_WINDUP, TOSS_WINDUP+.2,
+    impact+.24, impact+.45, impact+.7].map(tossPose),
+    ['rest','look','reach','windup','release','follow','lean','look','rest']);
+});
+
 test('visible-time toss schedules generate bounded arcs and varied landing types', async () => {
-  const {scheduleToss,tossPosition,TOSS_WINDUP,TOSS_FLIGHT,TOSS_INTERVALS}=await import('../assets/js/living-motion.js');
+  const {scheduleToss,tossPosition,TOSS_WINDUP,TOSS_FLIGHT}=await import('../assets/js/living-motion.js');
   const from={x:280,y:25},to={x:170,y:120};
   assert.equal(scheduleToss(0,()=>.2).kind,'food');
   assert.equal(scheduleToss(0,()=>.99).kind,'pebble');
-  assert.ok(scheduleToss(0,()=>0).start===2);
-  assert.equal(scheduleToss(0,()=>.5).start,3);
-  assert.equal(scheduleToss(0,()=>.999).start,4);
-  assert.ok(TOSS_WINDUP + TOSS_FLIGHT < 1.1);
-  assert.ok(scheduleToss(100,()=>0).start===102);
-  assert.equal(scheduleToss(100,()=>.999).start,104);
-  assert.deepEqual(TOSS_INTERVALS,[2,3,4]);
-  let previous=0;
-  for(let i=0;i<100;i++){
-    const next=scheduleToss(previous,()=>i/100).start;
-    assert.ok(TOSS_INTERVALS.includes(next-previous));
-    assert.ok(next-previous>TOSS_WINDUP+TOSS_FLIGHT+.5);
-    previous=next;
+  for (const roll of [0, .13, .5, .99]) {
+    const first = scheduleToss(0, () => roll, true);
+    const next = scheduleToss(first.start, () => roll);
+    assert.ok(first.start >= 3 && first.start <= 5);
+    assert.ok(next.start - first.start >= 9 && next.start - first.start <= 16);
   }
+  assert.ok(TOSS_WINDUP + TOSS_FLIGHT < 1.1);
   assert.deepEqual(tossPosition(TOSS_WINDUP,from,to,36),{...from,progress:0});
   const mid=tossPosition(TOSS_WINDUP+TOSS_FLIGHT*.5,from,to,36);
   assert.ok(Math.abs(mid.x-225)<1e-8);
@@ -443,4 +456,13 @@ test('tyre sparks are small, intermittent, independent and disabled for reduced 
  const emit=Array.from({length:1000},(_,i)=>i/100).find(t=>wheelSparks(t,800).length);
  const a=wheelSparks(emit,800)[0],b=wheelSparks(emit+.03,800)[0];
  assert.ok(b.x>a.x&&roadPose(emit+.03,800).x<roadPose(emit,800).x);
+});
+
+test('the crescent crosses dusk and midnight without jumping across the paper', async () => {
+  const { celestialState } = await import('../assets/js/celestial-motion.js');
+  for (let second = 0; second <= 86400; second += 20) {
+    const a = celestialState(second/3600).moon;
+    const b = celestialState((second+20)/3600).moon;
+    assert.ok(Math.hypot(a.x-b.x, a.y-b.y) < .001, 'moon jumped near hour ' + second/3600);
+  }
 });

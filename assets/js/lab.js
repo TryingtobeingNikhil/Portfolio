@@ -1,4 +1,4 @@
-import { speculative } from './showcase.js?v=8';
+import { speculative } from './showcase.js?v=9';
 import { tokenizer } from './fun.js?v=11';
 
 const $ = (selector, scope = document) => scope.querySelector(selector);
@@ -202,12 +202,21 @@ function learningRate(root) {
       ctx.beginPath(); ctx.arc(px, py, i === path.length - 1 ? 3.5 : 1.8, 0, Math.PI * 2); ctx.fill();
     });
   }
-  function run() {
+  let tick = null, visible = false;
+  function sync() {
     clearInterval(timer);
+    if (!tick || !root.open || !visible || document.hidden) return;
+    if (motion.matches) {
+      while (tick) tick();
+    } else {
+      timer = setInterval(tick, 90);
+    }
+  }
+  function run() {
     const lr = parseFloat(slider.value);
     path = [start.slice()];
     let step = 0;
-    const tick = () => {
+    tick = () => {
       const [x, y] = path[path.length - 1];
       const nx = x - lr * A * x, ny = y - lr * B * y;
       path.push([nx, ny]); step++;
@@ -215,18 +224,23 @@ function learningRate(root) {
       const diverged = !isFinite(loss) || Math.abs(ny) > 6;
       readout.textContent = diverged ? `step ${step} · diverged` : `step ${step} · loss ${loss.toFixed(3)}`;
       draw();
-      const done = diverged || step >= 40 || loss < 1e-3;
-      if (done) clearInterval(timer);
-      return done;
+      if (diverged || step >= 40 || loss < 1e-3) {
+        tick = null;
+        clearInterval(timer);
+      }
     };
-    if (motion.matches) { while (!tick()) { /* finish without animation */ } } else timer = setInterval(tick, 90);
+    tick();
+    sync();
   }
   slider.addEventListener('input', () => { lrv.textContent = parseFloat(slider.value).toFixed(3).replace(/0$/, ''); });
   $('[data-run]', root).addEventListener('click', run);
   const redraw = () => { if (canvas.clientWidth) { size(); draw(); } };
   new ResizeObserver(redraw).observe(canvas);
   new MutationObserver(redraw).observe(document.documentElement, { attributeFilter: ['data-theme'] });
-  root.addEventListener('toggle', () => { if (!root.open) clearInterval(timer); });
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }).observe(canvas);
+  root.addEventListener('toggle', sync);
+  motion.addEventListener('change', sync);
+  document.addEventListener('visibilitychange', sync);
   redraw();
 }
 

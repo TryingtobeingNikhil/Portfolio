@@ -1,4 +1,4 @@
-import './writing.js?v=8';
+import './writing.js?v=9';
 
 /* Private "Add article" button.
    Open /writing/#publish once and enter the ADMIN_TOKEN set on Netlify; from then

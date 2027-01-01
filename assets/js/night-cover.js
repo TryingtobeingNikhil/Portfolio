@@ -1,8 +1,10 @@
 /* A living celestial print: independent starlight, moon, aurora and meteors
    above the landscape engraving. Time runs only while the print is visible. */
-import { scheduleMeteor } from './living-motion.js?v=4';
-import { celestialState, scheduleAurora, auroraAmount, moonPlacement, auroraRibbon, auroraDensity, siderealDrift, siderealPoint, starShimmer } from './celestial-motion.js?v=5';
+import { scheduleMeteor, skyState } from './living-motion.js?v=6';
+import { celestialState, scheduleAurora, auroraAmount, moonPlacement, auroraRibbon, auroraDensity, siderealDrift, siderealPoint, starShimmer } from './celestial-motion.js?v=6';
 
+// Live binding for the pond. Keep the last visible drift while the cover sleeps.
+export let moonDrift = 0;
 const cover = document.querySelector('[data-night-cover]');
 const canvas = cover?.querySelector('canvas');
 const ctx = canvas?.getContext('2d');
@@ -35,10 +37,18 @@ if (ctx) {
   const hourNow = () => { const d = new Date(); return d.getHours() + d.getMinutes()/60 + d.getSeconds()/3600; };
   let localHour = hourNow(), nextClock = 0;
   let meteor = scheduleMeteor(0), lastMeteorSignal = -1;
+  const signature = document.querySelector('.site-name .mascot-frame');
+  let signatureVisible = false, glanced = false, glanceEnd = 0;
+  function endGlance() {
+    signature?.removeAttribute('data-glance');
+    glanceEnd = 0;
+  }
+  let orbitX = skyState(localHour).moon.x;
   let sky = celestialState(localHour);
   let aurora = scheduleAurora(0, Math.random, true);
   function syncClock() {
     localHour = hourNow();
+    orbitX = skyState(localHour).moon.x;
     sky = celestialState(localHour, time);
     cover.dataset.skyPhase = sky.phase;
     cover.style.setProperty('--sky-daylight', sky.daylight.toFixed(3));
@@ -48,11 +58,23 @@ if (ctx) {
   const pointer = { x: -1000, y: -1000, amount: 0, target: 0 };
 
   function drawMeteor(t) {
+    if (glanceEnd && t >= glanceEnd) endGlance();
     if (t > meteor.start + meteor.duration) meteor = scheduleMeteor(t);
     const trail = meteor;
     const age = (t - trail.start) / trail.duration;
     if (age < 0 || age > 1 || sky.stars < .18) return;
-    if(lastMeteorSignal!==trail.start){lastMeteorSignal=trail.start;document.dispatchEvent(new Event('portfolio:meteor'));}
+    if (lastMeteorSignal !== trail.start) {
+      lastMeteorSignal = trail.start;
+      document.dispatchEvent(new Event('portfolio:meteor'));
+      // One small glance, only when the visitor can see both drawings.
+      if (!glanced && signatureVisible) {
+        glanceEnd = t + trail.duration + .18;
+        glanced = true;
+      }
+    }
+    if (glanceEnd && age >= .15 && !signature.hasAttribute('data-glance')) {
+      signature.setAttribute('data-glance','');
+    }
     {
       const x = w * (trail.x + trail.dx * age);
       const y = h * (trail.y + trail.dy * age);
@@ -202,6 +224,7 @@ if (ctx) {
     const moonPoint=siderealPoint(state.moon.x,state.moon.y,w,h,drift);
     state.moon={...state.moon,x:moonPoint.x/w,y:moonPoint.y/h};
     const moon={...moonPlacement(state,w,h),alpha:state.moon.alpha};
+    moonDrift = moon.x / w - orbitX;
     for (const star of stars) {
       const wave=starShimmer(t,star.phase,star.speed);
       const {x,y}=siderealPoint(star.x,star.y,w,h,drift);
@@ -217,9 +240,10 @@ if (ctx) {
         ctx.fillStyle=glow;ctx.beginPath();ctx.arc(x,y,r*4.2,0,Math.PI*2);ctx.fill();
       }
       ctx.fillStyle=`rgba(${color},${opacity})`;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
-      if (star.cross && wave>.53) {
-        const ray=r*(2+wave*.9);
-        ctx.lineWidth=.53;ctx.strokeStyle=`rgba(${brightInk()},${opacity*.65})`;
+      if (star.cross && wave>.45) {
+        const strength=(wave-.45)/.55;
+        const ray=r*(1+1.9*strength);
+        ctx.lineWidth=.53;ctx.strokeStyle=`rgba(${brightInk()},${opacity*.65*strength})`;
         ctx.beginPath();ctx.moveTo(x-ray,y);ctx.lineTo(x+ray,y);ctx.moveTo(x,y-ray);ctx.lineTo(x,y+ray);ctx.stroke();
       }
     }
@@ -246,6 +270,7 @@ if (ctx) {
     cancelAnimationFrame(frame);
     frame = last = 0;
     if (visible && !document.hidden) syncClock();
+    if (!moving && glanceEnd) endGlance();
     if (moving) frame = requestAnimationFrame(tick);
     else if (motion.matches) paint(time);
   }
@@ -258,10 +283,19 @@ if (ctx) {
   });
   cover.addEventListener('pointerleave', () => { pointer.target = 0; });
   if ('IntersectionObserver' in window) {
-    new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      syncMotion();
-    }).observe(cover);
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.target === cover) {
+          visible = entry.isIntersecting;
+          syncMotion();
+        } else {
+          signatureVisible = entry.isIntersecting;
+          if (!signatureVisible && glanceEnd) endGlance();
+        }
+      }
+    });
+    observer.observe(cover);
+    if (signature) observer.observe(signature);
   }
   function resize() {
     const rect=canvas.getBoundingClientRect();

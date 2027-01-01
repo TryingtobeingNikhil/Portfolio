@@ -64,22 +64,27 @@
   border-radius: 17px;
   background: var(--surface);
 }
-.profile__portrait {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: inherit;
-}
 .profile__photo {
   overflow: hidden;
   border-radius: 13px;
 }
-.profile__photo .profile__portrait {
-  aspect-ratio: 1;
+.profile__imprint {
+  position: relative;
+  aspect-ratio: 1.09;
+  overflow: hidden;
+  isolation: isolate;
+}
+/* Size the crop before painting so WebKit never magnifies a small raster.
+   Anchor the zoom at 50% horizontally and 46% vertically. */
+.profile__portrait {
+  position: absolute;
+  width: 196%;
+  height: 196%;
+  max-inline-size: none;
+  left: -48%;
+  top: -44.16%;
   object-fit: cover;
-  object-position: 57% center;
-  scale: 1.1;
-  transform-origin: center 44%;
+  object-position: 56% center;
 }
 .profile h1 { font: 400 clamp(2rem, 3.45vw, 2.6rem)/.98 var(--chapter-display); text-wrap: balance; }
 .profile__role { margin-top: 6px; color: var(--muted); font-size: .875rem; line-height: 1.35; }
@@ -153,6 +158,7 @@
   .night-cover { aspect-ratio: 2.6 / 1; border-radius: 14px; }
   .profile__identity { gap: 14px; }
   .profile__avatar { width: 76px; }
+  .profile__imprint { aspect-ratio: 1.11; }
   .profile__bio { padding-inline-start: 0; border-inline-start: 0; }
 }
 @media (max-width: 380px) {

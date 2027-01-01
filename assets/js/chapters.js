@@ -25,7 +25,7 @@
       if (!demo.open || pending) return;
       pending = true;
       try {
-        const { mountDemo } = await import('./lab.js?v=1');
+        const { mountDemo } = await import('./lab.js?v=2');
         mountDemo(demo);
         controls.forEach(control => { control.disabled = false; });
         status.hidden = true;

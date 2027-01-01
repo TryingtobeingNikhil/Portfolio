@@ -27,6 +27,11 @@ function head({rect:r},y=0,face='normal',side='front'){
  r(17,y+2,3,5,C.apricot);r(18,y+1,2,1,C.lit);r(20,y+3,1,4,C.apricot);
  r(4,y+6,8,1,C.lit);r(3,y+7,2,1,C.lit);r(21,y+13,1,3,C.shade);
  if(side==='back')return;
+ if(face==='glance'){
+   r(11,y+11,1,2,C.ink);r(16,y+11,1,2,C.ink);
+   r(11,y+14,1,1,'#94684b');r(12,y+15,2,1,C.ink);r(14,y+14,1,1,'#94684b');
+   return;
+ }
  const e=side==='left'?6:side==='right'?14:9,far=e+5;
  if(face==='sleep'){r(e-1,y+12,3,1,C.ink);r(far-1,y+12,3,1,C.ink);}
  else{r(e,y+10,1,2,C.ink);if(face==='wink')r(far-1,y+11,3,1,C.ink);else r(far,y+10,1,2,C.ink);}
@@ -36,7 +41,7 @@ function head({rect:r},y=0,face='normal',side='front'){
    r(e+1,y+13,1,1,"#94684b");r(e+2,y+14,2,1,C.ink);r(e+4,y+13,1,1,"#94684b");
  }
 }
-for(const [name,face] of [['base','normal'],['wink','wink'],['sleep','sleep'],['puzzled','puzzled']]){
+for(const [name,face] of [['base','normal'],['wink','wink'],['glance','glance'],['sleep','sleep'],['puzzled','puzzled']]){
  const s=sprite(24,24);head(s,0,face);const r=s.rect;
  r(5,18,5,3,C.apricot);r(14,18,5,3,C.apricot);r(5,20,5,1,C.shade);r(14,20,5,1,C.shade);s.save('buddy-pixel-'+name);
 }
@@ -65,6 +70,61 @@ for(const [name,face] of [['base','normal'],['wink','wink'],['sleep','sleep'],['
  r(9,21,3,2,C.tan);r(14,21,3,2,C.tan);r(4,22,4,3,C.apricot);r(18,22,3,2,C.apricot);
  r(6,25,5,3,C.boot);r(15,25,5,3,C.boot);
  s.save('buddy-pixel-fisher');
+}
+// Nine 26 × 28 cells, in the same order as the keeper's CSS positions.
+// The right paw reaches into the pouch, then sweeps across the coat.
+// The rod stays in the left paw throughout, centered on (5, 21).
+{
+ const sheet=sprite(26*9,28);
+ //                 head   brim  paw
+ const poses=[
+   ['rest',         0, 0,  0, 0,  17,22],
+   ['blink',        0, 0,  0, 0,  17,22],
+   ['look',         0, 0,  0, 0,  17,22],
+   ['lean',        -1, 1, -1, 1,  16,22],
+   ['reach',        1, 0,  0, 0,  19,21],
+   ['windup',       1, 1,  1, 0,  17,18],
+   ['release',     -1,-1,  0, 0,   8,17],
+   ['follow',      -1, 0, -1,-1,   7,19],
+   ['wonder',       0,-1,  0,-1,  15,21],
+ ];
+ poses.forEach(([pose,dx,dy,hx,hy,px,py],cell)=>{
+   const r=(x,y,w,h,c)=>sheet.rect(cell*26+x,y,w,h,c);
+   const offset=(x,y,w,h,c)=>r(x+dx,y,w,h,c);
+   head({rect:offset},2,'normal','left');
+   // Leave the little curl exposed to the right of the crown.
+   const hat=(x,y,w,h,c)=>r(x+hx,y+hy,w,h,c);
+   hat(5,4,13,4,C.tan);hat(7,2,9,3,C.tan);hat(7,3,5,1,C.linen);
+   offset(18,2,2,2,C.lit);offset(18,4,3,2,C.apricot);
+   hat(5,6,15,1,C.wood);hat(2,7,21,2,C.tan);hat(3,7,9,1,C.linen);
+   if(['blink','look','lean','wonder'].includes(pose)){
+     offset(4,12,10,5,C.apricot);
+     if(pose==='blink'){
+       offset(5,13,3,1,C.ink);offset(10,13,3,1,C.ink);
+     }else{
+       offset(5,13,1,2,C.ink);offset(10,13,1,2,C.ink);
+     }
+     if(pose==='wonder'){
+       offset(7,16,2,2,C.ink);offset(5,11,2,1,C.shade);offset(10,11,2,1,C.shade);
+     }else{
+       offset(7,16,2,1,C.ink);offset(6,15,1,1,'#94684b');offset(9,15,1,1,'#94684b');
+     }
+   }
+   r(4,19,17,6,C.sage);r(4,19,4,5,C.linen);r(17,19,4,5,C.linen);
+   r(9,21,3,2,C.tan);r(14,21,3,2,C.tan);
+   r(6,25,5,3,C.boot);r(15,25,5,3,C.boot);
+   r(3,20,4,3,C.apricot);r(3,22,4,1,C.shade);
+   if(px<10){
+     r(px+3,py+1,5,3,C.linen);r(px+6,py+3,4,2,C.linen);
+     r(px+3,py+3,4,1,C.tan);
+   }
+   r(px,py,4,3,C.apricot);r(px,py+2,3,1,C.shade);
+   if(pose==='windup'||pose==='release'){
+     r(px,py,3,1,C.lit);r(px-1,py+1,1,2,C.shade);
+   }
+   if(pose==='windup')r(px+1,py-2,2,2,C.wood);
+ });
+ sheet.save('buddy-pixel-keeper');
 }
 for(const back of [false,true]){
  const s=sprite(24,29),r=s.rect;head(s,1,'normal',back?'back':'left');

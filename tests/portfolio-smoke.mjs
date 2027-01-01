@@ -249,9 +249,13 @@ for (const width of [320, 390, 768, 1000, 1440]) {
     await portrait.evaluate(img => img.decode());
     assert.deepEqual(await portrait.evaluate(img => [img.naturalWidth, img.naturalHeight]), [1280, 827]);
     assert.ok(await portrait.evaluate(img => {
-      const { width, height } = img.getBoundingClientRect();
       const style = getComputedStyle(img);
-      return style.objectFit === 'cover' && parseFloat(style.scale) > 1 && width / height > .9 && width / height < 1.2;
+      const print = img.closest('.profile__imprint');
+      // Check the actual layout pixels. A transform can enlarge a soft
+      // thumbnail to the same bounding box as a full-resolution crop.
+      const faceHeight = img.clientHeight * .2;
+      return style.objectFit === 'cover' && getComputedStyle(print).overflow === 'hidden' &&
+        faceHeight > print.clientHeight / 3 && faceHeight < print.clientHeight / 2;
     }));
     const frame = await portrait.evaluate(img => {
       const border = img.closest('.profile__photo');
@@ -480,7 +484,7 @@ test('deep link, search shortcuts and focus, writing and optional APIs', () => w
   await page.waitForURL('**/#writing/rlforge');
   await filter.waitFor();
   await page.goto(base);
-  await page.getByText('Fixture track', { exact: true }).waitFor();
+  await page.locator('#now').getByText('Fixture track', { exact: true }).waitFor();
   await page.getByText('42 visitors', { exact: true }).waitFor();
   assert.equal(await page.locator('[data-last-push]').isVisible(), false);
   await page.goto(`${base}/#open-source`);
@@ -567,7 +571,55 @@ test('footer koi draw under reduced motion and respond to both keyboard and touc
   await canvas.tap();
   assert.notEqual(await canvas.evaluate(element => element.toDataURL()), fed);
   assert.equal(await page.locator('[data-pond]').getByRole('button').count(), 1);
+  assert.equal(await page.locator('.pond-buddy').getAttribute('data-pose'), 'rest');
   await noPageOverflow(page);
+}));
+
+test('the keeper watches a visitor feed the koi and yields the next throw', () => withPage({
+  viewport: { width: 390, height: 844 }, hasTouch: true,
+}, async page => {
+  await page.clock.install();
+  await page.goto(base);
+  const keeper = page.locator('.pond-buddy');
+  const water = page.locator('[data-pond] canvas');
+  await water.scrollIntoViewIfNeeded();
+  await page.locator('.pond-buddy[data-buddy-playing]').waitFor();
+  const start = await keeper.boundingBox();
+  const position = () => keeper.locator('img').evaluate(img => getComputedStyle(img).objectPosition);
+  const rest = await position();
+  await water.tap();
+  await page.clock.runFor(300);
+  assert.equal(await keeper.getAttribute('data-pose'), 'lean');
+  assert.notEqual(await position(), rest);
+  assert.deepEqual(await keeper.boundingBox(), start);
+  await page.clock.runFor(4500);
+  assert.equal(await page.locator('[data-pond]').getAttribute('data-buddy-last-toss'), null);
+  await page.getByRole('button', { name: 'Feed koi' }).press('Enter');
+  await page.clock.runFor(300);
+  assert.equal(await keeper.getAttribute('data-pose'), 'lean');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.locator('[data-pond-motion="reduced"]').waitFor();
+  assert.equal(await position(), rest);
+}));
+
+test('the signature glances at one passing meteor and releases the pose', () => withPage({
+  viewport: { width: 390, height: 844 },
+}, async page => {
+  await page.clock.install();
+  // Shortest meteor interval and duration, leaving the actual sky clock in control.
+  await page.addInitScript(() => { Math.random = () => 0; });
+  await page.goto(base);
+  await page.locator('[data-night-cover][data-moving="true"]').waitFor();
+  const face = page.locator('.mascot-frame');
+  const glance = () => face.evaluate(el => getComputedStyle(el, '::after').opacity);
+  const box = await face.boundingBox();
+  await page.clock.runFor(5450);
+  assert.equal(await glance(), '1');
+  assert.deepEqual(await face.boundingBox(), box);
+  await page.clock.runFor(1100);
+  assert.equal(await glance(), '0');
+  await page.clock.runFor(5000);
+  assert.equal(await glance(), '0');
 }));
 
 test('the koi pond keeps swimming indefinitely while visible and can still be fed', () => withPage({}, async page => {
@@ -738,7 +790,7 @@ test('writing merges published entries and the private flow handles invalid and 
   await edit.getByRole('button', { name: 'Save changes' }).click();
   await add.getByText('Saved. The site is updated.').waitFor();
   await add.getByRole('button', { name: 'Close publishing' }).click();
-  await writing.getByRole('link', { name: 'Fixture edited headline' }).waitFor();
+  await writing.getByRole('link', { name: 'Fixture edited headline', exact: true }).waitFor();
   await page.goto(base);
   await featuredWriting.getByRole('link', { name: /^Fixture edited headline/ }).waitFor();
 }));
@@ -938,8 +990,8 @@ test('section rules draw once and the project highlight follows a pointer', () =
   await projects.evaluate(section => section.scrollIntoView());
   assert.ok(await projects.evaluate(async section => {
     const heading = section.querySelector('h2');
-    const fonts = await document.fonts.load('400 38px "Instrument Serif"');
-    return getComputedStyle(heading).fontFamily.includes('Instrument Serif') && fonts.some(font => font.status === 'loaded');
+    const fonts = await document.fonts.load('700 38px "Folio Text"');
+    return getComputedStyle(heading).fontFamily.includes('Folio Text') && fonts.some(font => font.status === 'loaded');
   }));
   const folios = projects.locator('.feature > .project__summary');
   assert.equal(await folios.locator('img[src*="/assets/video/"]').count(), 0);
@@ -1175,4 +1227,144 @@ test('the ivory edition has its own celestial illustration and keeps the charcoa
   assert.ok(await light.evaluate(image=>image.naturalWidth>1000));
   assert.equal(await dark.isVisible(),false);
   await noPageOverflow(page);
+}));
+
+test('pond paintings wait for the bank and load on approach', () => withPage({}, async (page, requests) => {
+  await page.goto(base);
+  const artwork = () => requests.filter(path => /\/(pond-ink|koi-paintings)\.webp$/.test(path));
+  await page.waitForTimeout(250);
+  assert.deepEqual(artwork(), []);
+  await page.locator('[data-pond]').scrollIntoViewIfNeeded();
+  await page.locator('[data-koi-artwork="painted"]').waitFor();
+  assert.equal(new Set(artwork()).size, 2);
+}));
+
+test('project traces follow the printed examples without motion', () => withPage({
+  viewport: { width: 360, height: 800 }, reducedMotion: 'reduce',
+}, async page => {
+  await page.goto(base + '/projects/');
+  const cache = page.locator('.folio-plate--cache');
+  const trace = cache.getByRole('button');
+  for (const slot of [5, 2, 7]) {
+    await trace.press('Enter');
+    assert.equal(await cache.locator('.cache-slots [data-traced]').textContent(), String(slot));
+    assert.match(await cache.getByRole('status').textContent(), new RegExp('slot ' + slot));
+  }
+  await trace.click();
+  assert.equal(await cache.locator('[data-traced]').count(), 0);
+  const gradient = page.locator('.folio-plate--grad');
+  for (const term of ['1', '∂L / ∂z', '∂L / ∂w']) {
+    await gradient.getByRole('button').click();
+    assert.equal(await gradient.locator('.grad-back [data-traced]').textContent(), term);
+  }
+  await noPageOverflow(page);
+}));
+
+test('the reading pocket continues numbered series only', () => withPage({}, async page => {
+  await page.goto(base + '/writing/');
+  const series = page.locator('#series-inference-engine .article-row');
+  const next = page.locator('[data-reading-next] a');
+  for (const row of [series.first(), series.last(), page.locator('ul.article-list .article-row').first()]) {
+    const item = await row.evaluate(a => ({ title: a.querySelector('strong').textContent, url: a.href }));
+    await page.evaluate(last => localStorage.setItem('portfolio:reading-pocket:v1', JSON.stringify({ last })), item);
+    await page.reload();
+    await page.locator('[data-reading-resume]').waitFor();
+    if (item.url === await series.first().getAttribute('href')) {
+      assert.equal(await next.getAttribute('href'), await series.nth(1).getAttribute('href'));
+      await page.getByRole('button', { name: 'RLForge', exact: true }).click();
+      assert.ok(await next.isVisible());
+      await page.getByRole('button', { name: 'All series' }).click();
+    } else assert.equal(await next.isVisible(), false);
+  }
+}));
+
+test('the closing notes lead from Work to the live pond', () => withPage({
+  viewport: { width: 320, height: 680 }, reducedMotion: 'reduce',
+}, async page => {
+  await page.goto(base + '/work/');
+  for (const destination of ['/projects/', '/writing/', '/lab/', '/#koi-pond']) {
+    const next = page.locator('.next-chapter');
+    assert.equal(await next.getAttribute('href'), destination);
+    await next.scrollIntoViewIfNeeded();
+    if (destination !== '/#koi-pond') {
+      await page.waitForFunction(() => document.querySelector('.next-chapter img')?.naturalWidth > 0);
+    }
+    await next.press('Enter');
+    await page.waitForURL(base + destination);
+    await noPageOverflow(page);
+  }
+  await page.locator('[data-koi-artwork="painted"]').waitFor();
+  assert.ok(await page.locator('[data-pond-feed]').isEnabled());
+  assert.ok(await page.locator('.pond__art').evaluate(image => image.getBoundingClientRect().top < innerHeight));
+}));
+
+test('Lab pauses long runs offscreen and resumes without resetting', () => withPage({
+  viewport: { width: 390, height: 640 },
+}, async page => {
+  await page.goto(base + '/lab/');
+  for (const [id, control, output] of [
+    ['toy-lr', '[data-run]', '[data-readout]'],
+    ['spec', '[data-spec-run]', '[data-spec-out]'],
+  ]) {
+    const demo = page.locator('#' + id);
+    await demo.locator('summary').click();
+    await demo.locator(control).click();
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await page.waitForTimeout(220);
+    const paused = await demo.locator(output).textContent();
+    await page.waitForTimeout(540);
+    assert.equal(await demo.locator(output).textContent(), paused);
+    await demo.locator(output).scrollIntoViewIfNeeded();
+    await page.waitForFunction(([selector, value]) => document.querySelector(selector).textContent !== value, [output, paused]);
+    await demo.locator('summary').click();
+  }
+}));
+
+test('profile links stay together on narrow touchscreens', () => withPage({
+  hasTouch: true, viewport: { width: 320, height: 740 },
+}, async page => {
+  await page.goto(base);
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [320, 360, 601, 768, 1024]) {
+    await page.setViewportSize({ width, height: 740 });
+    const links = page.locator('.profile__links');
+    assert.ok((await links.boundingBox()).height <= 48, 'wrapped at ' + width);
+    assert.ok((await links.locator('.profile__social').first().boundingBox()).width >= 44);
+    await noPageOverflow(page);
+  }
+}));
+
+test('the printed mobile Writing page reserves its controls before modules arrive', () => withPage({
+  viewport: { width: 390, height: 844 },
+}, async page => {
+  let release;
+  const pending = new Promise(resolve => { release = resolve; });
+  await page.route('**/assets/js/*.js*', async route => {
+    await pending;
+    await route.continue();
+  });
+  await page.goto(base + '/writing/', { waitUntil: 'commit' });
+  const latest = page.locator('.latest__title');
+  await latest.waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  const start = await latest.boundingBox();
+  release();
+  await page.locator('[data-reading-pocket]').waitFor();
+  await page.getByRole('button', { name: 'All series' }).waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  const ready = await latest.boundingBox();
+  assert.ok(Math.abs(ready.y - start.y) < 2, 'the essay moved by ' + (ready.y - start.y) + 'px');
+  assert.equal(ready.height, start.height);
+}));
+
+test('initial fragment navigation yields to a reader who has already focused a link', () => withPage({}, async page => {
+  await page.addInitScript(() => {
+    window.addEventListener('load', () => {
+      requestAnimationFrame(() => document.querySelector('.site-name').focus());
+    }, { once: true });
+  });
+  await page.goto(base + '/lab/#toy-tok');
+  await page.locator('#toy-tok[open]').waitFor();
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+  assert.ok(await page.locator('.site-name').evaluate(link => link === document.activeElement));
 }));

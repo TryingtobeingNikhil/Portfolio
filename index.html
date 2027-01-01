@@ -37,13 +37,14 @@
   </script>
   <link rel="preload" href="/assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/css/main.css?v=109">
-  <link rel="stylesheet" href="/assets/css/home.css?v=7" data-home-only>
+  <link rel="stylesheet" href="/assets/css/home.css?v=8" data-home-only>
+  <link rel="preload" href="/assets/fonts/folio-caption-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/folio-caption-regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/folio-text-regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/folio-text-bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/folio-text-bold-italic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/css/paper.css?v=10">
-  <link rel="stylesheet" href="/assets/css/notebook.css?v=27">
+  <link rel="stylesheet" href="/assets/css/paper.css?v=15">
+  <link rel="stylesheet" href="/assets/css/notebook.css?v=29">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -101,7 +102,17 @@
     <section class="profile" id="about" aria-labelledby="profile-name">
       <div class="profile__head">
         <div class="profile__identity">
-          <div class="profile__avatar"><div class="profile__photo"><div class="profile__imprint"><img class="profile__portrait" src="/assets/images/profile.jpg?v=3" width="1280" height="827" alt="Portrait of Nikhil Mourya"></div></div></div>
+          <div class="profile__avatar">
+            <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+              <defs>
+                <!-- Restore fine detail lost when the tipped print is resampled. -->
+                <filter id="portrait-detail" color-interpolation-filters="sRGB">
+                  <feConvolveMatrix order="3" kernelMatrix="0 -1 0  -1 9 -1  0 -1 0" divisor="5" preserveAlpha="true"/>
+                </filter>
+              </defs>
+            </svg>
+            <div class="profile__photo"><div class="profile__imprint"><img class="profile__portrait" src="/assets/images/profile.jpg?v=3" width="1280" height="827" alt="Portrait of Nikhil Mourya"></div></div>
+          </div>
           <div>
             <h1 id="profile-name">Nikhil Mourya</h1>
             <p class="profile__role">Machine Learning Engineer</p>
@@ -289,9 +300,9 @@
         <button class="control pond__feed" type="button" data-pond-feed><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="1"/><ellipse cx="12" cy="15" rx="5" ry="2.25"/><path d="M3 15c0 2.6 4 4.5 9 4.5s9-1.9 9-4.5"/></svg>Feed koi</button>
       </figcaption>
       <div class="pond__print">
-        <span class="pond-buddy" data-buddy data-buddy-scene="pond" aria-hidden="true"><span class="pond-buddy__body"><img src="/assets/images/paper/buddy-pixel-fisher.png?v=5" width="36" height="36" alt=""><i class="pond-buddy__paw"></i><i class="pond-buddy__rod-paw"></i><i class="buddy-prop buddy-prop--food-pouch"></i><i class="buddy-prop buddy-prop--umbrella"></i></span></span>
+        <span class="pond-buddy" data-buddy data-buddy-scene="pond" aria-hidden="true"><span class="pond-buddy__body"><img src="/assets/images/paper/buddy-pixel-keeper.png?v=1" width="26" height="28" alt=""><i class="buddy-prop buddy-prop--food-pouch"></i><i class="buddy-prop buddy-prop--umbrella"></i></span></span>
         <div class="pond__water">
-          <img class="pond__art" src="/assets/images/paper/pond-ink.webp" alt="" width="1620" height="540" loading="lazy" aria-hidden="true">
+          <img class="pond__art" data-src="/assets/images/paper/pond-ink.webp" alt="" width="1620" height="540" aria-hidden="true">
           <canvas width="640" height="280" role="img" aria-label="Koi swimming in a garden stream"></canvas>
         </div>
       </div>
@@ -311,15 +322,15 @@
     </div>
   </dialog>
 
-  <script src="/assets/js/main.js?v=43" defer></script>
-  <script type="module" src="/assets/js/night-cover.js?v=17"></script>
+  <script src="/assets/js/main.js?v=44" defer></script>
+  <script type="module" src="/assets/js/night-cover.js?v=19"></script>
   <script src="/assets/data/articles.js?v=12" defer></script>
-  <script src="/assets/js/chapters.js?v=7" defer></script>
-  <script type="module" src="/assets/js/journal-details.js?v=4"></script>
-  <script type="module" src="/assets/js/notebook.js?v=22"></script>
-  <script type="module" src="/assets/js/extras.js?v=46"></script>
+  <script src="/assets/js/chapters.js?v=8" defer></script>
+  <script type="module" src="/assets/js/journal-details.js?v=5"></script>
+  <script type="module" src="/assets/js/notebook.js?v=23"></script>
+  <script type="module" src="/assets/js/extras.js?v=47"></script>
   <script src="/assets/data/quotes.js?v=1" defer></script>
   <script src="/assets/js/home-quotes.js?v=1" defer></script>
-  <script type="module" src="/assets/js/koi.js?v=24"></script>
+  <script type="module" src="/assets/js/koi.js?v=26"></script>
 </body>
 </html>

@@ -19,7 +19,7 @@ test('each page shares a single five-chapter index with a current pencil mark an
     assert.equal((nav.match(/aria-current="page"/g) || []).length, 1, path);
     assert.equal((html.match(/<button\b[^>]*\sdata-cmdk\s/g) || []).length, 1, path);
     assert.doesNotMatch(html, /<nav class="(?:search-dock|desktop-shortcuts)"/, path);
-    assert.match(html, /href="\/assets\/css\/paper\.css\?v=10"/, path);
+    assert.match(html, /href="\/assets\/css\/paper\.css\?v=15"/, path);
     for (const match of html.matchAll(/(?:src|href|poster)="(\/[^"#?]*)(?:[?#][^"]*)?"/g)) {
       const file = new URL('..' + (match[1].endsWith('/') ? match[1] + 'index.html' : match[1]), import.meta.url);
       assert.ok(existsSync(file), path + ': ' + match[1]);
@@ -84,11 +84,11 @@ test('original paper illustrations and the transparent painted koi atlas are loc
   assert.match(css, /body::after\s*\{[\s\S]*?pointer-events: none/);
 });
 
-test('the print system adds a fine pigment mask, optical caption face and ragged paper-backed portrait', () => {
+test('the print system adds a fine pigment mask, optical caption face and taped paper-backed portrait', () => {
   const css=read('assets/css/paper.css');
   const home=read('index.html');
   const tear=css.match(/--torn-edge:\s*polygon\(([\s\S]+?)\);/)?.[1];
-  assert.ok(tear && tear.split(',').length>150, 'the torn print should have a fine irregular silhouette');
+  assert.ok(tear && tear.split(',').length>150, 'the torn tape should have a fine irregular silhouette');
   assert.match(home, /class="profile__photo"><div class="profile__imprint"><img class="profile__portrait"/);
   assert.match(css, /font-family: 'Folio Caption'/);
   assert.match(css, /mask-composite: add/);
@@ -106,12 +106,13 @@ test('every chapter uses the original sorbet mascot and local journal marks',()=
     assert.match(html,/<img class="site-mark site-mascot" src="\/assets\/images\/paper\/buddy-pixel-base\.png\?v=5"[^>]+alt=""/);
     assert.match(html,/<img class="mascot-wink" src="\/assets\/images\/paper\/buddy-pixel-wink\.png\?v=5"[^>]+alt=""/);
     assert.match(html,/class="journal-flourish" aria-hidden="true"/);
-    assert.match(html,/journal-details\.js\?v=4/);
+    assert.match(html,/journal-details\.js\?v=5/);
   }
   const css=read('assets/css/paper.css');
   assert.match(css,/pressed-maple\.webp/);
   assert.match(css,/width: min\(100%, 18\.75rem\)/);
-  assert.match(css,/data-ink-motion="playing"/);
+  assert.match(css,/\.folio-plate \[data-traced\]/);
+  assert.doesNotMatch(css,/\.folio-plate[^{]+\{[^}]*animation:[^}]*infinite/);
   const js=read('assets/js/journal-details.js');
   assert.match(js,/IntersectionObserver/);
   assert.match(js,/prefers-reduced-motion: reduce/);
@@ -122,7 +123,7 @@ test('mascot wink targets the mascot itself and has a motion-reduced state',()=>
   const css=read('assets/css/paper.css');
   assert.match(css,/\.mascot-frame:hover \.mascot-wink/);
   assert.match(css,/@keyframes mascot-wink/);
-  assert.match(css,/mask-image: radial-gradient\(ellipse 15% 19%/);
+  assert.match(css,/mascot-wink [\d.]+s steps\(1,end\)/);
   assert.match(css,/@media \(prefers-reduced-motion: reduce\)\s*\{\s*\.mascot-frame:hover \.mascot-wink/);
 });
 
@@ -180,8 +181,8 @@ test('the photo-free koi share preview is a real 1200 by 630 PNG with shared soc
 test('optional notebook features preserve the original banner art and shared shell', () => {
   for (const path of pages) {
     const html = read(path);
-    assert.match(html, /notebook\.css\?v=27/);
-    assert.match(html, /notebook\.js\?v=22/);
+    assert.match(html, /notebook\.css\?v=29/);
+    assert.match(html, /notebook\.js\?v=23/);
     assert.match(html, /class="closing-note(?: column)?"/);
   }
   const home = read('index.html');
@@ -208,11 +209,11 @@ test('one paper index replaces Ask and every recurring pose has motion without l
     assert.doesNotMatch(html, /Ask this page|data-ask-form|assets\/js\/ask\.js/);
   }
   const css=read('assets/css/notebook.css');
-  for(const key of ['buddy-sleep','buddy-dream','buddy-puzzled','buddy-question','buddy-pond-idle']) assert.ok(css.includes('@keyframes '+key),key);
+  for(const key of ['buddy-sleep','buddy-dream','buddy-puzzled','buddy-question']) assert.ok(css.includes('@keyframes '+key),key);
   assert.match(css,/--index-paper: url/);
   assert.match(css,/--buddy-play: paused/);
   assert.match(read('assets/js/notebook.js'), /seenBuddies.has\(buddy\) && !document.hidden && !buddyMotion.matches/);
-  assert.match(read('404.html'),/notebook\.js\?v=22/);
+  assert.match(read('404.html'),/notebook\.js\?v=23/);
   const koi=read('assets/js/koi.js');
   assert.match(koi,/tossPosition\(age, tossFrom, tossTarget/);
   assert.match(koi,/if \(toss.kind === 'food'\) dropFood/);
@@ -230,8 +231,10 @@ test('ivory celestial print, intentional mascot placement and quiet writing chap
   assert.doesNotMatch(home,/sleep-buddy/);
   assert.equal((home.match(/class="mascot-frame"/g)||[]).length,1);
   assert.match(home,/class="pond-buddy"/);
-  assert.match(home,/class="pond-buddy__body"><img src="\/assets\/images\/paper\/buddy-pixel-fisher\.png\?v=5"/);
-  assert.ok(existsSync(new URL('../assets/images/paper/buddy-pixel-fisher.png',import.meta.url)));
+  assert.match(home,/class="pond-buddy__body"><img src="\/assets\/images\/paper\/buddy-pixel-keeper\.png\?v=1"/);
+  const keeper = readFileSync(new URL('../assets/images/paper/buddy-pixel-keeper.png',import.meta.url));
+  assert.deepEqual([keeper.readUInt32BE(16),keeper.readUInt32BE(20)],[9*26,28]);
+  assert.ok(keeper.length < 1500);
   assert.doesNotMatch(read('projects/index.html'),/class="buddy-skater"/);
   assert.doesNotMatch(read('work/index.html'),/class="buddy-skater"/);
   assert.doesNotMatch(read('404.html'),/class="mascot-frame"/);
@@ -354,7 +357,7 @@ test('the resident wardrobe uses local transparent props, quiet scene slots and 
   assert.doesNotMatch(read('projects/index.html'),/data-skate-scene/);
   assert.doesNotMatch(read('assets/js/notebook.js'),/skate-scene\.js|buddy-activity-scenes\.js/);
   assert.match(read('404.html'),/data-buddy-scene="missing"/);
-  assert.match(css,/\[data-buddy-coordinated\] \[data-buddy-scene\]:not\(\[data-buddy-chosen\]\) \{ visibility:hidden/);
+  assert.match(css,/\[data-buddy-coordinated\] \[data-buddy-scene\]:not\(\.pond-buddy,\[data-buddy-chosen\]\) \{ visibility:hidden/);
   assert.doesNotMatch(read('assets/js/buddy-scenes.js'),/scheduleWink/);
   assert.match(read('assets/js/writer-scene.js'),/buddy-pixel-writer\.png/);
   assert.match(read('assets/js/writer-scene.js'),/buddy-pixel-notebook\.png/);
@@ -365,7 +368,7 @@ test('the resident wardrobe uses local transparent props, quiet scene slots and 
   assert.doesNotMatch(read('lab/index.html'),/data-scientist-scene/);
   assert.match(read('assets/js/buddy-activity-scenes.js'),/chalkTrace\(p.ink\)/);
   assert.match(read('assets/js/writer-scene.js'),/ctx.translate\(160,0\);ctx.scale\(-1,1\)/);
-  for(const asset of ['base','wink','sleep','puzzled','fisher','writer','notebook','lab','lab-back','skater']){
+  for(const asset of ['base','wink','glance','sleep','puzzled','fisher','writer','notebook','lab','lab-back','skater']){
     const buf=readFileSync(new URL('../assets/images/paper/buddy-pixel-'+asset+'.png',import.meta.url));
     assert.deepEqual([...buf.subarray(0,8)],[137,80,78,71,13,10,26,10]);
     assert.ok(buf.length<1500,asset);
@@ -380,4 +383,13 @@ test('the resident wardrobe uses local transparent props, quiet scene slots and 
   assert.doesNotMatch(read('assets/js/skate-scene.js'),/balanceArm\(/);
   assert.match(read('projects/index.html'),/Featured builds<\/h2>\s*<a href="#works">Project archive/);
   assert.match(read('assets/js/skate-scene.js'),/windMarks\(/);
+});
+
+test('case study part numbers match the numbered reading paths', () => {
+  for (const [project, series] of [['pageserve', 'Inference engine'], ['rlforge', 'RLForge']]) {
+    const group = window.ARTICLES.find(group => group.series === series);
+    const links = [...read('projects/' + project + '/index.html').matchAll(/<a href="([^"]+)"><span>Part (\d+)<\/span>/g)];
+    assert.equal(links.length, 3);
+    for (const [, url, part] of links) assert.equal(group.items[Number(part) - 1].url, url);
+  }
 });

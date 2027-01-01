@@ -1,6 +1,6 @@
 /* Banner-only atmosphere. The pond still uses the original day/night cycle.
    Both paper editions remain a night-sky illustration throughout the day. */
-import { skyState } from './living-motion.js?v=4';
+import { skyState } from './living-motion.js?v=6';
 
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 const ease = n => { n = clamp(n, 0, 1); return n*n*(3-2*n); };

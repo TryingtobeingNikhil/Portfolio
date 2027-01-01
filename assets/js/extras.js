@@ -1,4 +1,4 @@
-import './writing.js?v=8';
+import './writing.js?v=9';
 import './pull-requests.js?v=4';
 import { loadPortfolioPage } from './portfolio-pages.js?v=1';
 

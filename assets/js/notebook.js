@@ -26,6 +26,8 @@ function mountBookmarks() {
   const empty = pocket.querySelector('[data-bookmarks-empty]');
   const resume = pocket.querySelector('[data-reading-resume]');
   const resumeLink = pocket.querySelector('[data-resume-link]');
+  const next = pocket.querySelector('[data-reading-next]');
+  const nextLink = next.querySelector('a');
   const count = pocket.querySelector('[data-bookmark-count]');
   const state = loadReading();
   const buttons = () => [...document.querySelectorAll('[data-article-bookmark]')];
@@ -33,6 +35,41 @@ function mountBookmarks() {
   function persist() {
     try { localStorage.setItem(storageKey, JSON.stringify(state)); }
     catch { pocket.querySelector('.reading-pocket__privacy').textContent = 'Browser storage is unavailable; these bookmarks last for this visit.'; }
+  }
+  function remember(link, article) {
+    const save = () => {
+      state.last = article();
+      persist();
+      // Let the browser follow the original anchor before updating its destination.
+      setTimeout(paintReadingPath, 0);
+    };
+    link.addEventListener('click', save);
+    link.addEventListener('auxclick', event => { if (event.button === 1) save(); });
+  }
+  let following = null;
+  remember(nextLink, () => following);
+  function paintReadingPath() {
+    following = null;
+    empty.hidden = state.saved.length > 0 || !!state.last;
+    next.hidden = true;
+    resume.hidden = !state.last;
+    if (!state.last) return;
+    resumeLink.href = state.last.url;
+    resumeLink.textContent = 'Last opened: ' + state.last.title;
+    // The filtered DOM may omit the last article. Consult the complete,
+    // ordered catalogue, including published installments.
+    for (const group of window.ARTICLES_MERGED || window.ARTICLES || []) {
+      if (!group.numbered) continue;
+      const index = group.items.findIndex(item => validArticle(item)?.url === state.last.url);
+      if (index < 0) continue;
+      following = validArticle(group.items[index + 1]);
+      if (following) {
+        nextLink.href = following.url;
+        nextLink.textContent = 'Next in ' + group.series + ' · ' + following.title;
+        next.hidden = false;
+      }
+      break;
+    }
   }
   function paint() {
     for (const button of buttons()) {
@@ -42,12 +79,7 @@ function mountBookmarks() {
       button.title = on ? 'Remove bookmark' : 'Save article';
     }
     count.textContent = state.saved.length ? `(${state.saved.length})` : '';
-    empty.hidden = state.saved.length > 0;
-    resume.hidden = !state.last;
-    if (state.last) {
-      resumeLink.href = state.last.url;
-      resumeLink.textContent = 'Last opened: ' + state.last.title;
-    }
+    paintReadingPath();
     saved.replaceChildren(...state.saved.map(item => {
       const li = document.createElement('li');
       const link = document.createElement('a');
@@ -62,7 +94,7 @@ function mountBookmarks() {
         persist(); paint();
         (saved.querySelector('button') || pocket.querySelector('summary')).focus();
       });
-      link.addEventListener('click', () => { state.last = item; persist(); });
+      remember(link, () => item);
       li.append(link, remove);
       return li;
     }));
@@ -85,8 +117,7 @@ function mountBookmarks() {
         else state.saved = [item, ...state.saved].slice(0, 100);
         persist(); paint();
       });
-      link.addEventListener('click', () => { state.last = item; persist(); paint(); });
-      link.addEventListener('auxclick', event => { if (event.button === 1) { state.last = item; persist(); } });
+      remember(link, () => item);
       parent.append(button);
     }
     paint();
